@@ -16,7 +16,7 @@
 document.addEventListener('error',function(e){var img=e.target;if(!img||img.tagName!=='IMG'||!img.dataset.b64||img.dataset.b64Done)return;img.dataset.b64Done='1';(window.__b64q=window.__b64q||[]).push(img);if(window.__b64run)return;window.__b64run=1;var next=function(){var batch=window.__b64q.splice(0,2);if(!batch.length){window.__b64run=0;return;}Promise.all(batch.map(function(im){return fetch(im.dataset.b64,{priority:'low'}).then(function(r){return r.text();}).then(function(t){im.src='data:image/webp;base64,'+t.trim();}).catch(function(){});})).then(function(){(window.requestIdleCallback||function(f){setTimeout(f,50);})(next);});};next();},true);
 if('serviceWorker' in navigator){window.addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register("../sw.js"+'?v=156').catch(function(){});},3000);});}
 </script>
-<link rel="stylesheet" href="../assets/css/design-system.css?v=202612191922"></head><body>
+<link rel="stylesheet" href="../assets/css/design-system.css?v=202612192154"></head><body>
 <header class="site-header"><div class="header-in">
 <div class="site-brand"><span class="site-kicker">信長の野望 真戦 戦闘シミュレーター</span>
 <a class="hero-home" href="../" aria-label="凸るなら 散るまで回そう 真戦ガチャ トップへ戻る"><img class="site-name-img" width="2044" height="332" fetchpriority="high" decoding="sync" src="../assets/site-name.webp?v=586" data-b64="../assets/site-name.webp.b64" alt="凸るなら 散るまで回そう 真戦ガチャ"></a>
@@ -32,7 +32,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){setTi
 <div class="badges"><span class="badge">能動｜計略</span><span class="badge">固有・伝授戦法</span></div>
 <h2 class="sec-h">効果</h2><p class="effect">能動・発動率45%。自身と知略最高の敵が同時にランダムな敵単体へ計略192%。6ターン目以降、その敵の攻撃対象は友軍単体に変わる。</p><p><strong>伝授元・固有武将：</strong>荒木村重</p>
 <div class="cta-row" style="margin-top:16px"><a class="cta" href="../simulator.html">戦闘シミュレーターで評価する</a><a class="cta sub" href="../senpo.html#senpo-%E5%BD%A2%E5%BD%B1%E7%9B%B8%E5%BC%94">戦法一覧で見る</a></div></section>
-<h2 class="sec-h">関連武将</h2><ul class="list"><li><a href="../busho/arakimurashige.html"><img src="../assets/busho-thumb/arakimurashige.webp?v=246" data-b64="../assets/busho-thumb/arakimurashige.webp.b64?v=246" alt="" width="44" height="71" loading="lazy" decoding="async"><span><span class="nm">荒木村重</span><br><span class="small">固有戦法・Dランク・評価5.6・S1〜</span></span></a></li></ul>
+<h2 class="sec-h">関連武将</h2><ul class="list"><li><a href="../busho/arakimurashige.html"><img src="../assets/busho-thumb/arakimurashige.webp?v=246" data-b64="../assets/busho-thumb/arakimurashige.webp.b64?v=246" alt="" width="44" height="71" loading="lazy" decoding="async"><span><span class="nm">荒木村重</span><br><span class="small">固有戦法・Dランク・評価5.9・S1〜</span></span></a></li></ul>
 </main>
 <footer><a href="../busho/">武将一覧</a><a href="../senpo.html">戦法一覧</a><a href="../hensei.html">編成別まとめ</a><a href="../simulator.html">戦闘シミュレーター</a><a href="../battle-report.html">戦報提供</a><a href="../privacy.html">権利表記・プライバシー</a><a href="../privacy.html#contact">バグ・誤情報・権利関係の問い合わせ</a></footer>
 <script defer src="../analytics.js?v=202612181400"></script><script defer src="../assets/weak-points.js?v=f3d00831"></script><script defer src="../assets/js/update-history.js?v=202612191644"></script></body></html>

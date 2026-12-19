@@ -443,3 +443,20 @@ html body.pro-ui main a{color:#ffd97a!important}
 .sim-tac-req[hidden]{display:none!important}
 .sim-tac-req.is-mismatch{color:#ffb4a2;border-color:rgba(228,87,46,.75);background:rgba(193,39,45,.24)}
 @media(max-width:480px){.sim-tac-req{font-size:10px;padding:2px 5px}}
+
+/* 更新履歴: 武将スコアリングのプルダウン1行化（2026-12-19 J指示: 評価点変更で履歴が埋まる対策） */
+html[data-view="busho"] body .top-update-history li.update-row-score-group{display:block!important;margin:0 0 8px!important;padding-left:0!important}
+html[data-view="busho"] body .top-update-history .update-score-details{margin:0!important}
+html[data-view="busho"] body .top-update-history .update-score-summary{cursor:pointer!important;font-size:.82em!important;font-weight:700!important;line-height:1.5!important;color:#fff!important;overflow-wrap:anywhere!important;list-style:none!important}
+html[data-view="busho"] body .top-update-history .update-score-summary::-webkit-details-marker{display:none!important}
+html[data-view="busho"] body .top-update-history .update-score-summary::before{content:"▸"!important;color:#f3d98b!important;margin-right:.45em!important}
+html[data-view="busho"] body .top-update-history .update-score-details[open]>.update-score-summary::before{content:"▾"!important}
+html[data-view="busho"] body .top-update-history .update-score-list{margin:8px 0 2px!important;padding:0!important;list-style:none!important;max-height:320px!important;overflow-y:auto!important}
+.uh-list .update-row-score-group{display:block;margin:0 0 8px}
+.uh-list .update-score-summary{cursor:pointer;font-size:.92em;font-weight:700;line-height:1.5;overflow-wrap:anywhere;list-style:none}
+.uh-list .update-score-summary::-webkit-details-marker{display:none}
+.uh-list .update-score-summary::before{content:"▸";color:#f3d98b;margin-right:.45em}
+.uh-list .update-score-details[open]>.update-score-summary::before{content:"▾"}
+.uh-list .update-score-list{margin:8px 0 2px;padding:0;list-style:none;max-height:46dvh;overflow-y:auto}
+html[data-view="busho"] body .top-update-history .update-score-summary .update-text{display:inline!important}
+.uh-list .update-score-summary .update-text{display:inline}

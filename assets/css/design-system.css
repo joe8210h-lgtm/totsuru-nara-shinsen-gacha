@@ -271,16 +271,18 @@ html body #simulator .sim-own-settings{display:flex!important;align-items:center
 html body #simulator .sim-own-label{flex:0 0 auto!important;padding:3px 9px!important;border:1px solid rgba(240,212,138,.8)!important;border-radius:999px!important;background:rgba(240,212,138,.16)!important;color:#ffe9a8!important;font-size:11.5px!important;font-weight:900!important;letter-spacing:.08em!important;white-space:nowrap!important}
 html body #simulator .sim-own-field{display:inline-flex!important;align-items:center!important;gap:5px!important;flex:0 0 auto!important;min-width:0!important}
 html body #simulator .sim-own-field label{margin:0!important;color:#f0d48a!important;font-size:11.5px!important;font-weight:800!important;white-space:nowrap!important}
-html body #simulator .sim-own-field select{height:30px!important;min-height:30px!important;padding:2px 22px 2px 8px!important;border:1px solid rgba(240,212,138,.65)!important;border-radius:7px!important;background:#0d2147!important;color:#fff3d6!important;font-size:13px!important;font-weight:800!important;box-sizing:border-box!important}
+html body #simulator .sim-own-field select{height:30px!important;min-height:30px!important;padding:2px 24px 2px 9px!important;border:1px solid rgba(240,212,138,.65)!important;border-radius:7px!important;background:#0d2147!important;color:#fff3d6!important;font-size:13px!important;font-weight:800!important;box-sizing:border-box!important;flex:0 0 auto!important;text-overflow:clip!important}
 html body #simulator .sim-own-field select:focus{border-color:#ffe9a8!important;box-shadow:0 0 0 3px rgba(240,212,138,.25)!important;outline:none!important}
-html body #simulator #sim-season{width:126px!important}
-html body #simulator #sim-heishu{width:78px!important}
-html body #simulator #sim-heishu-lv,html body #simulator #sim-gun-lv{width:66px!important}
+html body #simulator #sim-season{width:142px!important;min-width:142px!important}
+html body #simulator #sim-heishu{width:88px!important;min-width:88px!important}
+html body #simulator #sim-heishu-lv,html body #simulator #sim-gun-lv{width:86px!important;min-width:86px!important}
 html body #simulator .sim-toolbar>.sim-top-sub>div:nth-child(1){flex:0 1 190px!important;min-width:150px!important}
 html body #simulator .sim-toolbar>.sim-top-sub>div:nth-child(2){flex:1 1 160px!important;min-width:120px!important}
 @media(max-width:760px){
  html body #simulator .sim-own-settings{order:3!important;flex:1 1 100%!important;gap:6px!important}
  html body #simulator .sim-own-field{flex:1 1 42%!important;min-width:0!important}
  html body #simulator .sim-own-field select{flex:1 1 auto!important;width:auto!important;min-width:0!important}
- html body #simulator #sim-season,html body #simulator #sim-heishu,html body #simulator #sim-heishu-lv,html body #simulator #sim-gun-lv{width:auto!important}
+ html body #simulator #sim-season{width:auto!important;min-width:132px!important}
+ html body #simulator #sim-heishu{width:auto!important;min-width:82px!important}
+ html body #simulator #sim-heishu-lv,html body #simulator #sim-gun-lv{width:auto!important;min-width:86px!important}
 }

@@ -351,7 +351,7 @@ function applyEnemyShare(data){
   var style=document.createElement('style');
   style.textContent='.sim-enemy-lv-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}'
     +'.sim-enemy-lv-row label{font-size:12px;margin-right:4px}'
-    +'.sim-enemy-lv-row select{padding:6px;font-size:14px}'
+    +'.sim-enemy-lv-row select{padding:6px 24px 6px 9px;font-size:14px;width:88px;min-width:88px;box-sizing:border-box}'
     +'.sim-enemy-mode{display:flex;gap:8px;margin:8px 0}'
     +'.sim-enemy-mode button{border:1px solid rgba(212,175,55,.55);border-radius:999px;padding:7px 16px;background:transparent;color:#e8edf5;font:inherit;font-weight:700;cursor:pointer}'
     +'.sim-enemy-mode button.on{background:linear-gradient(180deg,#123a7a,#0a2249);color:#f2d98c;border-color:#d4af37}'

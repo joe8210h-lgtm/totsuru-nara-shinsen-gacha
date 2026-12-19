@@ -324,20 +324,36 @@
    return s.kind==='buff'&&s.targetSide==='own';});
  }
  /* EFFECT_SPEC_END */
- /* 兵種戦法は対象兵種でのみ有効（実ゲーム仕様、2026-12-19）。
-    不一致は寄与0・効果表示なしとし、無効であることを明示する。 */
+ /* 兵種戦法は対象兵種でのみ有効で、1部隊に1つまで（実ゲーム仕様、
+    2026-12-19・2026-12-20 J指摘）。不一致・重複は寄与0・効果表示なしとし、
+    無効であることを明示する。 */
  var TROOP_TACTICS={'越後先手組':'騎兵','母衣武者':'騎兵','赤備え隊':'騎兵',
   '三河武士':'足軽','僧兵':'足軽','大太刀力士隊':'足軽',
   '三河弓兵隊':'弓兵','伊賀忍者':'弓兵','甲斐弓騎兵':'弓兵',
   '竜騎兵':'鉄砲','薩摩鉄砲隊':'鉄砲','鉄砲僧兵':'鉄砲'};
  /* 戦法効果文から8ターン寄与の生推定を作る。最終値は全体期待値へ配分して揃える。 */
- function rawTactic(name,heishu){
+ /* 2つ目以降の兵種戦法の位置（"slot:tac"→有効な1つ目の名前）。 */
+ function dupTroopPositions(slots,heishu){
+  var kept=null,out={};
+  (slots||[]).forEach(function(s,i){((s&&s.tac)||[]).forEach(function(t,j){
+   if(!t||!TROOP_TACTICS[t])return;
+   if(heishu&&TROOP_TACTICS[t]!==heishu)return;
+   if(!kept){kept=t;return;}
+   out[i+':'+j]=kept;
+  });});
+  return out;
+ }
+ function rawTactic(name,heishu,dupKept){
   var it=senpoMap[name]||{};
   var eff=it.effect||((window.A_EFF||{})[name])||'';
   var cls=it.classification||'';
   var out={name:name,fire:0,heal:0,ctrl:0,def:0,dot:0,aux:0,support:0,eff:eff,rate:0,cls:cls,tgFire:1,tgHeal:1,supportSpec:supportSpecOf(name,eff,cls),effectSpec:effectSpecOf(name,eff,cls)};
   if(TROOP_TACTICS[name]&&heishu&&TROOP_TACTICS[name]!==heishu){
    out.invalid=TROOP_TACTICS[name];out.supportSpec=[];out.effectSpec=[];
+   return out;
+  }
+  if(dupKept){
+   out.dupInvalid=dupKept;out.supportSpec=[];out.effectSpec=[];
    return out;
   }
   if(!eff)return out;
@@ -442,10 +458,11 @@
    var es=window.__simEnemyState;
    if(!es||!Array.isArray(es.slots))return null;
    var byName=window.__simByName||{};
-   var data=es.slots.map(function(s){
+   var dup=dupTroopPositions(es.slots,es.heishu);
+   var data=es.slots.map(function(s,i){
     var b=byName[s&&s.name];if(!b)return null;
     var tacs=[rawTactic(b.koyu,es.heishu)];
-    (s.tac||[]).forEach(function(t){if(t){var r=rawTactic(t,es.heishu);r.fire*=0.92;r.heal*=0.92;tacs.push(r);}});
+    (s.tac||[]).forEach(function(t,j){if(t){var r=rawTactic(t,es.heishu,dup[i+':'+j]);r.fire*=0.92;r.heal*=0.92;tacs.push(r);}});
     return {baseFire:620+(b.stats['武勇']||0)*0.9,tacs:tacs};
    }).filter(Boolean);
    return data.length===3?data:null;
@@ -493,11 +510,12 @@
   if(!slots.length){panel.style.display='none';return;}
   load().then(function(){
    var ev=out.ev;
+   var dupOwn=dupTroopPositions(st.slots,st.heishu);
    var per=slots.map(function(x){
     var s=x.s,b=x.b;
     var tacs=[{kind:'固有',name:b.koyu}];
-    (s.tac||[]).forEach(function(t,j){if(t)tacs.push({kind:'戦法'+(j+1),name:t});});
-    var raws=tacs.map(function(t){var r=rawTactic(t.name,st.heishu);r.kind=t.kind;
+    (s.tac||[]).forEach(function(t,j){if(t)tacs.push({kind:'戦法'+(j+1),name:t,dup:dupOwn[x.i+':'+j]});});
+    var raws=tacs.map(function(t){var r=rawTactic(t.name,st.heishu,t.dup);r.kind=t.kind;
      if(t.kind!=='固有'){r.fire*=0.92;r.heal*=0.92;r.ctrl*=0.92;r.def*=0.92;r.dot*=0.92;r.support*=0.92;}
      return r;});
     var traitCount=(typeof window.__simUnlockedTraits==='function')?window.__simUnlockedTraits(b,s.totsu||0).length:0;
@@ -612,6 +630,7 @@
      if(t.support>10)bits.push('支援寄与あり');
      if(t.aux>0)bits.push('発動率補助+'+t.aux+'%');
      if(t.invalid)bits.push(t.invalid+'専用のため現在の兵種では無効（計算に含めていません）');
+     if(t.dupInvalid)bits.push('兵種戦法は1部隊に1つまでのため'+t.dupInvalid+'と重複し無効（計算に含めていません）');
      return '<li><span class="pw-tname">'+esc(t.kind)+'・'+esc(t.name)+'</span>：'+esc(bits.join('／')||'補助・条件付き寄与')+'</li>';
     }).join('');
     if(p.traitCount)tacRows+='<li><span class="pw-tname">特性'+p.traitCount+'件</span>：凸解放分を寄与に含む目安です</li>';
@@ -651,11 +670,12 @@
     var es=window.__simEnemyState,enemyPer=null;
     if(es&&Array.isArray(es.slots)&&out.enemyEv){
      var eby=window.__simByName||{};
+     var dupEnemy=dupTroopPositions(es.slots,es.heishu);
      var eraw=es.slots.map(function(sl,i){
       var b=eby[sl&&sl.name];if(!b)return null;
       var tacs=[{kind:'固有',name:b.koyu}];
-      (sl.tac||[]).forEach(function(t,j){if(t)tacs.push({kind:'戦法'+(j+1),name:t});});
-      var raws=tacs.map(function(t){var r=rawTactic(t.name,es.heishu);r.kind=t.kind;
+      (sl.tac||[]).forEach(function(t,j){if(t)tacs.push({kind:'戦法'+(j+1),name:t,dup:dupEnemy[i+':'+j]});});
+      var raws=tacs.map(function(t){var r=rawTactic(t.name,es.heishu,t.dup);r.kind=t.kind;
        if(t.kind!=='固有'){r.fire*=0.92;r.heal*=0.92;r.ctrl*=0.92;r.def*=0.92;r.dot*=0.92;r.support*=0.92;}
        return r;});
       var agg={fire:620+(b.stats['武勇']||0)*0.9,heal:0,ctrl:0,def:(b.stats['統率']||0)*0.55,dot:0,support:0};
@@ -673,10 +693,10 @@
     window.__simBattleData={
      own:per.map(function(p){return {name:p.x.s.name,totsu:p.x.s.totsu||0,heishu:st.heishu||'',role:p.role,
       stats:p.x.b.stats,speed:p.speed,v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:p.tacs.map(function(t){return {kind:t.kind,name:t.name,rate:t.rate,prep:t.prep||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1};})};}),
+      tacs:p.tacs.map(function(t){return {kind:t.kind,name:t.name,rate:t.rate,prep:t.prep||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1};})};}),
      enemy:enemyPer?enemyPer.map(function(p){return {name:p.name,totsu:p.totsu,heishu:p.heishu,stats:p.stats,
       v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:p.tacs.map(function(t){return {kind:t.kind,name:t.name,rate:t.rate,prep:t.prep||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1};})};}):null
+      tacs:p.tacs.map(function(t){return {kind:t.kind,name:t.name,rate:t.rate,prep:t.prep||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1};})};}):null
     };
    }catch(e){}
    panel.innerHTML='<h3>武将別期待値（計算上の寄与目安）</h3>'

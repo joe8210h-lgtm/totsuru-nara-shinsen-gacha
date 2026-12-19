@@ -750,10 +750,12 @@
      if(actNames.indexOf(k)<0)actNames.push(k);});
     var detail=actNames.map(function(k){
      return esc(k)+'×'+(act.by[k]||0);}).join('　');
-    var staticNames=srcTacs.filter(function(t){return isStaticTac(t.cls)&&!t.invalid;})
+    var staticNames=srcTacs.filter(function(t){return isStaticTac(t.cls)&&!t.invalid&&!t.dupInvalid;})
      .map(function(t){return esc(t.name);});
-    var invalidNames=srcTacs.filter(function(t){return t.invalid;})
-     .map(function(t){return esc(t.name)+'（'+esc(t.invalid)+'専用のため無効）';});
+    var invalidNames=srcTacs.filter(function(t){return t.invalid||t.dupInvalid;})
+     .map(function(t){return t.dupInvalid
+       ?esc(t.name)+'（兵種戦法は1部隊に1つまでのため'+esc(t.dupInvalid)+'と重複し無効）'
+       :esc(t.name)+'（'+esc(t.invalid)+'専用のため無効）';});
     var listing=(detail?'<span class="bl-res-tacs">'+detail+'</span>':'')
      +(staticNames.length?'<span class="bl-res-tacs bl-res-static">常時：'
        +staticNames.join('・')+'</span>':'')

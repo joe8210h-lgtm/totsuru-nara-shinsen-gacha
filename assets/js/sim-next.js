@@ -11,7 +11,7 @@
  function actorHeaders(){var h={'Content-Type':'application/json'};try{var t=(window.__shinsenAnalytics&&window.__shinsenAnalytics.token&&window.__shinsenAnalytics.token())||localStorage.getItem('shinsen_actor_token_v2')||'';if(/^[A-Za-z0-9_-]{32,128}$/.test(t))h['X-Shinsen-Actor-Token']=t;var at=window.__shinsenAnalytics&&window.__shinsenAnalytics.apiToken&&window.__shinsenAnalytics.apiToken();if(at)h['X-Shinsen-Api-Token']=at;}catch(e){}return h;}
  function evaluate(st){return fetch(API+'/api/evaluate',{method:'POST',headers:actorHeaders(),body:JSON.stringify({state:st,enemy:-1})}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
  function clone(o){return JSON.parse(JSON.stringify(o));}
- var TEMPLATES=[['黒田弓',9.27],['立花足軽',9.22],['武田弓C19',9.21],['伊達鉄砲C19',9.16],['伊達鉄砲C20',8.94]];
+ var TEMPLATES=[['黒田弓',9.28],['豊臣弓',9.27],['立花足軽',9.26],['福島正則弓',9.24],['武田弓C19',9.21]];
  var TAC_CAND=['罵詈雑言','沈魚落雁','草木皆兵','恵風和雨','知者楽水','回天転運','七十二の計','紅蓮の炎','乗勝追撃','気炎万丈'];
  var open=false,busy=false,cacheSig='',cacheHtml='';
  function setOpen(v){open=v;var out=document.getElementById('sim-next-out');var btn=document.getElementById('sim-next-btn');

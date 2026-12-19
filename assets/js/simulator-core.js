@@ -180,7 +180,7 @@ var TEMPLATES=[
 {label:'台湾利家・佐々騎兵C19（最前線実戦）・完凸',totsu:[5,5,5],heishu:'騎兵',members:['前田利家','佐々成政','まつ'],tactics:[['勇猛無比','武者の覚え'],['越後先手組','気勢衝天'],['恵風和雨','気炎万丈']],weak:'火力不足で引き分け寄り。格上止め専用'}];
 /* テンプレート編成欄の表示順＝編成別まとめ期待値表の総合順（TEMPLATESの添字）。
    期待値表を更新したら tools/sync_template_order.py で同期する。TEMPLATES自体の順番はtpl=Nリンクの安定IDなので変えない。 */
-var TPL_ORDER=[0,9,25,22,2,1,8,3,6,23,12,5,15,16,7,24,26,13,17,11,4,20,21,19,10,14,18];
+var TPL_ORDER=[25,2,0,22,23,9,3,1,16,7,5,8,11,4,6,15,24,17,12,26,13,20,19,21,14,10,18];
 TPL_ORDER=TPL_ORDER.filter(function(i){return TEMPLATES[i];});
 TEMPLATES.forEach(function(t,i){if(TPL_ORDER.indexOf(i)<0)TPL_ORDER.push(i);});
 var ROLES=['大将','副将','副将'];

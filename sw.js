@@ -1,5 +1,5 @@
 /* 凸るなら PWA service worker v499: 遷移時の真っ黒画面対策（HTMLは700msでキャッシュ即表示＋裏更新、画像等は永続キャッシュ） */
-const CACHE = 'totsuru-v565';
+const CACHE = 'totsuru-v566';
 const STATIC = 'totsuru-static-v2';
 const SHELL = [
   './manifest.webmanifest', './icon.svg', './analytics.js?v=202612181400',

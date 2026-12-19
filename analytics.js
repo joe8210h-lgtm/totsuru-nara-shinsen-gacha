@@ -157,6 +157,10 @@
     if (/\/senpo\/[^/]+\.html$/.test(path)) return 'senpo';
     if (/\/privacy\.html$/.test(path)) return 'privacy';
     if (/\/battle-report\.html$/.test(path)) return 'battle-report';
+    if (/\/404\.html$/.test(path) || document.body && document.body.getAttribute('data-page') === 'not-found') return 'not-found';
+    if (/\/hensei\//.test(path)) return 'hensei';
+    if (/\/guide-/.test(path)) return 'guide';
+    if (/\/shindan\.html$/.test(path)) return 'shindan';
     return 'other';
   }
   function arrivalClass(ref) {
@@ -218,7 +222,7 @@
         !!navigator.globalPrivacyControl;
     } catch (e) { return false; }
   }
-  function sendNow(eventName, page) {
+  function sendNow(eventName, page, extra) {
     try {
       if (optedOut()) return;
       var source = location.hostname === 'joe8210h-lgtm.github.io' ? 'github-pages'
@@ -247,6 +251,7 @@
         payload.revisit_gap = revisit.revisit_gap;
         payload.visit_bucket = revisit.visit_bucket;
       }
+      if (extra) { for (var k in extra) payload[k] = extra[k]; }
       if (token) payload.actor_token = token;
       var body = JSON.stringify(payload);
       if (token) {
@@ -269,9 +274,9 @@
       }).catch(function () {});
     } catch (e) { /* analytics must never break the page */ }
   }
-  function send(eventName, page) {
-    if (token || readySettled) sendNow(eventName, page);
-    else queue.push([eventName, page]);
+  function send(eventName, page, extra) {
+    if (token || readySettled) sendNow(eventName, page, extra);
+    else queue.push([eventName, page, extra]);
   }
   var readySettled = false;
   function settle() {
@@ -280,7 +285,7 @@
     readyResolve(token);
     var pending = queue;
     queue = [];
-    pending.forEach(function (item) { sendNow(item[0], item[1]); });
+    pending.forEach(function (item) { sendNow(item[0], item[1], item[2]); });
   }
   function supportReach() {
     try {
@@ -339,7 +344,7 @@
       if (value) headers['X-Shinsen-Actor-Token'] = value;
       return headers;
     },
-    track: function (eventName, page) { send(eventName, page); },
+    track: function (eventName, page, extra) { send(eventName, page, extra); },
     apiToken: function () { var t = cachedApiToken(); if (!t) refreshApiToken(); return t; },
     apiTokenReady: function () { return refreshApiToken(); }
   };
@@ -431,6 +436,62 @@
         var target = event.target;
         var button = target && target.closest ? target.closest('#paypay-copy') : null;
         if (button) send('support-copy', 'support');
+      }, true);
+      /* 404: クエリを除いたパスだけを記録し、壊れたリンクを特定する */
+      if (pageType() === 'not-found') {
+        send('not-found', 'not-found', { detail_path: (location.pathname || '').slice(0, 160) });
+      }
+      /* JSエラー: メッセージ・スタック・入力内容は送らず、種別と発生ファイル名だけ集計（上限3件/訪問） */
+      var jsErrorCount = 0;
+      var jsErrorSeen = {};
+      var reportJsError = function (kind, filename) {
+        try {
+          if (jsErrorCount >= 3) return;
+          var file = String(filename || '').split('/').pop().split('?')[0].slice(0, 60);
+          var key = kind + '|' + file;
+          if (jsErrorSeen[key]) return;
+          jsErrorSeen[key] = 1; jsErrorCount++;
+          send('js-error', pageType(), { error_kind: kind, error_file: file || 'unknown' });
+        } catch (e) {}
+      };
+      window.addEventListener('error', function (event) {
+        var name = event && event.error && event.error.name ? String(event.error.name) : 'Error';
+        if (!/^[A-Za-z]{1,40}$/.test(name)) name = 'Error';
+        reportJsError(name, event && event.filename);
+      });
+      window.addEventListener('unhandledrejection', function (event) {
+        var name = event && event.reason && event.reason.name ? String(event.reason.name) : 'UnhandledRejection';
+        if (!/^[A-Za-z]{1,40}$/.test(name)) name = 'UnhandledRejection';
+        reportJsError(name, '');
+      });
+      /* 検索0件: 入力停止後に0件表示を確認できた場合だけ、語を40文字まで集計（同一語は訪問中1回） */
+      var searchTimers = {};
+      var searchSeen = {};
+      document.addEventListener('input', function (event) {
+        var el = event.target;
+        if (!el || !el.id || ['senpo-search','sh-search','sim-owned-search','sim-enemy-search'].indexOf(el.id) < 0) return;
+        var id = el.id;
+        clearTimeout(searchTimers[id]);
+        searchTimers[id] = setTimeout(function () {
+          try {
+            var q = String(el.value || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+            if (q.length < 2 || searchSeen[id + '|' + q]) return;
+            var zero = false;
+            if (id === 'senpo-search') {
+              var c = document.getElementById('senpo-count');
+              zero = !!c && /^0件/.test(c.textContent || '');
+            } else {
+              var nodes = document.querySelectorAll('.busho-suggest-none,.sh-note,.sim-owned-empty,.mu-note');
+              for (var i = 0; i < nodes.length; i++) {
+                var n = nodes[i];
+                if (n.offsetParent !== null && /候補がありません|該当する候補がありません/.test(n.textContent || '')) { zero = true; break; }
+              }
+            }
+            if (!zero) return;
+            searchSeen[id + '|' + q] = 1;
+            send('search-zero', pageType(), { search_term: q, search_box: id });
+          } catch (e) {}
+        }, 1200);
       }, true);
     } else {
       settle();

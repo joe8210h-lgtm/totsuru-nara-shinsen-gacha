@@ -527,3 +527,24 @@ html[data-view="busho"] body .top-update-history li.update-group-head .update-sc
  .uh-list li.update-group-head .update-tag{min-width:2.6em;padding:1px 5px}
  .uh-list li.update-group-head .update-score-summary{font-size:.85em}
 }
+
+/* アクセシビリティ・404（2026-12-19） */
+.skip-link{position:fixed;left:12px;top:-60px;z-index:100000;padding:10px 16px;border:2px solid #ffe9ae;border-radius:8px;background:#071426;color:#fff;font-weight:800;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px;outline:3px solid #f3d98b;outline-offset:2px}
+#main-content:focus{outline:none}
+html body a:focus-visible,html body button:focus-visible,html body input:focus-visible,html body select:focus-visible,html body summary:focus-visible{outline:3px solid #f3d98b!important;outline-offset:2px!important}
+@media(max-width:760px){
+ html body #adv-dock a,html body .dock>a{min-height:48px!important}
+ html body button,html body input[type="search"],html body input[type="text"],html body select{min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+.notfound-wrap{max-width:760px;margin:28px auto 110px;padding:24px 18px;box-sizing:border-box;text-align:center}
+.notfound-wrap h1{color:#ffe9ae;font-size:clamp(24px,6vw,38px)}
+.notfound-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.notfound-links a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px;border:1px solid rgba(232,197,106,.6);border-radius:12px;background:rgba(7,22,46,.92);color:#ffe9b0;font-weight:800;text-decoration:none}
+.notfound-search{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.notfound-search input{flex:1 1 240px;max-width:420px;padding:10px 12px;border-radius:10px}
+.notfound-search button{padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

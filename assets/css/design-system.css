@@ -528,6 +528,11 @@ html[data-view="busho"] body .top-update-history li.update-group-head .update-sc
  .uh-list li.update-group-head .update-score-summary{font-size:.85em}
 }
 
+/* 更新履歴: 武将スコアリングリンクの金ベース下線（2026-12-19 J指示）
+   文字下に金色の下線を「〇名」の下まで引く。update-text が人数spanを含むため全体に引かれる。 */
+html[data-view="busho"] body .top-update-history .update-score-summary .update-text{text-decoration-line:underline!important;text-decoration-color:#d9ae4e!important;text-decoration-thickness:2px!important;text-underline-offset:4px!important}
+.uh-list .update-score-summary .update-text{text-decoration-line:underline;text-decoration-color:#d9ae4e;text-decoration-thickness:2px;text-underline-offset:4px}
+
 /* アクセシビリティ・404（2026-12-19） */
 .skip-link{position:fixed;left:12px;top:-60px;z-index:100000;padding:10px 16px;border:2px solid #ffe9ae;border-radius:8px;background:#071426;color:#fff;font-weight:800;text-decoration:none;transition:top .15s}
 .skip-link:focus{top:12px;outline:3px solid #f3d98b;outline-offset:2px}

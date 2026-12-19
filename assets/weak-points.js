@@ -133,7 +133,7 @@ function addSupportLink(){
  main.appendChild(p);
 }
 function addOtherSheet(){
- /* スマホ「ガチャ爆死」は応援とプライバシーポリシーのシート */
+ /* スマホ「ガチャ爆死CP」は応援とプライバシーポリシーのシート */
  if(document.getElementById('app-sheet'))return;
  var dock=document.getElementById('adv-dock')||document.querySelector('.dock');
  if(!dock||dock.children.length<5)return;
@@ -145,7 +145,7 @@ function addOtherSheet(){
   e.preventDefault();
   if(!sheet){
    sheet=document.createElement('div');sheet.id='app-sheet';
-   sheet.innerHTML='<div class="sheet"><a href="'+base+'#support">ガチャ爆死<span>›</span></a><a href="'+base+'privacy.html">プライバシーポリシー<span>›</span></a></div>';
+   sheet.innerHTML='<div class="sheet"><a href="'+base+'#support">ガチャ爆死CP<span>›</span></a><a href="'+base+'privacy.html">プライバシーポリシー<span>›</span></a></div>';
    document.body.appendChild(sheet);
    sheet.addEventListener('click',function(ev){if(ev.target===sheet)sheet.classList.remove('show')});
   }

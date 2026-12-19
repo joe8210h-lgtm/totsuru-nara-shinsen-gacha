@@ -463,17 +463,17 @@ html[data-view="busho"] body .top-update-history .update-score-summary .update-t
 .uh-list .update-score-summary .update-text{display:inline}
 
 /* PC上部タブ・スマホ下部タブ名称統一（2026-12-19 J指示） nav-tab-unification-20261219
-   TOP / 武将Tier表 / 戦法一覧 / 戦闘シミュレーター / 編成まとめ / 戦報窓口 / ガチャ爆死 */
+   TOP / 武将Tier表 / 戦法一覧 / 戦闘シミュレーター / 編成まとめ / 戦報窓口 / ガチャ爆死CP */
 @media(min-width:761px){
  html body header.site-header nav.site-nav,html body header.site-header nav.mz-nav.site-nav{gap:5px!important}
  html body header.site-header nav.site-nav a,html body header.site-header nav.mz-nav.site-nav a{flex:1 1 0!important;min-width:0!important;padding-left:2px!important;padding-right:2px!important;font-size:clamp(10px,1.05vw,12.5px)!important;letter-spacing:0!important;white-space:nowrap!important;overflow:visible!important}
- html body header.site-header nav.site-nav a:nth-child(1),html body header.site-header nav.mz-nav.site-nav a:nth-child(1){flex-grow:.62!important}
- html body header.site-header nav.site-nav a:nth-child(2),html body header.site-header nav.mz-nav.site-nav a:nth-child(2){flex-grow:1.08!important}
- html body header.site-header nav.site-nav a:nth-child(3),html body header.site-header nav.mz-nav.site-nav a:nth-child(3){flex-grow:.92!important}
- html body header.site-header nav.site-nav a:nth-child(4),html body header.site-header nav.mz-nav.site-nav a:nth-child(4){flex-grow:1.72!important}
- html body header.site-header nav.site-nav a:nth-child(5),html body header.site-header nav.mz-nav.site-nav a:nth-child(5){flex-grow:.98!important}
- html body header.site-header nav.site-nav a:nth-child(6),html body header.site-header nav.mz-nav.site-nav a:nth-child(6){flex-grow:.92!important}
- html body header.site-header nav.site-nav a:nth-child(7),html body header.site-header nav.mz-nav.site-nav a:nth-child(7){flex-grow:.98!important}
+ html body header.site-header nav.site-nav a:nth-child(1),html body header.site-header nav.mz-nav.site-nav a:nth-child(1){flex-grow:1!important}
+ html body header.site-header nav.site-nav a:nth-child(2),html body header.site-header nav.mz-nav.site-nav a:nth-child(2){flex-grow:1!important}
+ html body header.site-header nav.site-nav a:nth-child(3),html body header.site-header nav.mz-nav.site-nav a:nth-child(3){flex-grow:1!important}
+ html body header.site-header nav.site-nav a:nth-child(4),html body header.site-header nav.mz-nav.site-nav a:nth-child(4){flex-grow:1!important}
+ html body header.site-header nav.site-nav a:nth-child(5),html body header.site-header nav.mz-nav.site-nav a:nth-child(5){flex-grow:1!important}
+ html body header.site-header nav.site-nav a:nth-child(6),html body header.site-header nav.mz-nav.site-nav a:nth-child(6){flex-grow:1!important}
+ html body header.site-header nav.site-nav a:nth-child(7),html body header.site-header nav.mz-nav.site-nav a:nth-child(7){flex-grow:1!important}
 }
 @media(max-width:760px){
  html body #adv-dock,html body .dock{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0!important;padding:6px 2px!important}
@@ -502,28 +502,28 @@ html body #simulator #sim-season{width:172px!important;min-width:172px!important
    折り返し禁止＋右余白を確保し、開いた一覧は右端基準のプルダウンで出す。 */
 html[data-view="busho"] body .top-update-history li.update-group-head{position:relative!important}
 html[data-view="busho"] body .top-update-history li.update-group-head .update-score-details{margin-left:auto!important;flex:0 0 auto!important;padding-right:4px!important;box-sizing:border-box!important}
-html[data-view="busho"] body .top-update-history li.update-group-head .update-score-summary{display:inline-flex!important;align-items:baseline!important;justify-content:flex-end!important;gap:.35em!important;text-align:right!important;white-space:nowrap!important;overflow:visible!important;overflow-wrap:normal!important;font-size:.78em!important;letter-spacing:0!important;padding-right:2px!important;box-sizing:border-box!important}
+html[data-view="busho"] body .top-update-history li.update-group-head .update-score-summary{display:inline-flex!important;align-items:baseline!important;justify-content:flex-end!important;gap:.35em!important;text-align:right!important;white-space:nowrap!important;overflow:visible!important;overflow-wrap:normal!important;font-size:.92em!important;letter-spacing:0!important;padding-right:2px!important;box-sizing:border-box!important}
 html[data-view="busho"] body .top-update-history .update-score-count{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
 html[data-view="busho"] body .top-update-history li.update-group-head .update-score-list{position:absolute!important;right:0!important;top:calc(100% + 6px)!important;width:min(320px,100%)!important;z-index:30!important;margin:0!important;padding:10px 12px!important;box-sizing:border-box!important;background:rgba(7,20,38,.97)!important;border:1px solid rgba(243,217,139,.55)!important;border-radius:10px!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important;max-height:min(320px,52dvh)!important}
 .uh-list li.update-group-head{position:relative;padding-right:6px;box-sizing:border-box}
 .uh-list li.update-group-head .update-score-details{margin-left:auto;flex:0 0 auto;padding-right:4px;box-sizing:border-box}
-.uh-list li.update-group-head .update-score-summary{display:inline-flex;align-items:baseline;justify-content:flex-end;gap:.35em;text-align:right;white-space:nowrap;overflow:visible;overflow-wrap:normal;font-size:12.5px;letter-spacing:0;padding-right:2px;box-sizing:border-box}
+.uh-list li.update-group-head .update-score-summary{display:inline-flex;align-items:baseline;justify-content:flex-end;gap:.35em;text-align:right;white-space:nowrap;overflow:visible;overflow-wrap:normal;font-size:.92em;letter-spacing:0;padding-right:2px;box-sizing:border-box}
 .uh-list .update-score-count{white-space:nowrap;font-variant-numeric:tabular-nums}
 .uh-list li.update-group-head .update-score-list{position:absolute;right:0;top:calc(100% + 6px);width:min(320px,100%);z-index:30;margin:0;padding:10px 12px;box-sizing:border-box;background:rgba(7,20,38,.97);border:1px solid rgba(243,217,139,.55);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.55);max-height:min(320px,52dvh)}
 @media(max-width:400px){
  html[data-view="busho"] body .top-update-history li.update-group-head{gap:.5em!important}
- html[data-view="busho"] body .top-update-history li.update-group-head .update-score-summary{font-size:.72em!important}
+ html[data-view="busho"] body .top-update-history li.update-group-head .update-score-summary{font-size:.88em!important}
  .uh-list li.update-group-head{gap:.45em}
- .uh-list li.update-group-head .update-score-summary{font-size:11.5px}
+ .uh-list li.update-group-head .update-score-summary{font-size:.92em}
 }
 @media(max-width:900px){
  html[data-view="busho"] body .top-update-history li.update-group-head{gap:.5em!important}
  html[data-view="busho"] body .top-update-history li.update-group-head time{font-size:.88em!important}
- html[data-view="busho"] body .top-update-history li.update-group-head .update-score-summary{font-size:.72em!important}
+ html[data-view="busho"] body .top-update-history li.update-group-head .update-score-summary{font-size:.88em!important}
 }
 @media(max-width:400px){
  .uh-list li.update-group-head{gap:.35em}
  .uh-list li.update-group-head time{font-size:.85em}
  .uh-list li.update-group-head .update-tag{min-width:2.6em;padding:1px 5px}
- .uh-list li.update-group-head .update-score-summary{font-size:11px}
+ .uh-list li.update-group-head .update-score-summary{font-size:.85em}
 }

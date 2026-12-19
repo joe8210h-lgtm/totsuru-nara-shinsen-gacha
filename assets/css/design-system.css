@@ -255,6 +255,9 @@ html[data-view="busho"] body .top-update-history li.update-group-head:first-chil
 html[data-view="busho"] body .top-update-history li.update-group-head time{color:#f3d98b!important;font-size:.92em!important;font-weight:800!important;font-variant-numeric:tabular-nums!important;letter-spacing:.03em!important}
 html[data-view="busho"] body .top-update-history li.update-row-update{display:block!important;margin:0 0 8px!important}
 html[data-view="busho"] body .top-update-history li.update-row-update .update-text{display:block!important;font-size:.82em!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;line-height:1.5!important}
+/* 更新履歴本文の行頭に「・」＋ぶら下げインデント（2026-12-19 J指摘: 行がわかりづらい） */
+html[data-view="busho"] body .top-update-history li.update-row-update .update-text{position:relative!important;padding-left:1em!important;box-sizing:border-box!important}
+html[data-view="busho"] body .top-update-history li.update-row-update .update-text::before{content:"・"!important;position:absolute!important;left:0!important;top:0!important;color:#f3d98b!important}
 html[data-view="busho"] body .top-update-history li.update-row-score{display:grid!important;grid-template-columns:minmax(0,1fr) 5.4em 3.8em!important;column-gap:.55em!important;align-items:baseline!important;margin:0 0 6px!important}
 html[data-view="busho"] body .top-update-history li.update-row-score .update-name{justify-self:start!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important}
 html[data-view="busho"] body .top-update-history li.update-row-score .update-range{display:flex!important;align-items:baseline!important;justify-content:flex-end!important;gap:.35em!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;color:#fff!important}
@@ -307,6 +310,8 @@ header.site-header.uh-host{position:relative!important}
 .uh-list .update-tag-score{border-color:rgba(165,216,255,.65);background:rgba(125,190,255,.14);color:#a5d8ff}
 .uh-list .update-row-update{display:block;margin:0 0 8px}
 .uh-list .update-text{display:block;font-size:.92em;overflow-wrap:anywhere}
+.uh-list .update-row-update .update-text{position:relative;padding-left:1em;box-sizing:border-box}
+.uh-list .update-row-update .update-text::before{content:"・";position:absolute;left:0;top:0;color:#f3d98b}
 .uh-list .update-row-score{display:grid;grid-template-columns:minmax(0,1fr) 5.4em 3.8em;column-gap:.55em;align-items:baseline;margin:0 0 6px}
 .uh-list .update-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uh-list .update-range{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}

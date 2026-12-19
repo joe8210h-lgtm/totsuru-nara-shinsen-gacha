@@ -363,3 +363,15 @@ html body .foot-nav-last a{box-sizing:border-box!important;overflow:visible!impo
  html body .foot-nav-last .foot-nav-support{font-size:11px!important;letter-spacing:-.04em!important;padding:6px 2px!important;white-space:nowrap!important}
  html body .foot-nav-last .foot-nav-privacy{font-size:11.5px!important;letter-spacing:-.02em!important;padding:6px 2px!important;white-space:nowrap!important}
 }
+
+
+/* 共通部品同期＋更新情報ボタン表示条件（2026-12-19）
+   更新情報: スマホは全ページ、PCはトップのみ（トップに更新履歴があるため）。
+   下部ドック: スマホはトップタブを除く6項目（.dock詳細ページも#adv-dockと統一）。 */
+@media(min-width:761px){
+ body:not(.uh-top) .uh-btn{display:none!important}
+}
+@media(max-width:760px){
+ html body .dock>a:first-child{display:none!important}
+ html body .dock{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+}

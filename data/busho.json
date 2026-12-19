@@ -1825,7 +1825,7 @@
   {
    "name": "安宅冬康",
    "reading": "あたぎふゆやす",
-   "rank": "B",
+   "rank": "A",
    "score": 8.3,
    "anti_meta": 9.2,
    "cost": 5,
@@ -1939,7 +1939,7 @@
   {
    "name": "飯富虎昌",
    "reading": "おぶとらまさ",
-   "rank": "B",
+   "rank": "A",
    "score": 8.4,
    "anti_meta": 8.8,
    "cost": 6,
@@ -1977,7 +1977,7 @@
   {
    "name": "お江",
    "reading": "おごう",
-   "rank": "B",
+   "rank": "A",
    "score": 8.4,
    "anti_meta": 8.3,
    "cost": 6,
@@ -2018,7 +2018,7 @@
   {
    "name": "前田利家",
    "reading": "まえだとしいえ",
-   "rank": "B",
+   "rank": "A",
    "score": 8.4,
    "anti_meta": 8.1,
    "cost": 6,
@@ -2255,7 +2255,7 @@
   {
    "name": "土居清良",
    "reading": "どいきよよし",
-   "rank": "B",
+   "rank": "A",
    "score": 8.3,
    "anti_meta": 8.1,
    "cost": 6,
@@ -3083,7 +3083,7 @@
   {
    "name": "種子島時尭",
    "reading": "たねがしまときたか",
-   "rank": "C",
+   "rank": "B",
    "score": 7.3,
    "anti_meta": 7.4,
    "cost": 4,
@@ -3513,7 +3513,7 @@
   {
    "name": "森可成",
    "reading": "もりよしなり",
-   "rank": "C",
+   "rank": "B",
    "score": 7.3,
    "anti_meta": 7.4,
    "cost": 5,
@@ -3861,7 +3861,7 @@
   {
    "name": "陶晴賢",
    "reading": "すえはるかた",
-   "rank": "D",
+   "rank": "C",
    "score": 6.4,
    "anti_meta": 7.0,
    "cost": 7,

@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ja"><head><style id="crit-bg">html{background:#071426;color-scheme:dark}body{background:#071426}</style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://totsuru-nara-shinsen-gacha.vercel.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真戦 模擬戦のやり方【S6対応】対面チェックと勝率試行｜凸るなら 散るまで回そう 真戦ガチャ</title>
+<meta name="description" content="信長の野望 真戦の模擬戦のやり方。戦闘シミュレーターの相手編成との勝敗シミュレーションでテンプレ編成・指定編成と当て、1,000〜5,000回の試行で勝率・引分率・敗率と兵損分布を確認する手順と読み方。S6対応。">
+<link rel="canonical" href="https://joe8210h-lgtm.github.io/totsuru-nara-shinsen-gacha/guide-mogisen.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="凸るなら 散るまで回そう 真戦ガチャ">
+<meta property="og:title" content="真戦 模擬戦のやり方【S6対応】対面チェックと勝率試行">
+<meta property="og:description" content="テンプレ編成を選ぶか指定編成で相手3名を選ぶだけで模擬戦。試行回数1,000〜5,000回で勝率・引分率・敗率と兵損分布を表示します。">
+<meta property="og:url" content="https://joe8210h-lgtm.github.io/totsuru-nara-shinsen-gacha/guide-mogisen.html">
+<meta property="og:image" content="https://joe8210h-lgtm.github.io/totsuru-nara-shinsen-gacha/og.png?v=202612180001">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{background:#071633;color:#f4f8ff;font-family:sans-serif;margin:0;padding:20px;line-height:1.8}main{max-width:860px;margin:auto}a{color:#e8c584}h1{font-size:26px;line-height:1.4}h2{color:#e8c584;font-size:19px;margin-top:28px}.card{border:1px solid rgba(232,197,132,.45);border-radius:12px;padding:16px;background:linear-gradient(160deg,rgba(58,46,20,.72),rgba(16,24,48,.94) 60%);margin:12px 0}.silver{border-color:rgba(214,211,205,.45);background:linear-gradient(160deg,rgba(68,64,60,.72),rgba(20,22,40,.94) 60%)}table{width:100%;border-collapse:collapse}td,th{border:1px solid rgba(214,211,205,.3);padding:8px;text-align:left}th{color:#e8c584}.cta{display:inline-block;padding:12px 20px;border:1px solid #e8c584;border-radius:10px;font-weight:700;text-decoration:none}ol,ul{padding-left:1.4em}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"真戦の模擬戦はどうやりますか？","acceptedAnswer":{"@type":"Answer","text":"戦闘シミュレーターで自分の編成を組み、「相手編成との勝敗シミュレーション」でテンプレ編成を選ぶか、指定編成で相手3名を選択するだけです。勝敗の試行回数を選ぶと勝率・引分率・敗率と兵損分布が表示されます。"}},{"@type":"Question","name":"模擬戦の勝率は実戦の勝率と同じですか？","acceptedAnswer":{"@type":"Answer","text":"同じではありません。テンプレ編成は推奨凸・Lv50想定（テンプレごと）で、勝率は同兵力を想定したシミュレーション勝率です。実戦の勝敗は兵力比に大きく左右されるため、試行数と95%区間をあわせて、編成同士の相対比較として見るための数値です。当てやすい相手と避ける相手の切り分けに使ってください。"}},{"@type":"Question","name":"自分の編成同士でも模擬戦できますか？","acceptedAnswer":{"@type":"Answer","text":"できます。「2編成比較」で現在の編成を比較Aと比較Bにセットすると、2つの編成の期待値を並べて比べられます。"}}]}</script>
+<link rel="stylesheet" href="assets/css/design-system.css?v=202612190222"></head>
+<body><main><p><a href="./">トップ</a> › 模擬戦のやり方</p>
+<h1>真戦 模擬戦のやり方｜相手編成との勝敗シミュレーション</h1>
+<div class="card"><p><strong>真戦の模擬戦は、戦闘シミュレーターで自分の編成を組み、「相手編成との勝敗シミュレーション」でテンプレ編成を選ぶか、指定編成で相手3名を選択するだけです。</strong>勝敗の試行回数（1,000回／2,000回／5,000回）を選ぶと、同兵力想定のシミュレーション勝率（試行数と95%区間付き）・引分率・敗率と兵損分布が表示されます。実戦の勝敗は兵力比に大きく左右されるため、この勝率は同兵力を想定した編成同士の相対比較として見てください。実戦で兵力を減らさずに、編成の相性を何度でも確かめられます。</p>
+<p><a class="cta" href="./#simulator">模擬戦を試す（戦闘シミュレーター）</a></p></div>
+<h2>模擬戦の手順は？</h2>
+<div class="card silver"><ol>
+<li>戦闘シミュレーターで大将・副将2名を選び、凸数・追加戦法2枠（Lv50前提）・兵学・兵種を自分の手持ちに合わせる（テンプレ編成のワンタップ読込や、所持武将からの自動編成でも可）</li>
+<li>総合評価と、火力・回復・制御・防御の期待値バランス、弱点を確認する</li>
+<li>「相手編成との勝敗シミュレーション」でテンプレ編成を選ぶか、指定編成で相手3名を選ぶ</li>
+<li>「勝敗の試行回数」を選び、勝率・引分率・敗率と兵損分布を見る</li>
+<li>不利な対面があれば、最も薄い役割（回復・制御・防御・火力）から直して再試行する</li>
+</ol></div>
+<h2>模擬戦の勝率は実戦の勝率と同じですか？</h2>
+<p><strong>同じではありません。</strong>テンプレ編成は推奨凸・Lv50想定（テンプレごと）で、試行結果は編成同士の相対比較として見るための数値です。絶対値ではなく「どの相手に当てやすく、どの相手を避けるべきか」の切り分けに使ってください。兵種相性は土台で、速度順と制御の入り方でも結果は変わります。</p>
+<h2>試行回数は何回がおすすめですか？</h2>
+<table><tr><th>試行回数</th><th>向いている使い方</th></tr>
+<tr><td>1,000回</td><td>候補をざっと比べる一次選別</td></tr>
+<tr><td>2,000回</td><td>通常の勝敗シミュレーション（初期設定）</td></tr>
+<tr><td>5,000回</td><td>勝率が拮抗した対面の最終確認</td></tr></table>
+<p>回数を増やすほど試行のブレは小さくなりますが、編成の優劣そのものが変わるわけではありません。拮抗した対面だけ回数を上げて確かめるのが効率的です。</p>
+<h2>自分の編成同士でも模擬戦できますか？</h2>
+<p><strong>できます。</strong>「2編成比較・画像保存」で現在の編成を比較Aと比較Bにセットすると、2編成の期待値を並べて比べられます。入れ替え候補や凸を上げた場合の伸びを比べる用途に向いています。編成は保存と共有URLにも対応しているため、模擬戦の結果を残して後から見直せます。</p>
+<h2>模擬戦で負ける編成はどう直しますか？</h2>
+<div class="card"><p>まず火力が倒し切れる量かを確認し、次に回復・制御・防御の偏りを見ます。火力が足りない編成は回復を積んでもじり貧になるため、回復役を火力不足の穴埋めにしないことが原則です。制御は相手編成との相性で成果が決まるので、封撃・無策・混乱など種類を組み合わせて汎用性を上げてください。</p></div>
+<p><a href="./#simulator">戦闘シミュレーターで模擬戦</a>｜<a href="guide-jidou-hensei.html">自動編成のやり方</a>｜<a href="guide-s3-hensei.html">S3編成おすすめ</a>｜<a href="hensei.html">編成別まとめ</a>｜<a href="guide-heishu.html">兵種相性の見方</a></p>
+</main></body></html>

@@ -503,7 +503,7 @@
   }
   var ownPerm=permanent(data.own,'bl-own'),enemyPerm=permanent(data.enemy,'bl-enemy');
   return '<div class="bl-doc">'
-   +line('前提','<b>Lv50</b>・開始兵力1人<b>10,000</b>（部隊<b>30,000</b>）。凸数・兵種相性・設定した兵学（自軍）を反映')
+   +line('前提','<b>Lv50</b>・開始兵力1人<b>10,000</b>（部隊<b>30,000</b>）。凸数・兵種相性・設定した兵学と属性振り（両軍）を反映')
    +line('兵種の影響','<span class="bl-own">自軍</span> <b>'+esc(ownHeishu)+'</b>'+(data.enemy?'　<span class="bl-enemy">相手軍</span> <b>'+esc(enemyHeishu)+'</b>':''))
    +line('含まない補正','士気・地形・装備・ステ振り（兵科Lv5標準・施設と軍学は標準との差分のみ）','bl-doc-muted')
    +line('戦法の影響（常時）','<span class="bl-kind-buff-txt">戦闘開始前に同時適用済み</span>。表示順は発動順ではなく、バフは加算されます。数値は各ターンへ配分')
@@ -644,7 +644,7 @@
    +table('自軍',troops.own,ownTurns,'bl-res-own',ownRem,data.own)
    +table('相手軍',troops.enemy,enemyTurns,'bl-res-enemy',foeRem,data.enemy)
    +'</div>'
-   +'<div class="bl-note">合戦結果は代表1戦（残兵差が中央値付近）の内訳です。勝率・残兵の平均とは別に、武将ごとの働きを見るための表示です。戦法発動は能動・突撃の発動回数で、×0は代表1戦で不発だった戦法です。指揮・受動・兵種・陣形は常時効果のため回数に含めず、名前だけ記載します。</div>'
+   +'<div class="bl-note">合戦結果は代表1戦（平均残兵に最も近い1戦）の内訳です。勝率・残兵の平均とは別に、武将ごとの働きを見るための表示です。戦法発動は能動・突撃の発動回数で、×0は代表1戦で不発だった戦法です。指揮・受動・兵種・陣形は常時効果のため回数に含めず、名前だけ記載します。</div>'
    +'</section>';
  }
  /* バフ・デバフは発動したら対象武将名と効果量を明示する。
@@ -797,7 +797,7 @@
     +'<i class="bl-lose" style="width:'+Number(d.lose).toFixed(1)+'%"></i></div>'
     +'<div class="bl-remain-row bl-remain-own"><span class="bl-army-chip bl-chip-own">自軍</span><span class="bl-remain-num">残兵 <b>'+fmt(ownRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-taken"><i style="width:'+(100*ownRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*ownRemain/teamStart).toFixed(0)+'%</span></div>'
     +(data.enemy?'<div class="bl-remain-row bl-remain-enemy"><span class="bl-army-chip bl-chip-enemy">相手軍</span><span class="bl-remain-num">残兵 <b>'+fmt(enemyRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-enemy-bar"><i style="width:'+(100*enemyRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*enemyRemain/teamStart).toFixed(0)+'%</span></div>':'')
-    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定'+(d.estimated?'':'・'+fmt(d.trials)+'回試行')+'。兵力差・士気・地形・装備・ステ振りは含みません。兵科Lv5を標準とし、施設・軍学は標準との差分のみ反映します。詳細は判定詳細へ。</div></div>';
+    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定'+(d.trials?'・'+fmt(d.trials)+'回試行':'')+'。兵力差・士気・地形・装備は含みません。設定した兵学・属性振りは両軍とも反映します。兵科Lv5を標準とし、施設・軍学は標準との差分のみ反映します。詳細は判定詳細へ。</div></div>';
   }else{
    banner.innerHTML='<div class="bl-banner"><div class="bl-total">総合評価 '+Number(out.total).toFixed(2)+'</div>'
     +'<div class="bl-totev">総期待値 '+fmt(totEv)+'pt</div>'
@@ -805,7 +805,7 @@
   }
   log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ</h3>'
    +'<div class="bl-legend"><span class="bl-own">■自軍</span><span class="bl-enemy">■相手軍</span><span class="bl-eff-loss">−損失</span><span class="bl-eff-heal">+回復</span><span class="bl-kind-ctrl-txt">制御</span><span class="bl-kind-buff-txt">強化</span><span class="bl-kind-debuff-txt">弱体・制御</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
-   +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の逐次シミュレーション代表1戦（残兵差が中央値付近）のログです。勝率・残兵は全試行の平均で、実戦の発動・対象は確率で変わります。割合の内訳は判定詳細へ。</div>';
+   +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の逐次シミュレーション代表1戦（平均残兵に最も近い1戦）のログです。勝率・残兵は全試行の平均で、実戦の発動・対象は確率で変わります。割合の内訳は判定詳細へ。</div>';
   bindLogTabs(log);
  }
  organize();render();

@@ -2,3 +2,14 @@
 
 .panel.hero .shikoku-day1{grid-column:1/-1;width:100%;box-sizing:border-box;margin-top:0!important}
 @media (max-width:760px){.panel.hero .shikoku-day1{grid-row:6}}
+
+/* 武将画面タブ内カードの透過率統一（2026-12-20 J指示）: 運用推奨カードの実効背景に全タブを揃える */
+html body .busho-tab-panel .traits li,
+html body .busho-tab-panel .senpo-card,
+html body .busho-tab-panel .senpo-eff-card,
+html body .busho-tab-panel .eval-text,
+html body .busho-tab-panel .synergy-note,
+html body .busho-tab-panel .list a,
+html body .wrap>section.eval-text,
+html body .wrap>section.synergy-note,
+html body .busho-tabs~.upg-panel{background:linear-gradient(160deg,rgba(18,42,84,.42),rgba(8,22,48,.50))!important}

@@ -154,7 +154,7 @@ var TEMPLATES=[
 {label:'黒田弓（計略・回復・制御）',totsu:[1,0,0],heishu:'弓兵',members:['黒田官兵衛','豊臣秀吉','ねね'],tactics:[['一行三昧','草木皆兵'],['三河弓兵隊','深慮遠謀'],['罵詈雑言','沈魚落雁']],weak:'騎馬の速攻と計略耐性。対・騎馬は立花／北条系へ切替'},
 {label:'武田弓 C19（耐久火力）',totsu:[1,0,0],heishu:'弓兵',members:['武田信玄','馬場信春','山本勘助'],tactics:[['乱世の華','境目奮戦'],['罵詈雑言','沈魚落雁'],['一行三昧','草木皆兵']],weak:'伊達鉄砲の瞬間火力。回復と被ダメ減をカバー'},
 {label:'立花足軽（麻痺・耐久）',totsu:[3,3,3],heishu:'足軽',members:['立花誾千代','立花道雪','北条氏康'],tactics:[['一領具足','毘沙門天'],['雷神斬り','霹靂一撃'],['草木皆兵','深慮遠謀']],weak:'3凸未満では伊達鉄砲に不利。凸が揃うまで対・弓中心'},
-{label:'伊達鉄砲 C19（二重回復）',totsu:[3,0,0],heishu:'鉄砲',members:['伊達政宗','三好実休','島津義久'],tactics:[['竜騎兵','攻其不備'],['有備無患','追い崩し'],['回天転運','恵風和雨']],weak:'黒田・武田弓の制御。統率補強とセットで成立'},
+{label:'伊達鉄砲 C20（制御）',hidden:true,totsu:[3,0,0],heishu:'鉄砲',members:['伊達政宗','真田昌幸','三好実休'],tactics:[['攻其不備','竜騎兵'],['帰還の凱歌','嚢沙之計'],['瞬息万変','百術千慮']],weak:'弓の制御。真田の混乱が通らない相手には二軍へ'},
 {label:'伊達鉄砲 C20（制御）',totsu:[3,0,0],heishu:'鉄砲',members:['伊達政宗','真田昌幸','三好実休'],tactics:[['攻其不備','竜騎兵'],['帰還の凱歌','嚢沙之計'],['瞬息万変','百術千慮']],weak:'弓の制御。真田の混乱が通らない相手には二軍へ'},
 {label:'武田騎兵',heishu:'騎兵',members:['武田信玄','山県昌景','馬場信春'],tactics:[['百戦錬磨','回天転運'],['勇猛無比','神妙剣'],['自立の志','三方挟撃']],weak:'足軽の耐久と長期戦。短期決着が前提'},
 {label:'上杉騎馬（速攻）',totsu:[0,1,0],heishu:'騎兵',members:['上杉謙信','柿崎景家','宇佐美定満'],tactics:[['気勢衝天','越後先手組'],['威風凜々','戦意崩壊'],['帰還の凱歌','直諫敢行']],weak:'耐久編成と長期戦。短期決着が前提'},
@@ -180,9 +180,9 @@ var TEMPLATES=[
 {label:'台湾利家・佐々騎兵C19（最前線実戦）・完凸',totsu:[5,5,5],heishu:'騎兵',members:['前田利家','佐々成政','まつ'],tactics:[['勇猛無比','武者の覚え'],['越後先手組','気勢衝天'],['恵風和雨','気炎万丈']],weak:'火力不足で引き分け寄り。格上止め専用'}];
 /* テンプレート編成欄の表示順＝編成別まとめ期待値表の総合順（TEMPLATESの添字）。
    期待値表を更新したら tools/sync_template_order.py で同期する。TEMPLATES自体の順番はtpl=Nリンクの安定IDなので変えない。 */
-var TPL_ORDER=[25,2,0,22,23,9,3,1,16,7,5,8,11,4,6,15,24,17,12,26,13,20,19,21,14,10,18];
+var TPL_ORDER=[25,2,0,22,23,9,1,16,7,5,8,11,4,6,15,24,17,12,26,13,20,19,21,14,10,18];
 TPL_ORDER=TPL_ORDER.filter(function(i){return TEMPLATES[i];});
-TEMPLATES.forEach(function(t,i){if(TPL_ORDER.indexOf(i)<0)TPL_ORDER.push(i);});
+TEMPLATES.forEach(function(t,i){if(!t.hidden&&TPL_ORDER.indexOf(i)<0)TPL_ORDER.push(i);});
 var ROLES=['大将','副将','副将'];
 /* 大将技（大将配置時に固有戦法へ追加。全149名調査・あり59名） */
 var LEADER_SKILL={"黒田官兵衛": "ダメージを与える確率が15%上昇", "武田信玄": "旗効果の発動対象数が増加する確率が25%上昇する", "伊達政宗": "属性上昇が最大まで重なると、次の粋消費時に兵刃・計略ダメージ（各134%、対応属性依存）が追加で1回ずつ発生（対象はランダム）", "立花誾千代": "対象が既に状態中の場合、16%の確率（武勇依存）で別の敵軍単体へもう1回発動（重複発動不可）", "豊臣秀吉": "自軍全体の回復確率が70%に増加", "柿崎景家": "追加兵刃ダメージの発動率が20%増加", "真田昌幸": "混乱状態を付与された敵軍武将が、自身の受けるダメージの3%（知略依存）を肩代わりする。1ターン持続", "北条氏康": "鉄壁が発動しなかった場合は兵力を回復（回復率40%、知略依存）", "立花道雪": "雷鳴によるダメージが60%に増加", "北条綱成": "制御状態の基本付与確率が44%に増加", "島津義久": "追加で1名を回復する確率は知略依存", "上杉謙信": "毎ターン行動前、追加で1回分の「溜め」を獲得", "山本勘助": "10%の確率で啄木鳥をもう1回発動", "山県昌景": "赤備え突撃の発動確率が追加で12%増加する", "毛利元就": "敵軍全体を選択する確率が35%に増加する", "徳川家康": "自身が通常攻撃を受けると1ターンの間、80%の確率で武勇が最も高い友軍単体が自身を援護", "明智光秀": "対象が全ての継続状態を所持している場合、それらは浄化不可", "長宗我部元親": "連撃の確率は戦法装備者の統率に依存", "本多忠勝": "重ねがけ可能回数が10回に増加", "今川義元": "5ターン目に会心12%と奇策12%を獲得", "柴田勝家": "5ターン目以降、追加で友軍1名の弱体化効果を2個浄化", "織田信長": "自身の兵力回復が条件なしで発動。自身の兵力が敵味方を通じて最多でない場合、回復率は統率依存に変更", "宇佐美定満": "持続ターン数が3ターンに増加", "本願寺顕如": "友軍に雑賀本願寺が1名いるごとに、一揆のダメージ率が12%増加", "柳生宗厳": "無刀勢を消費する時、15%の確率で2つの効果が同時に発動する", "榊原康政": "兵刃与ダメージ上昇効果の減少回数が最大2回までになる", "上泉信綱": "ダメージ率が15%上昇", "長宗我部国親": "通常攻撃のダメージ率が15%上昇（知略依存）", "福島正則": "攻撃対象固定効果の発動確率が最大5回まで増加可能", "高橋紹運": "自身のメイン属性が20増加する", "松永久秀": "発動後、自身は混乱状態にならない", "長野業正": "疲弊状態付与の基本確率が5%上昇", "佐竹義重": "同じ武将が累計で2回以上選択された場合、さらに15%の確率（武勇依存）で1ターンの間、威圧状態を付与", "島津貴久": "最初に与える計略ダメージのダメージ率が146%に増加", "竹中半兵衛": "5ターン目以降に付与された被ダメージ上昇効果は解除不可", "伊達晴宗": "武勇のより高い友軍単体を優先", "酒井忠次": "強化通常攻撃の発動時、35%の確率で攻撃対象が1名増加する", "前田慶次": "兵刃ダメージ率が248%に上昇", "龍造寺隆信": "反撃のダメージ率が14%上昇する", "前田利家": "通常攻撃の与ダメージ上昇が70%に増加", "佐々成政": "発動に成功するたび、1ターンの間、自身の武勇が8増加（武勇依存）。最大2回まで重ねがけ可能", "真柄直隆": "攻撃対象数が3名に固定", "鈴木佐大夫": "ダメージが3回発生する確率が75%に上昇", "加藤清正": "会心ダメージ率上昇の重ねがけ可能回数が15回に増加する", "浅井長政": "追加で友軍単体に離反を付与", "小早川秀包": "効果の持続中、固有戦法以外の能動戦法が発動するたびに自身の兵力を回復（回復率40%、武勇依存）", "大内義隆": "武勇低下効果の持続時間が4ターンまでに短縮される", "毛利隆元": "1ターンの間、治療時に治療対象の武勇と知略が6上昇（知略依存）", "相良義陽": "対象が24%の確率で敵軍全体になる", "里見義堯": "友軍の連動ダメージ発生確率が20%上昇", "尼子晴久": "発動時に対象が威圧状態中の場合、代わりに2ターンの間、対象に疲弊状態を付与", "相馬盛胤": "発動確率が追加で4%増加", "朝倉義景": "能動戦法与ダメージの基本増加量が85%に上昇する", "斎藤義龍": "目標の通常攻撃の与ダメージが追加で30%低下する（統率依存）", "加藤嘉明": "発動率が自身の統率に依存", "伊達輝宗": "被ダメージ肩代わりの割合が7%（統率依存）に上昇", "陶晴賢": "発動確率増加効果が4ターン持続する", "浦上宗景": "属性増加の継続が5ターンに、ターンごとの減少が20%ずつに変化", "南部晴政": "効果が戦闘終了まで持続する"};
@@ -231,7 +231,7 @@ function simTrack(name){
   }catch(e){}
   try{if(window.__shinsenAnalytics)window.__shinsenAnalytics.track(name,'simulator');}catch(e){}
 }
-/* ===== 相手編成: テンプレ27編成／自由入力（攻撃3対防衛3） ===== */
+/* ===== 相手編成: テンプレ26編成／自由入力（攻撃3対防衛3） ===== */
 var enemyMode='template';
 var enemyFreeEl=null;
 function enemyFreeRaw(){
@@ -301,7 +301,7 @@ function enemyShareData(){
 }
 function applyEnemyShare(data){
   if(!data||typeof data!=='object')return;
-  if(enemySel&&data.template!==undefined)enemySel.value=data.template||'';
+  if(enemySel&&data.template!==undefined)enemySel.value=String(data.template)==='3'?'4':(data.template||'');
   if(data.free)setEnemyFree(data.free);
   var trials=document.getElementById('sim-mc-trials');
   if(trials&&data.trials!==undefined&&data.trials!==null)trials.value=String(data.trials);
@@ -2313,10 +2313,10 @@ function autosaveApply(data){
   });
  }
  if(data.saveName!==undefined)document.getElementById('sim-save-name').value=data.saveName||'';
- if(enemySel&&data.enemy!==undefined)enemySel.value=data.enemy||'';
+ if(enemySel&&data.enemy!==undefined)enemySel.value=String(data.enemy)==='3'?'4':(data.enemy||'');
  var trials=document.getElementById('sim-mc-trials');
  if(trials&&data.trials!==undefined&&data.trials!==null)trials.value=String(data.trials);
- if(tplSel&&data.template!==undefined)tplSel.value=data.template||'';
+ if(tplSel&&data.template!==undefined)tplSel.value=String(data.template)==='3'?'4':(data.template||'');
  if(data.enemyData)applyEnemyShare(data.enemyData);
  setState(data.state);
  slotEls().forEach(function(el,i){
@@ -2382,16 +2382,17 @@ if(ownOk){
 }}
 else{
 var tp=new URLSearchParams(location.search).get('tpl');
-var tpl=TEMPLATES[parseInt(tp,10)];
-if(tpl){tplSel.value=String(parseInt(tp,10));
+var tpNum=parseInt(tp,10);if(tpNum===3)tpNum=4; /* 削除した伊達鉄砲C19の旧リンクはC20へ */
+var tpl=TEMPLATES[tpNum];
+if(tpl){tplSel.value=String(tpNum);
 var tplSeason=1;
 tpl.members.forEach(function(n){var s=parseInt(((byName[n]||{}).season||'').replace('S',''),10);if(s>tplSeason)tplSeason=s;});
 tpl.tactics.forEach(function(pair){(pair||[]).forEach(function(tn){var js=JIKEN_SENPO[tn];if(js){var s2=parseInt(js.s.replace('S',''),10);if(s2>tplSeason)tplSeason=s2;}
 var ow=(poolMap[tn]||{}).owner||(A_SENPO[tn]||{}).owner;if(ow){var s3=parseInt(((byName[ow]||{}).season||'').replace('S',''),10);if(s3>tplSeason)tplSeason=s3;}});});
 setState({season:(tplSeason<=1?'S1':'S2+'),heishu:tpl.heishu,slots:tpl.members.map(function(n,i){return {name:n,totsu:(tpl.totsu&&tpl.totsu[i]!==undefined)?tpl.totsu[i]:0,lv:50,tac:tpl.tactics[i]||['',''],hei:'',hi:['','','']};})});
-document.getElementById('sim-save-name').value=tpl.label;var pn=document.getElementById('sim-preset-note');if(pn)pn.textContent=((tpl.totsu&&tpl.totsu.every(function(x){return x===5;}))?'完凸・Lv50・兵学なし（台湾最前線実戦の凸数反映）':(tpl.totsu?'推奨凸反映・Lv50・兵学なし（凸数 '+tpl.totsu.join('/')+'）':'0凸・Lv50・兵学なし比較'))+'（成立シーズン S'+tplSeason+'以降）'+({0:'／推奨凸：黒田官兵衛1凸以上',1:'／推奨凸：武田信玄1凸以上',2:'／凸が進むほど強い（完凸で最上位評価）',3:'／推奨凸：伊達政宗3凸以上（最低1凸）',4:'／推奨凸：伊達政宗3凸以上（最低1凸）',6:'／推奨凸：柿崎景家1凸',7:'／推奨凸：平均3凸以上（本多忠勝1凸以上）',11:'／推奨凸：北条氏康1凸',17:'／推奨凸：長宗我部国親3凸',22:'／推奨凸：福島正則3凸'}[parseInt(tp,10)]||'');
-var ENEMY_DEFAULT={0:5,1:4,2:4,3:0,4:0,5:2,6:2,7:0,8:0,9:5,10:0,11:9,12:5,13:11};
-setEnemyMode('template');if(enemySel&&ENEMY_DEFAULT[parseInt(tp,10)]!==undefined){enemySel.value=String(ENEMY_DEFAULT[parseInt(tp,10)]);render();}var simEl2=document.getElementById('simulator');if(simEl2)window.scrollTo(0,0);}
+document.getElementById('sim-save-name').value=tpl.label;var pn=document.getElementById('sim-preset-note');if(pn)pn.textContent=((tpl.totsu&&tpl.totsu.every(function(x){return x===5;}))?'完凸・Lv50・兵学なし（台湾最前線実戦の凸数反映）':(tpl.totsu?'推奨凸反映・Lv50・兵学なし（凸数 '+tpl.totsu.join('/')+'）':'0凸・Lv50・兵学なし比較'))+'（成立シーズン S'+tplSeason+'以降）'+({0:'／推奨凸：黒田官兵衛1凸以上',1:'／推奨凸：武田信玄1凸以上',2:'／凸が進むほど強い（完凸で最上位評価）',3:'／推奨凸：伊達政宗3凸以上（最低1凸）',4:'／推奨凸：伊達政宗3凸以上（最低1凸）',6:'／推奨凸：柿崎景家1凸',7:'／推奨凸：平均3凸以上（本多忠勝1凸以上）',11:'／推奨凸：北条氏康1凸',17:'／推奨凸：長宗我部国親3凸',22:'／推奨凸：福島正則3凸'}[tpNum]||'');
+var ENEMY_DEFAULT={0:5,1:4,2:4,4:0,5:2,6:2,7:0,8:0,9:5,10:0,11:9,12:5,13:11};
+setEnemyMode('template');if(enemySel&&ENEMY_DEFAULT[tpNum]!==undefined){enemySel.value=String(ENEMY_DEFAULT[tpNum]);render();}var simEl2=document.getElementById('simulator');if(simEl2)window.scrollTo(0,0);}
 else{
 var bp=new URLSearchParams(location.search).get('busho');
 if(bp&&byName[bp]){setState({season:'',heishu:'',slots:[{name:bp,totsu:0,lv:50},{},{}]});

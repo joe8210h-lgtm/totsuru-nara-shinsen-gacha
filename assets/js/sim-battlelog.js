@@ -459,6 +459,7 @@
      +'<span class="bl-eff-delta bl-eff-'+e.kind+'">'+(e.kind==='loss'?'−':'+')+fmt(e.delta)+(e.kind==='loss'?' 損失':' 回復')+'</span>'
      +'</div>';
    }).join('');
+   if(x.stateEffect)return '<div class="bl-log-row"><span class="bl-state-eff">'+esc(x.stateEffect)+'</span></div>';
    return '<div class="bl-log-row">'+(x.what==='通常攻撃'?'':chipOf(x))
     +'<span class="bl-log-act '+actCls+'">'+act+'</span></div>'+eff;
   }).join('');
@@ -657,7 +658,13 @@
     デバフは相手側へ、味方への弱体トレードオフは自軍側へ表示する。
     ランダム対象は編成・ターンで決まる決定的ハッシュ（再描画で変わらない）。
     常時効果（指揮・受動・兵種・陣形の静的効果）は初回ターンだけ表示する。 */
+ var STATE_EFFECT_TEXT={'無策':'無策の効果：能動戦法を発動できない','封撃':'封撃の効果：通常攻撃できない',
+  '麻痺':'麻痺の効果：行動できない','混乱':'混乱の効果：攻撃対象が味方へ逸れる',
+  '威圧':'威圧の効果：行動できない','疲弊':'疲弊の効果：毎ターン兵力が減少する',
+  '挑発':'挑発の効果：通常攻撃の対象が挑発者へ集中する','牽制':'牽制の効果が継続中',
+  '撹乱':'撹乱の効果が継続中','萎縮':'萎縮の効果が継続中'};
  function annotateEffects(data,ownTurns,enemyTurns){
+  var pendingState=[]; /* 付与→次ターン以降の効果行（実ゲームログ文法） */
   [[data.own,data.enemy,ownTurns,'自軍','相手軍'],
    [data.enemy,data.own,enemyTurns,'相手軍','自軍']].forEach(function(cfg){
    var members=cfg[0]||[],foes=cfg[1]||[],turns=cfg[2],ownLabel=cfg[3],foeLabel=cfg[4];
@@ -745,14 +752,40 @@
          assignedStates[akey]=held;
         }
         if(!rows.some(function(b){
-         return b.kind===kind&&b.side===pcfg.label&&b.name===n&&b.text===text;}))
+         return b.kind===kind&&b.side===pcfg.label&&b.name===n&&b.text===text;})){
          rows.push({kind:kind,side:pcfg.label,name:n,text:text});
+         /* デバフ付与後の効果は次ターンから発動する行として対象武将へ出す。
+            常時効果は付与行自体が継続表示のため対象外。 */
+         if(kind==='debuff'&&!sp.staticSupport){
+          var durM2=text.match(/(\d+)ターン/);
+          var dur=durM2?parseInt(durM2[1],10):1;
+          var stateName=Object.keys(STATE_EFFECT_TEXT).filter(function(st){
+           return text.indexOf(st)===0;})[0];
+          var effText=stateName?STATE_EFFECT_TEXT[stateName]
+           :text.replace(/付与.*$/,'')+'の効果が継続中';
+          for(var dd=1;dd<=dur;dd++){
+           if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText});
+          }
+         }
+        }
        });
       });
      });
      if(rows.length)x.effects=rows.concat(x.effects||[]);
     });
    });
+  });
+  /* 次ターン効果行を対象武将のターンへ注入（重複は1行に集約） */
+  var seenState={};
+  pendingState.forEach(function(p){
+   var key=p.turn+'|'+p.side+'|'+p.name+'|'+p.text;
+   if(seenState[key])return;seenState[key]=true;
+   var turns=p.side==='自軍'?ownTurns:enemyTurns;
+   var members=p.side==='自軍'?data.own:data.enemy;
+   var mem=(members||[]).filter(function(m){return m.name===p.name;})[0];
+   turns[p.turn].push({side:p.side,name:p.name,what:'状態効果',cls:'',fire:0,heal:0,
+    rate:100,tgFire:1,tgHeal:1,speed:mem&&mem.stats?mem.stats['速度']||0:0,
+    stateEffect:p.text,effects:[]});
   });
  }
  var lastSig='';

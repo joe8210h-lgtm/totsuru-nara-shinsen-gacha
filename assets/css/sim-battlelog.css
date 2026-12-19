@@ -10,3 +10,7 @@
 .bl-eff-buff,.bl-eff-debuff{white-space:normal;overflow-wrap:anywhere}
 .bl-prep-note{margin:0 0 8px}
 .bl-eff-timing{color:var(--log-heal);font-size:11.5px;font-weight:700;white-space:nowrap}
+
+/* 選択ターンタブは別タブへ移るまで赤表示を維持（フォーカス依存にしない、2026-12-19） */
+#sim-battlelog .bl-log-tabs button.on{background:linear-gradient(180deg,#ef4444,#991b1b)!important;color:#fff!important;border-color:#fca5a5!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 0 10px rgba(220,38,38,.55)!important}
+.bl-state-eff{color:#fca5a5;font-weight:800}

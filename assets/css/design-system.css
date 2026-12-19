@@ -374,10 +374,11 @@ html body .foot-nav-last a{box-sizing:border-box!important;overflow:visible!impo
 
 
 /* 共通部品同期＋更新情報ボタン表示条件（2026-12-19）
-   更新情報: スマホは全ページ、PCはトップのみ（トップに更新履歴があるため）。
+   更新情報: スマホは全ページ、PCは全ページ非表示（2026-12-19 J指示。
+   PCトップには更新履歴自体があるためボタンは不要）。
    下部ドック: スマホはトップタブを除く6項目（.dock詳細ページも#adv-dockと統一）。 */
 @media(min-width:761px){
- body:not(.uh-top) .uh-btn{display:none!important}
+ .uh-btn{display:none!important}
 }
 @media(max-width:760px){
  html body .dock>a:first-child{display:none!important}
@@ -479,4 +480,20 @@ html[data-view="busho"] body .top-update-history .update-score-summary .update-t
  html body #adv-dock a,html body .dock a{min-width:0!important;min-height:54px!important;padding:6px 0!important;gap:1px!important;font-size:clamp(7.8px,2.45vw,10px)!important;line-height:1.12!important;letter-spacing:-.04em!important;white-space:normal!important;overflow:visible!important}
  html body #adv-dock a b,html body .dock a b{font-size:15px!important;line-height:1!important}
  html body #adv-dock .dock-label,html body .dock .dock-label{display:block!important;text-align:center!important;line-height:1.12!important;white-space:normal!important}
+}
+
+/* ティア帯・検索欄の文字視認性（2026-12-19 J指示） tier-legend-contrast-20261219
+   背景画像と同化しないよう、帯の地を濃く不透明にし、文字を明るく太くする */
+html body .tier-topbar .legend a{background:linear-gradient(165deg,color-mix(in srgb,var(--lc,#f0cd6e) 34%,#0a1936),#060f24)!important;border:1px solid color-mix(in srgb,var(--lc,#f0cd6e) 85%,#fff)!important;color:#fff!important;font-weight:900!important;text-shadow:0 1px 3px rgba(0,0,0,.9)!important;box-shadow:inset 0 1px 0 rgba(255,240,200,.25),0 6px 16px rgba(0,0,0,.55)!important}
+html body .tier-topbar .legend a span{color:#ffe9ae!important;font-weight:900!important;text-shadow:0 1px 3px rgba(0,0,0,.9)!important}
+html body .tier-topbar .tier-search input{background:rgba(6,15,36,.92)!important;border:1px solid rgba(240,212,138,.85)!important;color:#fff!important;font-weight:700!important}
+html body .tier-topbar .tier-search input::placeholder{color:#e6eefc!important;opacity:1!important}
+html body .tier-search input::placeholder,html body #senpo-search::placeholder,html body input[type="search"]::placeholder{color:#e6eefc!important;opacity:1!important}
+
+/* シーズンセレクト「S2〜・兵学あり」見切れ修正（2026-12-19 Jスクショ指摘）
+   原因: PC幅142px固定＋13px太字で、矢印分の余白を除くと文字が収まらず末尾が切れた。
+   幅を172pxへ広げ字間を詰め、スマホでも字と余白を詰めて全文字を収める。 */
+html body #simulator #sim-season{width:172px!important;min-width:172px!important;font-size:12.5px!important;letter-spacing:0!important;padding:2px 26px 2px 10px!important;text-overflow:clip!important}
+@media(max-width:760px){
+ html body.pro-ui #simulator #sim-season{width:100%!important;min-width:0!important;font-size:12px!important;letter-spacing:0!important;padding:2px 22px 2px 8px!important}
 }

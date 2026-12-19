@@ -1,9 +1,9 @@
 /* ヘッダー「更新情報」ボタン＋下シートで更新情報表示（2026-12-19）
    データはトップ（index.html）の .top-update-history をそのまま取得して表示する単一管理。
    未読判定: 最新日付 > 端末保存の既読日なら赤点、開いたら既読保存して消す。
-   配置: スマホ（760px以下）は全ページ、PCはトップのみ表示する
-   （PCはトップページに更新履歴があるため他ページでは出さない。表示条件は
-   design-system.css の body.uh-top 判定と対で管理する）。 */
+   配置: スマホ（760px以下）は全ページに表示し、PCは全ページ非表示
+   （2026-12-19 J指示。PCトップには更新履歴自体があるためボタン不要。
+   表示条件は design-system.css の761px以上非表示と対で管理する）。 */
 (function () {
   'use strict';
   var SEEN_KEY = 'totsuru-update-seen-date';
@@ -52,18 +52,13 @@
     try { localStorage.setItem(SEEN_KEY, latestDate); } catch (e) {}
   }
 
-  function isTopPage() {
-    var path = location.pathname || '/';
-    return /\/$/.test(path) || /\/index\.html$/.test(path);
-  }
   function buttonVisible() {
-    return isTopPage() || window.innerWidth <= 760;
+    return window.innerWidth <= 760;
   }
 
   function init() {
     var header = document.querySelector('header.site-header');
     if (!header || document.querySelector('.uh-btn')) return;
-    if (isTopPage()) document.body.classList.add('uh-top');
     header.classList.add('uh-host');
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -112,7 +107,7 @@
       if (e.key === 'Escape' && !overlay.hidden) close();
     });
     /* 未読の赤点判定のため、表示を邪魔しないタイミングで最新日付だけ確認する。
-       PCのトップ以外ではボタン非表示なので、トップ取得もしない（幅が変わって
+       PCではボタン非表示なので、トップ取得もしない（スマホ幅へ変わって
        表示されるようになったら、その時点で確認する）。 */
     var dotLoadStarted = false;
     function ensureDotLoad() {

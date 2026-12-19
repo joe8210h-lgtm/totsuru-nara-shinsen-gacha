@@ -133,19 +133,19 @@ function addSupportLink(){
  main.appendChild(p);
 }
 function addOtherSheet(){
- /* スマホ「その他」は応援とプライバシーポリシーのみ */
+ /* スマホ「ガチャ爆死」は応援とプライバシーポリシーのシート */
  if(document.getElementById('app-sheet'))return;
  var dock=document.getElementById('adv-dock')||document.querySelector('.dock');
  if(!dock||dock.children.length<5)return;
  var last=dock.children[dock.children.length-1];
- if(!last||last.textContent.indexOf('その他')<0)return;
+ if(!last||last.textContent.indexOf('ガチャ爆死')<0)return;
  var sheet=null;
  last.addEventListener('click',function(e){
   if(window.innerWidth>760)return;
   e.preventDefault();
   if(!sheet){
    sheet=document.createElement('div');sheet.id='app-sheet';
-   sheet.innerHTML='<div class="sheet"><a href="'+base+'#support">ガチャ爆死応援キャンペーン<span>›</span></a><a href="'+base+'privacy.html">プライバシーポリシー<span>›</span></a></div>';
+   sheet.innerHTML='<div class="sheet"><a href="'+base+'#support">ガチャ爆死<span>›</span></a><a href="'+base+'privacy.html">プライバシーポリシー<span>›</span></a></div>';
    document.body.appendChild(sheet);
    sheet.addEventListener('click',function(ev){if(ev.target===sheet)sheet.classList.remove('show')});
   }

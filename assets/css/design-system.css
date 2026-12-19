@@ -460,3 +460,23 @@ html[data-view="busho"] body .top-update-history .update-score-list{margin:8px 0
 .uh-list .update-score-list{margin:8px 0 2px;padding:0;list-style:none;max-height:46dvh;overflow-y:auto}
 html[data-view="busho"] body .top-update-history .update-score-summary .update-text{display:inline!important}
 .uh-list .update-score-summary .update-text{display:inline}
+
+/* PC上部タブ・スマホ下部タブ名称統一（2026-12-19 J指示） nav-tab-unification-20261219
+   TOP / 武将Tier表 / 戦法一覧 / 戦闘シミュレーター編成 / 編成まとめ / 戦報窓口 / ガチャ爆死 */
+@media(min-width:761px){
+ html body header.site-header nav.site-nav,html body header.site-header nav.mz-nav.site-nav{gap:5px!important}
+ html body header.site-header nav.site-nav a,html body header.site-header nav.mz-nav.site-nav a{flex:1 1 0!important;min-width:0!important;padding-left:2px!important;padding-right:2px!important;font-size:clamp(10px,1.05vw,12.5px)!important;letter-spacing:0!important;white-space:nowrap!important;overflow:visible!important}
+ html body header.site-header nav.site-nav a:nth-child(1),html body header.site-header nav.mz-nav.site-nav a:nth-child(1){flex-grow:.62!important}
+ html body header.site-header nav.site-nav a:nth-child(2),html body header.site-header nav.mz-nav.site-nav a:nth-child(2){flex-grow:1.08!important}
+ html body header.site-header nav.site-nav a:nth-child(3),html body header.site-header nav.mz-nav.site-nav a:nth-child(3){flex-grow:.92!important}
+ html body header.site-header nav.site-nav a:nth-child(4),html body header.site-header nav.mz-nav.site-nav a:nth-child(4){flex-grow:1.72!important}
+ html body header.site-header nav.site-nav a:nth-child(5),html body header.site-header nav.mz-nav.site-nav a:nth-child(5){flex-grow:.98!important}
+ html body header.site-header nav.site-nav a:nth-child(6),html body header.site-header nav.mz-nav.site-nav a:nth-child(6){flex-grow:.92!important}
+ html body header.site-header nav.site-nav a:nth-child(7),html body header.site-header nav.mz-nav.site-nav a:nth-child(7){flex-grow:.98!important}
+}
+@media(max-width:760px){
+ html body #adv-dock,html body .dock{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0!important;padding:6px 2px!important}
+ html body #adv-dock a,html body .dock a{min-width:0!important;min-height:54px!important;padding:6px 0!important;gap:1px!important;font-size:clamp(7.8px,2.45vw,10px)!important;line-height:1.12!important;letter-spacing:-.04em!important;white-space:normal!important;overflow:visible!important}
+ html body #adv-dock a b,html body .dock a b{font-size:15px!important;line-height:1!important}
+ html body #adv-dock .dock-label,html body .dock .dock-label{display:block!important;text-align:center!important;line-height:1.12!important;white-space:normal!important}
+}

@@ -757,6 +757,20 @@
          rows.push({kind:kind,side:pcfg.label,name:n,text:text});
          /* デバフ付与後の効果は次ターンから発動する行として対象武将へ出す。
             常時効果は付与行自体が継続表示のため対象外。 */
+         /* バフ付与後の効果継続も次ターン以降へ出す（デバフと同文法）。
+            洞察・浄化は対象へ既に予約されたデバフ効果を解除する。 */
+         if(kind==='buff'&&!sp.staticSupport){
+          if(/洞察|浄化/.test(text)){
+           pendingState=pendingState.filter(function(p){
+            return !(p.turn>t&&p.side===pcfg.label&&p.name===n);});
+          }
+          var durB=text.match(/(\d+)ターン/);
+          var durBuff=durB?parseInt(durB[1],10):1;
+          var buffText=text.replace(/付与.*$/,'')+'の効果が継続中';
+          for(var db=1;db<=durBuff;db++){
+           if(t+db<8)pendingState.push({turn:t+db,side:pcfg.label,name:n,text:buffText,state:''});
+          }
+         }
          if(kind==='debuff'&&!sp.staticSupport){
           var durM2=text.match(/(\d+)ターン/);
           var dur=durM2?parseInt(durM2[1],10):1;

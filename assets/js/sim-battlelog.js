@@ -115,7 +115,10 @@
   var seq=0;
   function initLines(t){
    ownTurns[t].concat(enemyTurns[t]).forEach(function(x){
-    x.effects=[];x.dmgTroops=0;x.healTroops=0;x.seq=seq++;});
+    /* バフ・デバフ付与行は annotateEffects が先に付けるため保持し、
+       兵損・回復の配分行だけを作り直す（配分→不発判定の順序逆転是正）。 */
+    x.effects=(x.effects||[]).filter(function(e){return e.kind==='buff'||e.kind==='debuff';});
+    x.dmgTroops=0;x.healTroops=0;x.seq=seq++;});
   }
   function endTurn(t,ended){
    turnRemain.push({own:own.reduce(function(a,m){return a+m.remain;},0),
@@ -133,6 +136,14 @@
      if(m)x._snap={remain:m.remain,kills:m.kills,rescue:m.rescue};});
     enemyTurns[t].forEach(function(x){var m=enemy.filter(function(y){return y.name===x.name;})[0];
      if(m)x._snap={remain:m.remain,kills:m.kills,rescue:m.rescue};});
+    /* 副将潰走後はその武将の全行動を止める（計算側の生存人数比と同仕様）。
+       判定はターン開始時点の残兵。状態効果行は表示のみのため対象外。 */
+    [[ownTurns[t],own],[enemyTurns[t],enemy]].forEach(function(cfg){
+     cfg[0].forEach(function(x){
+      var m=cfg[1].filter(function(y){return y.name===x.name;})[0];
+      if(m&&m.remain<=0&&!x.stateEffect){x.dead=true;x.inactive=true;}
+     });
+    });
     var rt=rep.turns[t];
     if(ended||!rt){
      ownTurns[t].concat(enemyTurns[t]).forEach(function(x){x.afterEnd=true;});
@@ -147,8 +158,12 @@
        期待値を毎ターン薄く配ると1回あたり兵損が実戦（戦法1回数百〜千級）と合わない。 */
     function actShare(x,kind){
      var base=kind==='fire'?x.fire:x.heal;
-     if(base<=0)return 0;
-     if(x.what==='通常攻撃'||isStaticTac(x.cls))return base;
+     if(base<=0||x.dead)return 0;
+     /* 混乱で味方へ逸れた通常攻撃は相手軍への兵損に含めない。
+        逸れ分はサーバー側で自軍被ダメ総量へ入っており、ここで相手軍へ
+        配分すると二重計上と誤帰属になる。 */
+     if(x.diverted)return 0;
+     if(x.what==='通常攻撃'||isStaticTac(x.cls))return x.inactive?0:base;
      var rate=Math.max(5,Math.min(100,x.rate||35));
      return x.inactive?0:base*100/rate;
     }
@@ -173,11 +188,21 @@
      }
      var fireShares=fireLines.map(function(x){return actShare(x,'fire');});
      if(takenTotal>0&&fireShares.every(function(v){return v<=0;})){
-      /* 全戦法不発でも代表過程の兵損には発生源が要る。最大寄与の1戦法を
-         発動扱いに切り替え、不発表示のままダメージだけ付く状態を避ける。 */
-      var fi=0;fireLines.forEach(function(x,i){if(x.fire>fireLines[fi].fire)fi=i;});
-      fireLines[fi].inactive=false;
-      fireShares=fireLines.map(function(x,i){return i===fi?x.fire:0;});
+      /* 全戦法不発でも代表過程の兵損には発生源が要る（継続ダメージ・
+         斉射等）。制御不発・潰走の行を発動扱いに戻さず、発生源不明分は
+         専用行へ寄せて不発表示のままダメージだけ付く状態を避ける。 */
+      var cand=fireLines.filter(function(x){return !x.blockedBy&&!x.dead&&!x.diverted;});
+      if(cand.length){
+       var fi=fireLines.indexOf(cand[0]);
+       cand.forEach(function(x){if(x.fire>fireLines[fi].fire)fi=fireLines.indexOf(x);});
+       fireLines[fi].inactive=false;
+       fireShares=fireLines.map(function(x,i){return i===fi?x.fire:0;});
+      }else if(sd.mine.length){
+       var syn2={side:sd.label,name:sd.mine[0].name,what:'継続ダメージ等',cls:'',fire:1,heal:0,
+        rate:100,tgFire:3,tgHeal:1,speed:0,effects:[],dmgTroops:0,healTroops:0,seq:seq++};
+       sd.lines.push(syn2);fireLines.push(syn2);
+       fireShares=fireLines.map(function(x){return x===syn2?1:0;});
+      }
      }
      var lineDmg=allocInt(takenTotal,fireShares);
      fireLines.forEach(function(x,li){
@@ -186,11 +211,27 @@
      });
      var healedTotal=sd.healed.reduce(function(a,v){return a+v;},0);
      var healLines=sd.lines.filter(function(x){return x.heal>0;});
+     if(healedTotal>0&&!healLines.length&&sd.mine.length){
+      /* 回復行が無い側へ回復総量が来る場合（守禦Lv5等の軍学能力）。
+         発生源行を作らないと回復が消えて残兵総量が代表過程とずれる。 */
+      var synH={side:sd.label,name:sd.mine[0].name,what:'回復（軍学等）',cls:'',fire:0,heal:1,
+       rate:100,tgFire:1,tgHeal:2,speed:0,effects:[],dmgTroops:0,healTroops:0,seq:seq++};
+      sd.lines.push(synH);healLines=[synH];
+     }
      var healShares=healLines.map(function(x){return actShare(x,'heal');});
      if(healedTotal>0&&healShares.every(function(v){return v<=0;})){
-      var hi=0;healLines.forEach(function(x,i){if(x.heal>healLines[hi].heal)hi=i;});
-      healLines[hi].inactive=false;
-      healShares=healLines.map(function(x,i){return i===hi?x.heal:0;});
+      var candH=healLines.filter(function(x){return !x.blockedBy&&!x.dead;});
+      if(candH.length){
+       var hi=healLines.indexOf(candH[0]);
+       candH.forEach(function(x){if(x.heal>healLines[hi].heal)hi=healLines.indexOf(x);});
+       healLines[hi].inactive=false;
+       healShares=healLines.map(function(x,i){return i===hi?x.heal:0;});
+      }else if(sd.mine.length){
+       var synH2={side:sd.label,name:sd.mine[0].name,what:'回復（軍学等）',cls:'',fire:0,heal:1,
+        rate:100,tgFire:1,tgHeal:2,speed:0,effects:[],dmgTroops:0,healTroops:0,seq:seq++};
+       sd.lines.push(synH2);healLines.push(synH2);
+       healShares=healLines.map(function(x){return x===synH2?1:0;});
+      }
      }
      var lineHeal=allocInt(healedTotal,healShares);
      healLines.forEach(function(x,li){
@@ -275,7 +316,25 @@
     if(routedMid||(own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0)){
      ended=true;if(endedTurn<0)endedTurn=t;}
    }
-   return {own:own,enemy:enemy,turnRemain:turnRemain,rep:true,endedTurn:endedTurn};
+   /* 武将別残兵・被ダメ・回復は代表過程のサーバー値を正とし、配分推定で
+      上書きしない。勝敗も代表過程の結果をそのまま使う（ログ側再判定で
+      代表戦と食い違う不具合の是正、2026-12-19フルスキャン①）。 */
+   var lastRep=rep.turns[rep.turns.length-1];
+   if(lastRep){
+    [[own,lastRep.remainOwn,'healedOwn'],[enemy,lastRep.remainEnemy,'healedEnemy']]
+     .forEach(function(cfg){
+      cfg[0].forEach(function(m,i){
+       var healedCum=rep.turns.reduce(function(a,rt2){return a+(rt2[cfg[2]][i]||0);},0);
+       m.remain=Math.max(0,cfg[1][i]||0);
+       m.rescue=healedCum;
+       m.taken=Math.max(0,START_TROOPS-m.remain+healedCum);
+      });
+     });
+   }
+   var repEndedTurn=(typeof rep.result==='number'&&rep.result!==0)
+    ?rep.turns.length-1:endedTurn;
+   return {own:own,enemy:enemy,turnRemain:turnRemain,rep:true,
+    endedTurn:repEndedTurn,repResult:rep.result,repTurns:rep.turns.length};
   }
   /* 敵なし等、代表過程が無い場合の従来換算。対象の軍を明示し、満員回復を表示する。 */
   var scales=troopScales(out),ended2=false,endedTurn2=-1;
@@ -299,7 +358,8 @@
     var mine=x.side==='自軍'?own:enemy,foe=x.side==='自軍'?enemy:own;
     var foeLabel=x.side==='自軍'?'相手軍':'自軍';
     var actor=mine.filter(function(m){return m.name===x.name;})[0];
-    if(x.inactive)return;
+    if(actor&&actor.remain<=0&&!x.stateEffect){x.dead=true;x.inactive=true;}
+    if(x.inactive||x.diverted)return;
     if(x.fire>5&&foe.length){
      var dmg=x.fire*(x.side==='自軍'?scales.own*fracOwn:scales.enemy*fracEnemy);
      var alloc=allocInt(Math.round(dmg),foe.map(function(m){return m.weight;}));
@@ -437,7 +497,8 @@
   var speed=Math.max.apply(null,lines.map(function(x){return x.speed||0;}).concat([0]));
   var rows=lines.map(function(x){
    var act,actCls;
-   if(x.prepPhase){act='発動準備';actCls='bl-act-prep';}
+   if(x.dead){act='潰走（行動不可）';actCls='bl-act-off';}
+   else if(x.prepPhase){act='発動準備';actCls='bl-act-prep';}
    else if(x.diverted){act='通常攻撃（混乱で味方へ）';actCls='bl-act-off';}
    else if(x.what==='通常攻撃'&&!x.inactive){act='通常攻撃';actCls='bl-act-normal';}
    else if(x.inactive){act=x.blockedBy?x.blockedBy+'で不発':'不発';actCls='bl-act-off';}
@@ -586,10 +647,19 @@
   var foeLeader=troops.enemy[0]?troops.enemy[0].remain:0;
   var ended=(typeof troops.endedTurn==='number'&&troops.endedTurn>=0);
   var verdict,cls,decide;
-  if(foeLeader<=0&&ownLeader>0){verdict='勝利';cls='win';}
-  else if(ownLeader<=0&&foeLeader>0){verdict='敗北';cls='lose';}
-  else{verdict='引分';cls='draw';}
-  decide=ended?('ターン'+(troops.endedTurn+1)+'・大将潰走'):'ターン8終了・判定';
+  /* 勝敗は代表過程の結果を正とし、ログ配分後の大将残兵で再判定しない。 */
+  if(typeof troops.repResult==='number'){
+   if(troops.repResult>0){verdict='勝利';cls='win';}
+   else if(troops.repResult<0){verdict='敗北';cls='lose';}
+   else{verdict='引分';cls='draw';}
+   decide=troops.repResult!==0
+    ?('ターン'+(troops.repTurns||troops.endedTurn+1)+'・大将潰走'):'ターン8終了・判定';
+  }else{
+   if(foeLeader<=0&&ownLeader>0){verdict='勝利';cls='win';}
+   else if(ownLeader<=0&&foeLeader>0){verdict='敗北';cls='lose';}
+   else{verdict='引分';cls='draw';}
+   decide=ended?('ターン'+(troops.endedTurn+1)+'・大将潰走'):'ターン8終了・判定';
+  }
   function activations(turns,name){
    var by={},total=0;
    turns.forEach(function(lines){lines.forEach(function(x){
@@ -855,8 +925,10 @@
   var ev=out.ev,totEv=Math.round((ev.fire||0)+(ev.healEff||ev.heal||0)+(ev.def||0));
   var d=out.distribution;
   var ownTurns=turnLines(data.own,'自軍'),enemyTurns=turnLines(data.enemy,'相手軍');
-  var troops=applyTroops(data,ownTurns,enemyTurns,out);
+  /* 制御下の不発判定を配分より先に行う。不発・混乱逸れ・潰走武将の行へ
+     ダメージ・回復が付く順序逆転の是正（2026-12-19フルスキャン①）。 */
   annotateEffects(data,ownTurns,enemyTurns);
+  var troops=applyTroops(data,ownTurns,enemyTurns,out);
   var ownRemain=(d&&typeof d.remainOwn==='number')?d.remainOwn
    :troops.own.reduce(function(a,m){return a+m.remain;},0);
   var enemyRemain=(d&&typeof d.remainEnemy==='number')?d.remainEnemy

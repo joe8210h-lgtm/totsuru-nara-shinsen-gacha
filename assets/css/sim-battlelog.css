@@ -9,3 +9,4 @@
 .bl-kind-debuff-txt{color:#ff7ab6;font-weight:800}
 .bl-eff-buff,.bl-eff-debuff{white-space:normal;overflow-wrap:anywhere}
 .bl-prep-note{margin:0 0 8px}
+.bl-eff-timing{color:var(--log-heal);font-size:11.5px;font-weight:700;white-space:nowrap}

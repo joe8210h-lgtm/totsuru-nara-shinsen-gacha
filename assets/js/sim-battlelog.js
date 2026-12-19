@@ -441,7 +441,10 @@
    else if(x.what==='通常攻撃'){act='通常攻撃';actCls='bl-act-normal';}
    else if(x.inactive){act='不発';actCls='bl-act-off';}
    else if(isStaticTac(x.cls)){
-    act=turnIndex===0?'戦闘開始前に適用済み':'常時効果（適用中）';
+    /* 回復を含む常時戦法は、回復が戦闘開始前発動と読めないようラベルを分ける。
+       付与（統率上昇・回生付与等）は開始前、回復数値はターン内被ダメージ後。 */
+    var hasHeal=(x.heal||0)>0||(x.effects||[]).some(function(e){return e.kind==='heal'||e.kind==='healFull';});
+    act=hasHeal?'常時効果（回復はターン内）':(turnIndex===0?'戦闘開始前に適用済み':'常時効果（適用中）');
     actCls='bl-act-on bl-kind-buff';}
    else{act='発動'+(x.rate&&x.rate<100?'　基礎'+x.rate+'%':'');actCls='bl-act-on bl-kind-'+kindOf(x);}
    var eff=(x.effects||[]).map(function(e){
@@ -452,6 +455,7 @@
     if(e.kind==='healFull')
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-sub">満員のため回復0</span></div>';
     return '<div class="bl-log-eff">'+who
+     +(e.kind==='heal'?'<span class="bl-eff-timing">ターン内回復（被ダメージ後）</span>':'')
      +'<span class="bl-eff-delta bl-eff-'+e.kind+'">'+(e.kind==='loss'?'−':'+')+fmt(e.delta)+(e.kind==='loss'?' 損失':' 回復')+'</span>'
      +'</div>';
    }).join('');
@@ -478,7 +482,7 @@
   order.forEach(function(g){g.lines.sort(function(a,b){
    return linePhase(a)-linePhase(b)||(a.seq||0)-(b.seq||0);});});
   var prepNote=(turnIndex===0&&all.some(function(x){return isStaticTac(x.cls);}))
-   ?'<div class="bl-note bl-prep-note">指揮・受動・兵種・陣形の常時効果は、ターン1の行動前に同時適用済みです。表示順は発動順ではなく、与ダメージ上昇などのバフは加算されます。</div>':'';
+   ?'<div class="bl-note bl-prep-note">指揮・受動・兵種・陣形の常時効果は、ターン1の行動前に同時適用済みです。表示順は発動順ではなく、与ダメージ上昇などのバフは加算されます。回復数値はターン内の被ダメージ後に発生します。</div>':'';
   return '<div class="bl-turn-sum"><span class="bl-own">自軍</span>与ダメ <b class="bl-num-fire">約'+fmt(tf)+'兵</b>'
    +(hasEnemy?'　<span class="bl-enemy">相手軍</span>与ダメ <b class="bl-num-fire">約'+fmt(ef)+'兵</b>':'')
    +'</div>'+prepNote

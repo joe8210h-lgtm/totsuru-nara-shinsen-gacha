@@ -318,3 +318,18 @@ header.site-header.uh-host{position:relative!important}
 .uh-list .update-pill-minus{background:#c93a3a}
 .uh-loading{color:#b9c6de;padding:8px 0}
 body.uh-open{overflow:hidden}
+
+/* スマホ: 更新履歴シートを下部ドックの上に収める＋一覧/ガイド均等グリッド（2026-12-19） */
+.foot-nav a{min-width:104px;box-sizing:border-box;text-align:center}
+@media(max-width:760px){
+.uh-overlay{z-index:125;padding:12px 8px calc(84px + env(safe-area-inset-bottom));box-sizing:border-box}
+.uh-sheet{width:100%;max-height:calc(100dvh - 96px - env(safe-area-inset-bottom));border:1px solid rgba(217,174,78,.55);border-radius:16px;padding:10px 16px 14px}
+.uh-list{min-height:0}
+.foot-nav{padding:16px 12px 110px}
+.foot-nav-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.foot-nav-label{grid-column:1/-1;margin:2px 0 0;text-align:center}
+.foot-nav a{grid-column:span 2;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;padding:6px 4px;white-space:nowrap}
+.foot-nav-row a:nth-child(5):last-child,.foot-nav-row a:nth-child(8):last-child{grid-column:span 6}
+.foot-nav-last{margin-top:14px}
+.foot-nav-last a{grid-column:span 3;font-size:12.5px}
+}

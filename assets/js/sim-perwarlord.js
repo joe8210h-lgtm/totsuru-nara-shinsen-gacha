@@ -153,9 +153,10 @@
   if(/回復不可/.test(sent))add('回復不可付与','debuff');
   if(/(?:被回復|回復効果)[^、]*(?:低下|減少)/.test(sent)){
    m=sent.match(/(?:被回復|回復効果)[^、]*?(\d+(?:\.\d+)?)%/);add('被回復'+(m?m[1]+'%':'')+'低下','debuff');}
-  if(/通常攻撃不可/.test(sent))add('通常攻撃不可付与'+chanceTxt,'debuff');
+  /* 封撃は通常攻撃不可そのもの。同一文に両方ある場合は状態名（封撃）へ一本化し二重表示しない */
+  if(/通常攻撃不可/.test(sent)&&!/封撃/.test(sent))add('通常攻撃不可付与'+chanceTxt,'debuff');
   var ctrlStates=['麻痺','混乱','無策','封撃','威圧','挑発','牽制','撹乱','萎縮'];
-  if(/発動を阻止/.test(sent))add('能動発動阻止'+chanceTxt,'debuff');
+  if(/発動を阻止/.test(sent)&&!/無策/.test(sent))add('能動発動阻止'+chanceTxt,'debuff');
   if(/通常攻撃の対象となる確率が大幅に低下/.test(sent))add('被対象確率低下','buff');
   if(/準備を1ターンスキップ/.test(sent))add('準備1ターンスキップ','buff');
   var dotStates=['火傷','水攻め','中毒','恐慌','潰走','消沈','疲弊','破壊','乱兵'];

@@ -151,9 +151,13 @@
     }
     var sides=[
      {label:'自軍',lines:ownTurns[t],mine:own,foe:enemy,foeLabel:'相手軍',
-      taken:rt.takenEnemy,healed:rt.healedOwn},
+      taken:rt.takenEnemy,healed:rt.healedOwn,
+      divertedTotal:(rt.divertedOwn||[]).reduce(function(a,v){return a+v;},0),
+      foeDivertedTotal:(rt.divertedEnemy||[]).reduce(function(a,v){return a+v;},0)},
      {label:'相手軍',lines:enemyTurns[t],mine:enemy,foe:own,foeLabel:'自軍',
-      taken:rt.takenOwn,healed:rt.healedEnemy}];
+      taken:rt.takenOwn,healed:rt.healedEnemy,
+      divertedTotal:(rt.divertedEnemy||[]).reduce(function(a,v){return a+v;},0),
+      foeDivertedTotal:(rt.divertedOwn||[]).reduce(function(a,v){return a+v;},0)}];
     /* 発動サンプリング: 能動・突撃は発動率で発動ターンだけ大きく出す。
        期待値を毎ターン薄く配ると1回あたり兵損が実戦（戦法1回数百〜千級）と合わない。 */
     function actShare(x,kind){
@@ -179,7 +183,26 @@
       .map(function(x){return x.i;});
     }
     sides.forEach(function(sd){
-     var takenTotal=sd.taken.reduce(function(a,v){return a+v;},0);
+     /* 相手軍の被ダメ総量には相手自身の混乱逸れ（味方攻撃）が含まれる。
+        逸れ行がログにある場合だけ分離し、自軍の与ダメへ誤帰属させない。
+        逸れ分は下で逸れた通常攻撃行へ味方損失として付ける。 */
+     var divLines=sd.lines.filter(function(x){return x.diverted&&!x.dead;});
+     sd._divLines=divLines;
+     var foeDivLines=(sd.label==='自軍'?enemyTurns[t]:ownTurns[t])
+      .filter(function(x){return x.diverted&&!x.dead;});
+     var takenTotal=sd.taken.reduce(function(a,v){return a+v;},0)
+      -(foeDivLines.length?Math.min(sd.foeDivertedTotal,
+        sd.taken.reduce(function(a,v){return a+v;},0)):0);
+     if(divLines.length&&sd.divertedTotal>0){
+      var divAlloc=allocInt(sd.divertedTotal,divLines.map(function(x){return Math.max(1,x.fire||1);}));
+      divLines.forEach(function(x,di){
+       x._divTotal=divAlloc[di];
+       var allyIdx=sd.mine.map(function(m,i){return i;})
+        .filter(function(i){return sd.mine[i].name!==x.name&&sd.mine[i].remain>0;});
+       if(!allyIdx.length)allyIdx=[sd.mine.map(function(m){return m.name;}).indexOf(x.name)];
+       x._divTargets=[allyIdx[Math.floor(hash01(sd.label+'|div|'+x.name+'|'+t)*allyIdx.length)]];
+      });
+     }
      var fireLines=sd.lines.filter(function(x){return x.fire>0;});
      if(takenTotal>0&&!fireLines.length&&sd.mine.length){
       var syn={side:sd.label,name:sd.mine[0].name,what:'通常攻撃',cls:'',fire:1,heal:0,
@@ -247,8 +270,37 @@
     var routedMid=false;
     ordered.forEach(function(x){
      if(routedMid){x.afterEnd=true;return;}
+     var sd0=x.side==='自軍'?sides[0]:sides[1];
+     if(x.diverted&&x._divTotal>0){
+      /* 混乱で味方へ逸れた通常攻撃の兵損。計算側（_battle.js）で
+         自軍被ダメ総量へ入っている分を、ここで味方損失として表示する。 */
+      var dLeft=x._divTotal,dGuard=0;
+      while(dLeft>0&&dGuard++<6){
+       var dAlive=(x._divTargets||[]).filter(function(mi){return sd0.mine[mi]&&sd0.mine[mi].remain>0;});
+       if(!dAlive.length){
+        dAlive=sd0.mine.map(function(m,i){return i;})
+         .filter(function(i){return sd0.mine[i].remain>0&&sd0.mine[i].name!==x.name;});
+        if(!dAlive.length)break;
+       }
+       var dAlloc=allocInt(dLeft,dAlive.map(function(mi){return sd0.mine[mi].weight;}));
+       var dProg=0;
+       dAlive.forEach(function(mi,ai){
+        var m=sd0.mine[mi],delta=Math.min(dAlloc[ai],m.remain);
+        if(delta<=0)return;
+        m.remain-=delta;m.taken+=delta;x.dmgTroops+=delta;dProg+=delta;
+        var prev=x.effects.filter(function(e){return e.kind==='loss'&&e.name===m.name&&e.side===sd0.label;})[0];
+        if(prev){prev.delta+=delta;prev.remain=m.remain;}
+        else x.effects.push({kind:'loss',side:sd0.label,name:m.name,delta:delta,remain:m.remain});
+       });
+       dLeft-=dProg;
+       if(!dProg)break;
+       x._divTargets=dAlive;
+      }
+      if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
+      return;
+     }
      if(!x._dmgTotal)return;
-     var sd=x.side==='自軍'?sides[0]:sides[1];
+     var sd=sd0;
      var actor=sd.mine.filter(function(m){return m.name===x.name;})[0];
      var targets=(x._dmgTargets||[0]).slice();
      var left=x._dmgTotal,guard=0;
@@ -359,7 +411,20 @@
     var foeLabel=x.side==='自軍'?'相手軍':'自軍';
     var actor=mine.filter(function(m){return m.name===x.name;})[0];
     if(actor&&actor.remain<=0&&!x.stateEffect){x.dead=true;x.inactive=true;}
-    if(x.inactive||x.diverted)return;
+    if(x.diverted){
+     /* 代表過程が無い経路でも、混乱で味方へ逸れた兵損を表示する */
+     var allies=mine.filter(function(m){return m.name!==x.name&&m.remain>0;});
+     if(x.fire>5&&allies.length){
+      var ddmg=Math.round(x.fire*(x.side==='自軍'?scales.own*fracOwn:scales.enemy*fracEnemy));
+      var tgt=allies[Math.floor(hash01(x.side+'|div|'+x.name+'|'+t2)*allies.length)];
+      var dloss=Math.min(tgt.remain,ddmg);
+      if(dloss>=1){tgt.remain-=dloss;tgt.taken+=dloss;x.dmgTroops+=dloss;
+       x.effects.push({kind:'loss',side:x.side,name:tgt.name,delta:dloss,remain:tgt.remain});}
+     }
+     if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid2=true;
+     return;
+    }
+    if(x.inactive)return;
     if(x.fire>5&&foe.length){
      var dmg=x.fire*(x.side==='自軍'?scales.own*fracOwn:scales.enemy*fracEnemy);
      var alloc=allocInt(Math.round(dmg),foe.map(function(m){return m.weight;}));
@@ -533,8 +598,8 @@
  }
  function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex){
   var all=lines.concat(enemyLines).filter(function(x){return !x.afterEnd;});
-  var tf=all.filter(function(x){return x.side==='自軍';}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
-  var ef=all.filter(function(x){return x.side==='相手軍';}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
+  var tf=all.filter(function(x){return x.side==='自軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
+  var ef=all.filter(function(x){return x.side==='相手軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
   var groups={},order=[];
   all.forEach(function(x){
    var k=x.side+'|'+x.name;
@@ -736,6 +801,7 @@
   '撹乱':'撹乱の効果が継続中','萎縮':'萎縮の効果が継続中'};
  function annotateEffects(data,ownTurns,enemyTurns){
   var pendingState=[]; /* 付与→次ターン以降の効果行（実ゲームログ文法） */
+  var purifyEvents=[]; /* 浄化・洞察は両軍の付与が出揃ってから処理する */
   [[data.own,data.enemy,ownTurns,'自軍','相手軍'],
    [data.enemy,data.own,enemyTurns,'相手軍','自軍']].forEach(function(cfg){
    var members=cfg[0]||[],foes=cfg[1]||[],turns=cfg[2],ownLabel=cfg[3],foeLabel=cfg[4];
@@ -822,34 +888,44 @@
          held[picked.state]=t+(durM?parseInt(durM[1],10):1);
          assignedStates[akey]=held;
         }
+        var canonText=text.replace(/^通常攻撃不可/,'封撃').replace(/^能動発動阻止/,'無策');
         if(!rows.some(function(b){
-         return b.kind===kind&&b.side===pcfg.label&&b.name===n&&b.text===text;})){
-         rows.push({kind:kind,side:pcfg.label,name:n,text:text});
+         return b.kind===kind&&b.side===pcfg.label&&b.name===n
+          &&b.text.replace(/^通常攻撃不可/,'封撃').replace(/^能動発動阻止/,'無策')===canonText;})){
+         var row={kind:kind,side:pcfg.label,name:n,text:text};
+         rows.push(row);
          /* デバフ付与後の効果は次ターンから発動する行として対象武将へ出す。
             常時効果は付与行自体が継続表示のため対象外。 */
          /* バフ付与後の効果継続も次ターン以降へ出す（デバフと同文法）。
-            洞察・浄化は対象へ既に予約されたデバフ効果を解除する。 */
-         if(kind==='buff'&&!sp.staticSupport){
-          if(/洞察|浄化/.test(text)){
-           pendingState=pendingState.filter(function(p){
-            return !(p.turn>t&&p.side===pcfg.label&&p.name===n);});
-          }
+            浄化・洞察はここでは解除せず、両軍の付与が出揃った後に
+            対象弱体からランダムに選んで解除し、項目名を記載する。 */
+         if(kind==='buff'&&/浄化|洞察/.test(text)){
+          var cntM=text.match(/弱体(\d+)個浄化/);
+          purifyEvents.push({turn:t,side:pcfg.label,name:n,row:row,
+           insight:/洞察/.test(text)&&!/浄化/.test(text),
+           count:cntM?parseInt(cntM[1],10):1,
+           dur:(text.match(/(\d+)ターン/)||[])[1]?parseInt(text.match(/(\d+)ターン/)[1],10):1,
+           seed:seed+'|purify|'+pcfg.label+'|'+n});
+         }
+         if(kind==='buff'&&!sp.staticSupport&&!/浄化/.test(text)){
           var durB=text.match(/(\d+)ターン/);
           var durBuff=durB?parseInt(durB[1],10):1;
-          var buffText=text.replace(/付与.*$/,'')+'の効果が継続中';
+          var buffText=text.replace(/付与.*$/,'')+'継続中';
           for(var db=1;db<=durBuff;db++){
-           if(t+db<8)pendingState.push({turn:t+db,side:pcfg.label,name:n,text:buffText,state:''});
+           if(t+db<8)pendingState.push({turn:t+db,side:pcfg.label,name:n,text:buffText,state:'',kind:'buff',grantTurn:t,item:buffText.replace(/継続中$/,'')});
           }
          }
          if(kind==='debuff'&&!sp.staticSupport){
           var durM2=text.match(/(\d+)ターン/);
           var dur=durM2?parseInt(durM2[1],10):1;
-          var stateName=Object.keys(STATE_EFFECT_TEXT).filter(function(st){
+          var aliasName=/^通常攻撃不可/.test(text)?'封撃':(/^能動発動阻止/.test(text)?'無策':null);
+          var stateName=aliasName||Object.keys(STATE_EFFECT_TEXT).filter(function(st){
            return text.indexOf(st)===0;})[0];
           var effText=stateName?STATE_EFFECT_TEXT[stateName]
-           :text.replace(/付与.*$/,'')+'の効果が継続中';
+           :text.replace(/付与.*$/,'')+'継続中';
           for(var dd=1;dd<=dur;dd++){
-           if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText,state:stateName||''});
+           if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText,state:stateName||'',kind:'debuff',grantTurn:t,
+            item:stateName||text.replace(/付与.*$/,'').replace(/（.*?）/g,'')});
           }
          }
         }
@@ -860,17 +936,52 @@
     });
    });
   });
-  /* 次ターン効果行を対象武将のターンへ注入（重複は1行に集約） */
-  var seenState={};
+  /* 浄化: 対象に付いている弱体の中から、個数分をランダム
+     （編成・ターンで決まる決定的ハッシュ。再描画で変わらない）に選んで
+     解除し、浄化した項目名を付与行へ記載する。洞察は付与済み弱体を
+     消さず、持続中に新たに付与される弱体を無効化して項目名を記載する。
+     計算側（_battle.js）は制御状態割合を逓減で削る平均効果で、
+     「複数弱体から一部をランダムに消す」期待値と一致させている。 */
+  purifyEvents.sort(function(a,b){return a.turn-b.turn;});
+  purifyEvents.forEach(function(ev){
+   var cand={};
+   pendingState.forEach(function(p){
+    if(p.kind!=='debuff'||p.side!==ev.side||p.name!==ev.name||!p.item)return;
+    if(ev.insight){
+     if(p.grantTurn>ev.turn&&p.grantTurn<=ev.turn+ev.dur)cand[p.item]=true;
+    }else if(p.turn>ev.turn&&p.grantTurn<=ev.turn)cand[p.item]=true;
+   });
+   var items=Object.keys(cand).sort(function(a,b){
+    return hash01(ev.seed+'|'+b)-hash01(ev.seed+'|'+a);});
+   var chosen=ev.insight?items:items.slice(0,ev.count);
+   if(chosen.length){
+    pendingState=pendingState.filter(function(p){
+     return !(p.kind==='debuff'&&p.side===ev.side&&p.name===ev.name
+      &&chosen.indexOf(p.item)>=0
+      &&(ev.insight?(p.grantTurn>ev.turn&&p.grantTurn<=ev.turn+ev.dur)
+                   :(p.turn>ev.turn&&p.grantTurn<=ev.turn)));});
+    ev.row.text+='（'+(ev.insight?'無効化：':'')+chosen.join('・')+'）';
+   }else if(!ev.insight){
+    ev.row.text+='（対象なし）';
+   }
+  });
+  /* 次ターン効果行を対象武将のターンへ注入。同一武将・同一ターンの
+     継続効果は1行へ集約し、羅列で読みづらくならないようにする。
+     別名（通常攻撃不可=封撃等）は上の正規化で既に一本化済み。 */
+  var stateGroups={},stateOrder=[];
   pendingState.forEach(function(p){
-   var key=p.turn+'|'+p.side+'|'+p.name+'|'+p.text;
-   if(seenState[key])return;seenState[key]=true;
-   var turns=p.side==='自軍'?ownTurns:enemyTurns;
-   var members=p.side==='自軍'?data.own:data.enemy;
-   var mem=(members||[]).filter(function(m){return m.name===p.name;})[0];
-   turns[p.turn].push({side:p.side,name:p.name,what:'状態効果',cls:'',fire:0,heal:0,
+   var key=p.turn+'|'+p.side+'|'+p.name;
+   if(!stateGroups[key]){stateGroups[key]={turn:p.turn,side:p.side,name:p.name,texts:[]};
+    stateOrder.push(stateGroups[key]);}
+   if(stateGroups[key].texts.indexOf(p.text)<0)stateGroups[key].texts.push(p.text);
+  });
+  stateOrder.forEach(function(g){
+   var turns=g.side==='自軍'?ownTurns:enemyTurns;
+   var members=g.side==='自軍'?data.own:data.enemy;
+   var mem=(members||[]).filter(function(m){return m.name===g.name;})[0];
+   turns[g.turn].push({side:g.side,name:g.name,what:'状態効果',cls:'',fire:0,heal:0,
     rate:100,tgFire:1,tgHeal:1,speed:mem&&mem.stats?mem.stats['速度']||0:0,
-    stateEffect:p.text,effects:[]});
+    stateEffect:g.texts.join('／'),effects:[]});
   });
   /* 制御下の発動停止をログへ一致させる（2026-12-19 J指摘）。
      付与の次ターンから、無策=能動戦法が不発、封撃=通常攻撃と

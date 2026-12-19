@@ -1,4 +1,4 @@
-/* ヘッダー「更新」ボタン＋下シートで更新履歴表示（2026-12-19）
+/* ヘッダー「更新情報」ボタン＋下シートで更新情報表示（2026-12-19）
    データはトップ（index.html）の .top-update-history をそのまま取得して表示する単一管理。
    未読判定: 最新日付 > 端末保存の既読日なら赤点、開いたら既読保存して消す。 */
 (function () {
@@ -56,19 +56,19 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'uh-btn';
-    btn.setAttribute('aria-label', '更新履歴を開く');
+    btn.setAttribute('aria-label', '更新情報を開く');
     btn.setAttribute('aria-haspopup', 'dialog');
-    btn.innerHTML = '更新<span class="uh-dot" hidden></span>';
+    btn.innerHTML = '更新情報<span class="uh-dot" hidden></span>';
     header.appendChild(btn);
 
     var overlay = document.createElement('div');
     overlay.className = 'uh-overlay';
     overlay.hidden = true;
     overlay.innerHTML =
-      '<div class="uh-sheet" role="dialog" aria-modal="true" aria-label="更新履歴">' +
-      '<div class="uh-sheet-head"><span class="uh-sheet-title">更新履歴</span>' +
+      '<div class="uh-sheet" role="dialog" aria-modal="true" aria-label="更新情報">' +
+      '<div class="uh-sheet-head"><span class="uh-sheet-title">更新情報</span>' +
       '<button type="button" class="uh-close" aria-label="閉じる">×</button></div>' +
-      '<ul class="uh-list" tabindex="0" aria-label="更新履歴（スクロールで過去へ遡れます）"></ul></div>';
+      '<ul class="uh-list" tabindex="0" aria-label="更新情報（スクロールで過去へ遡れます）"></ul></div>';
     document.body.appendChild(overlay);
     var list = overlay.querySelector('.uh-list');
     var closeBtn = overlay.querySelector('.uh-close');
@@ -82,7 +82,7 @@
       document.body.classList.add('uh-open');
       list.innerHTML = listHtml || '<li class="uh-loading">読み込み中…</li>';
       load().then(function (ok) {
-        list.innerHTML = ok && listHtml ? listHtml : '<li class="uh-loading">更新履歴を取得できませんでした</li>';
+        list.innerHTML = ok && listHtml ? listHtml : '<li class="uh-loading">更新情報を取得できませんでした</li>';
         markSeen();
         refreshDot();
       });

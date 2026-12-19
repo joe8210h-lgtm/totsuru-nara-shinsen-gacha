@@ -287,9 +287,9 @@ html body #simulator .sim-toolbar>.sim-top-sub>div:nth-child(2){flex:1 1 160px!i
  html body #simulator #sim-heishu-lv,html body #simulator #sim-gun-lv{width:auto!important;min-width:86px!important}
 }
 
-/* ヘッダー更新ボタン＋更新履歴シート（2026-12-19） */
+/* ヘッダー更新情報ボタン＋更新情報シート（2026-12-19） */
 header.site-header.uh-host{position:relative!important}
-.uh-btn{position:absolute!important;top:6px;right:8px;z-index:6;display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:3px 12px;border-radius:999px;border:1px solid rgba(217,174,78,.65);background:rgba(10,24,48,.82);color:#f3d98b;font-size:12px;font-weight:800;letter-spacing:.06em;cursor:pointer;line-height:1}
+.uh-btn{position:absolute!important;top:6px;right:8px;z-index:6;display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:3px 10px;white-space:nowrap;border-radius:999px;border:1px solid rgba(217,174,78,.65);background:rgba(10,24,48,.82);color:#f3d98b;font-size:12px;font-weight:800;letter-spacing:.04em;cursor:pointer;line-height:1}
 .uh-btn:active{transform:scale(.97)}
 .uh-dot{width:8px;height:8px;border-radius:50%;background:#e5484d;flex:0 0 auto}
 .uh-overlay{position:fixed;inset:0;z-index:120;background:rgba(3,8,20,.62);display:flex;align-items:flex-end;justify-content:center}

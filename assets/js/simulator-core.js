@@ -1008,6 +1008,8 @@ function unlockedTraits(b,totsu){
 
 /* ===== 評価はサーバーAPIで計算（係数・重み・探索ロジックはクライアントに置かない） ===== */
 (function(){var s=document.createElement('style');s.textContent='.sim-alloc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.sim-alloc-in{width:100%;box-sizing:border-box;min-width:0}';document.head.appendChild(s);})();
+var EXPECTED_CALC_VERSION='v567';
+var CALC_UPDATED_LABEL='計算式 2026-12-19更新';
 var API_BASE=(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app')?'':'https://totsuru-nara-shinsen-gacha.vercel.app';
 /* ===== 編成の匿名集計（個人を特定しない。保存名・自由入力は送らない） =====
    3名そろった編成を評価したとき（built）と、保存したとき（saved）に、
@@ -1328,9 +1330,17 @@ function render(){
       /* コアの敵テンプレは14編成まで。15番目以降は実編成からの推定対面にする */
       if(body.enemy>=14){body.enemy=-1;body.enemyFree=true;}
       window.__simEnemyState=body.enemyState;}
-    var evaluateOnce=function(apiTokenOverride){
+    var evaluateOnce=function(apiTokenOverride,versionRetry){
       return fetch(API_BASE+'/api/evaluate',{method:'POST',headers:actorHeaders(apiTokenOverride),body:JSON.stringify(body)})
-      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(out){
+        /* APIデプロイ遅れで旧計算が返ったら短時間待って再取得する（最新版即時反映） */
+        if(out&&out.calcVersion!==EXPECTED_CALC_VERSION&&(versionRetry||0)<2){
+          return new Promise(function(r){setTimeout(r,1500);})
+            .then(function(){return evaluateOnce(apiTokenOverride,(versionRetry||0)+1);});
+        }
+        return out;
+      });
     };
     waitForApiToken(4000).then(function(){return evaluateOnce('');})
     .catch(function(err){
@@ -1378,7 +1388,8 @@ function render(){
             +'自軍兵損 P10 '+m.lossP10.toLocaleString()+'／P25 '+m.lossP25.toLocaleString()+'／中央値 '+m.lossMedian.toLocaleString()
             +(m.enemyLossMedian!==undefined?'<br>相手軍兵損（推定・残兵の裏返し） P10 '+m.enemyLossP10.toLocaleString()+'／P25 '+m.enemyLossP25.toLocaleString()+'／中央値 '+m.enemyLossMedian.toLocaleString():'')
             +'<br><span class="mu-note">区間は試行回数による誤差の目安（Wilson区間）です。実戦の勝敗は兵力比に大きく左右されます。この数値は同兵力を想定した編成同士の相対比較で、兵力差・士気・地形などは含みません。実戦勝率としてそのまま使わないでください。</span>'
-            +(m.note?'<br><span class="mu-note">'+escHtml(m.note)+'</span>':'');
+            +(m.note?'<br><span class="mu-note">'+escHtml(m.note)+'</span>':'')
+            +'<br><span class="mu-note">'+CALC_UPDATED_LABEL+'（'+escHtml(out.calcVersion||EXPECTED_CALC_VERSION)+'）</span>';
         }
         if(enemyIncomplete)html='<span class="mu-note">相手3名がそろうと対面判定を表示します。</span>';
         mu.innerHTML=html;
@@ -1843,7 +1854,7 @@ else prompt(msg,text);
 }
 /* 共有: 保存編成・現在編成をURLに埋め込み、開くと復元 */
 /* SHARE_CODEC_START（tools/share_restore_test.jsが抽出して自動テストする） */
-/* 共有URL短縮形式 v4（2026-12-19）: 武将・戦法・兵学を固定ID化しビット圧縮する。
+/* 共有URL短縮形式 v5（2026-12-19、相手兵学・属性振り含む。Z4旧リンクも復元可）: 武将・戦法・兵学を固定ID化しビット圧縮する。
    IDリストは末尾追加のみ（並び替え・削除禁止。旧短縮リンクが壊れる）。
    リスト外の名前・想定外の値を含む場合は従来のJSON形式で共有し、旧リンクも従来どおり復元する。 */
 var SHARE_BUSHO_IDS='黒田官兵衛|伊達政宗|武田信玄|豊臣秀吉|真田昌幸|立花誾千代|柿崎景家|島津義久|北条氏康|ねね|三好実休|馬場信春|上杉謙信|福島正則|立花道雪|徳川家康|柴田勝家|山本勘助|明智光秀|長宗我部元親|本多忠勝|今川義元|織田信長|柳生宗厳|長宗我部国親|北条綱成|山県昌景|毛利元就|宇佐美定満|まつ|榊原康政|本多正信|龍造寺隆信|本願寺顕如|上泉信綱|成田甲斐|帰蝶|内藤昌豊|高橋紹運|前田慶次|松永久秀|長野業正|妻木熙子|佐々成政|お初|佐竹義重|酒井忠次|太田資正|島津貴久|竹中半兵衛|伊達晴宗|飯富虎昌|お江|前田利家|安宅冬康|土居清良|石川数正|浅井長政|十河一存|寿桂尼|お市|小早川秀包|真柄直隆|鈴木佐大夫|加藤清正|大祝鶴|堀直政|仙桃院|大内義隆|毛利隆元|松平信康|高力清長|吉岡妙林|宮部継潤|相良義陽|原虎胤|大久保長安|種子島時尭|森可成|里見義堯|佐久間信盛|蜂須賀小六|朝倉義景|可児才蔵|尼子晴久|岡部元信|藤林正保|小島弥太郎|相馬盛胤|斎藤義龍|安東愛季|瑞渓院|板垣信方|甘粕景持|加藤嘉明|津田算長|伊達輝宗|一条信龍|諏訪姫|稲葉一鉄|浦上宗景|陶晴賢|明智秀満|荒木村重|河田長親|樋口兼豊|千坂景親|南部晴政|甘利虎泰|池田輝政|太田牛一|斎藤利三|下方貞清|安藤守就|池田恒興|坂井政尚|佐久間盛政|氏家卜全|池田せん|山内一豊|仙石権兵衛|栗山善助|蜂須賀家政|横山喜内|脇坂安治|小幡景憲|鳥居元忠|結城秀康|大久保忠世|保科正俊|小山田信茂|多田三八郎|三枝昌貞|武田義信|小山田茂誠|水原親憲|新発田重家|甘粕景継|毛利輝元|九戸政実|遠藤直経|鬼庭左月斎|福留親政|鈴木重朝|福原貞俊|国司元相|磯野員昌|岩城親隆|吉川広家'.split('|');
@@ -1857,7 +1868,8 @@ var SHARE_ALLOC_KEYS=['統率','武勇','知略','速度'];
 var SHARE_TRIALS=['','500','1000','2000','3000','5000'];
 function shareIdOf(list,name){if(!name)return 0;var i=list.indexOf(name);return i<0?-1:i+1;}
 function shareTotsuCode(t){if(t===''||t===undefined||t===null)return 7;var n=Number(t);return (n>=0&&n<=5&&Math.floor(n)===n)?n:-1;}
-function shareEncodeShort(payload){
+function shareEncodeShort(payload,version){
+ version=version||5;
  if(!payload||!payload.state||!Array.isArray(payload.state.slots)||payload.state.slots.length!==3)return null;
  var bits=[];
  function put(v,n){for(var i=n-1;i>=0;i--)bits.push((v>>i)&1);}
@@ -1934,6 +1946,29 @@ function shareEncodeShort(payload){
    var ftac=fs.tac||[];
    if(!putId(SHARE_TAC_IDS,ftac[0],9))return null;
    if(!putId(SHARE_TAC_IDS,ftac[1],9))return null;
+   if(version>=5){
+    if(!putId(SHARE_KI_IDS,fs.hei,6))return null;
+    var fhi=fs.hi||[];
+    for(var fh2=0;fh2<3;fh2++){
+     var fhv=fhi[fh2]||'';
+     if(!fhv){put(0,7);continue;}
+     var fm=String(fhv).match(/^(.+?)(I|II)$/);
+     var fbase=fm?fm[1]:fhv, flvl=fm?(fm[2]==='II'?1:0):0;
+     var fidx=SHARE_SEI_IDS.indexOf(fbase);if(fidx<0)return null;
+     put(fidx*2+flvl+1,7);
+    }
+    var falloc=fs.alloc||{},fakeys=Object.keys(falloc).filter(function(k){return Number(falloc[k])>0;});
+    if(!fakeys.length){put(0,1);}
+    else{
+     put(1,1);
+     for(var fa=0;fa<4;fa++){
+      var fav=Number(falloc[SHARE_ALLOC_KEYS[fa]]||0);
+      if(fav<0||fav>255||Math.floor(fav)!==fav)return null;
+      put(fav,8);
+     }
+     for(var fq=0;fq<fakeys.length;fq++)if(SHARE_ALLOC_KEYS.indexOf(fakeys[fq])<0)return null;
+    }
+   }
   }
  }
  while(bits.length%8)bits.push(0);
@@ -1945,9 +1980,10 @@ function shareEncodeShort(payload){
  var sum=0;bytes.forEach(function(b){sum=(sum+b)&255;});
  bytes.push(sum);
  var bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b);});
- return 'Z4'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ return 'Z'+version+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
-function shareDecodeShort(q){
+function shareDecodeShort(q,version){
+ version=version||4;
  var b64=q.slice(2).replace(/-/g,'+').replace(/_/g,'/');
  while(b64.length%4)b64+='=';
  var bin=atob(b64),bytes=[];
@@ -2004,8 +2040,23 @@ function shareDecodeShort(q){
   var fh=SHARE_HEISHU[get(3)];if(fh===undefined)throw new Error('short share link enemy heishu');
   var fslots=[];
   for(var fi=0;fi<3;fi++){
-   fslots.push({name:getName(SHARE_BUSHO_IDS,8),totsu:getTotsu(),lv:50,
-    tac:[getName(SHARE_TAC_IDS,9),getName(SHARE_TAC_IDS,9)]});
+   var fslot={name:getName(SHARE_BUSHO_IDS,8),totsu:getTotsu(),lv:50,
+    tac:[getName(SHARE_TAC_IDS,9),getName(SHARE_TAC_IDS,9)],
+    hei:'',hi:['','',''],alloc:{}};
+   if(version>=5){
+    fslot.hei=getName(SHARE_KI_IDS,6);fslot.hi=[];
+    for(var fh3=0;fh3<3;fh3++){
+     var fhv2=get(7);
+     if(fhv2===0){fslot.hi.push('');continue;}
+     var fidx2=Math.floor((fhv2-1)/2);
+     if(fidx2>=SHARE_SEI_IDS.length)throw new Error('short share link enemy heigaku');
+     fslot.hi.push(SHARE_SEI_IDS[fidx2]+(((fhv2-1)%2)?'II':'I'));
+    }
+    if(get(1)){
+     for(var fa2=0;fa2<4;fa2++){var fav2=get(8);if(fav2>0)fslot.alloc[SHARE_ALLOC_KEYS[fa2]]=fav2;}
+    }
+   }
+   fslots.push(fslot);
   }
   payload.enemy={mode:mode,template:tpl===0?'':String(tpl-1),trials:trials,
    free:{heishu:fh,slots:fslots}};
@@ -2037,7 +2088,8 @@ while(stack.length)out+=(stack.pop()==='{'?'}':']');
 return out===text?null:out;}
 function shareDecodePayload(q){
 q=String(q||'');
-if(q.indexOf('Z4')===0)return {payload:shareDecodeShort(q),repaired:false};
+if(q.indexOf('Z5')===0)return {payload:shareDecodeShort(q,5),repaired:false};
+if(q.indexOf('Z4')===0)return {payload:shareDecodeShort(q,4),repaired:false};
 var b64=q.replace(/-/g,'+').replace(/_/g,'/');
 while(b64.length%4)b64+='=';
 var text=decodeURIComponent(escape(atob(b64)));

@@ -1,5 +1,5 @@
-/* 凸るなら PWA service worker v499: 遷移時の真っ黒画面対策（HTMLは700msでキャッシュ即表示＋裏更新、画像等は永続キャッシュ） */
-const CACHE = 'totsuru-v566';
+/* 凸るなら PWA service worker v567: 共有リンク・JS/CSS/JSONはネットワーク優先で最新計算を即時反映（オフライン時のみキャッシュ） */
+const CACHE = 'totsuru-v567';
 const STATIC = 'totsuru-static-v2';
 const SHELL = [
   './manifest.webmanifest', './icon.svg', './analytics.js?v=202612181400',
@@ -9,6 +9,7 @@ const SHELL = [
   './assets/fonts/yuji-boku-sub.ttf', './assets/fonts/yuji-mai-sub.woff2'
 ];
 const STATIC_RE = /\.(?:webp|png|jpg|jpeg|gif|svg|woff2?|ttf|ico)(?:\?|$)/;
+const CODE_RE = /\.(?:js|css|json|webmanifest)(?:\?|$)/;
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting()));
 });
@@ -23,8 +24,24 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  const isHTML = req.url.includes('/data/') || req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
-  if (isHTML) {
+  const url = new URL(req.url);
+  const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  const isShareLink = isHTML && url.searchParams.has('s');
+  /* コード・データ・共有リンク遷移はネットワーク優先。
+     旧HTMLが残っていても ?v= 付きJSの実体は最新が返るため、
+     過去リンクを踏んだ時点で最新計算になる。失敗時のみキャッシュ。 */
+  if (isShareLink || CODE_RE.test(req.url) || url.pathname.includes('/data/')) {
+    e.respondWith((async () => {
+      try {
+        const pre = e.preloadResponse ? await e.preloadResponse.catch(() => null) : null;
+        const res = pre || await fetch(req, { cache: 'no-cache' });
+        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+        return res;
+      } catch (_) {
+        return (await caches.match(req)) || (await caches.match('./')) || Response.error();
+      }
+    })());
+  } else if (isHTML) {
     const network = (async () => {
       const pre = e.preloadResponse ? await e.preloadResponse.catch(() => null) : null;
       const res = pre || await fetch(req, { cache: 'no-cache' });

@@ -114,7 +114,7 @@ document.addEventListener('pointerout',function(e){
 })();
 </script><script id="app-shell-js-20261216">
 (function(){
-if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',function(){try{var n=Date.now(),l=+sessionStorage.getItem('sw-reload')||0;if(n-l<15000)return;sessionStorage.setItem('sw-reload',n);}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})})}
+if('serviceWorker' in navigator){var swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(swReloaded)return;try{var n=Date.now(),l=+sessionStorage.getItem('sw-reload')||0;if(n-l<2000)return;sessionStorage.setItem('sw-reload',n);}catch(e){}swReloaded=true;location.reload()});var swUpdate=function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})};swUpdate();addEventListener('load',swUpdate);document.addEventListener('visibilitychange',function(){if(!document.hidden)swUpdate()})}
 /* app tab bar: 応援 -> その他シート（手持ち活用・シーズン・応援・権利） */
 if(innerWidth<=760){var dock=document.getElementById('adv-dock');
  if(dock&&dock.children.length>=5){var last=dock.children[dock.children.length-1];last.href='javascript:void(0)';last.innerHTML='<b>≡</b>その他';

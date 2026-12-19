@@ -333,3 +333,33 @@ body.uh-open{overflow:hidden}
 .foot-nav-last{margin-top:14px}
 .foot-nav-last a{grid-column:span 3;font-size:12.5px}
 }
+
+/* スマホ: 自軍設定（シーズン/兵種/兵種Lv/軍学Lv）を均等グリッド整列（2026-12-19） */
+@media(max-width:760px){
+ html body #simulator .sim-saves-details>summary{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;align-items:stretch!important}
+ html body #simulator .sim-saves-details>summary #sim-clear{order:1!important;grid-column:1!important;width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;margin:0!important;box-sizing:border-box!important}
+ html body #simulator .sim-saves-details .sim-cost-actions{order:2!important;grid-column:2!important;display:flex!important;min-width:0!important;margin:0!important}
+ html body #simulator .sim-saves-details .sim-total-cost{width:100%!important;max-width:100%!important;height:38px!important;min-height:38px!important;margin:0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+ html body #simulator .sim-own-settings{order:3!important;grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;width:100%!important;box-sizing:border-box!important}
+ html body #simulator .sim-own-label{grid-column:1/-1!important;justify-self:start!important}
+ html body #simulator .sim-own-field{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;min-width:0!important;width:100%!important;box-sizing:border-box!important}
+ html body #simulator .sim-own-field label{line-height:1.2!important}
+ html body #simulator .sim-own-field select,html body #simulator #sim-season,html body #simulator #sim-heishu,html body #simulator #sim-heishu-lv,html body #simulator #sim-gun-lv{width:100%!important;min-width:0!important;max-width:100%!important;height:34px!important;min-height:34px!important;box-sizing:border-box!important}
+ html body #simulator .sim-enemy-lv-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ html body #simulator .sim-enemy-lv-row>span{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;min-width:0!important}
+ html body #simulator .sim-enemy-lv-row select{width:100%!important;min-width:0!important;max-width:100%!important;height:34px!important;min-height:34px!important;box-sizing:border-box!important}
+}
+
+/* 文字視認性強化（2026-12-19）: 水墨画背景と本文・表・ボタンを分離 */
+html body main p,html body main li,html body .card p,html body .card li{color:#f7fbff!important;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.75)}
+html body main .card,html body main section.card{background:rgba(5,16,34,.78)!important;border:1px solid rgba(232,197,106,.42)!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important}
+html body table{background:rgba(5,16,34,.82)!important;border-collapse:collapse}
+html body table th,html body table td{color:#f7fbff!important;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.95);border-color:rgba(232,197,106,.38)!important}
+html body table th{color:#ffe9b0!important;font-weight:800;background:rgba(10,28,56,.92)!important}
+html body .foot-nav a,html body .site-nav a{background:rgba(7,22,46,.92)!important;color:#ffe9b0!important;font-weight:800!important;text-shadow:0 1px 2px rgba(0,0,0,.95);border-color:rgba(232,197,106,.55)!important;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+html body .foot-nav-label{color:#ffe9b0!important;font-weight:800!important;text-shadow:0 1px 2px rgba(0,0,0,.95)}
+html body .foot-nav-last a{box-sizing:border-box!important;overflow:visible!important}
+@media(max-width:760px){
+ html body .foot-nav-last .foot-nav-support{font-size:11px!important;letter-spacing:-.04em!important;padding:6px 2px!important;white-space:nowrap!important}
+ html body .foot-nav-last .foot-nav-privacy{font-size:11.5px!important;letter-spacing:-.02em!important;padding:6px 2px!important;white-space:nowrap!important}
+}

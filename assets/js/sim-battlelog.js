@@ -750,11 +750,15 @@
      if(actNames.indexOf(k)<0)actNames.push(k);});
     var detail=actNames.map(function(k){
      return esc(k)+'×'+(act.by[k]||0);}).join('　');
-    var staticNames=srcTacs.filter(function(t){return isStaticTac(t.cls);})
+    var staticNames=srcTacs.filter(function(t){return isStaticTac(t.cls)&&!t.invalid;})
      .map(function(t){return esc(t.name);});
+    var invalidNames=srcTacs.filter(function(t){return t.invalid;})
+     .map(function(t){return esc(t.name)+'（'+esc(t.invalid)+'専用のため無効）';});
     var listing=(detail?'<span class="bl-res-tacs">'+detail+'</span>':'')
      +(staticNames.length?'<span class="bl-res-tacs bl-res-static">常時：'
-       +staticNames.join('・')+'</span>':'');
+       +staticNames.join('・')+'</span>':'')
+     +(invalidNames.length?'<span class="bl-res-tacs bl-res-static">無効：'
+       +invalidNames.join('・')+'</span>':'');
     return '<tr class="'+sideCls+'"><td class="bl-res-name"><span class="bl-res-nameline">'
      +(i===0?'<span class="bl-res-leader">大将</span>':'')+esc(m.name)+'</span>'
      +(listing||'<span class="bl-res-tacs">&nbsp;</span>')+'</td>'

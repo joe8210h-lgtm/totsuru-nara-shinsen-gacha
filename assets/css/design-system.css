@@ -437,3 +437,9 @@ html body.pro-ui main a{color:#ffd97a!important}
  /* シーズン等セレクト: 文字が矢印に被って切れないよう字と余白を詰める */
  html body.pro-ui #simulator .sim-own-field select,html body.pro-ui #simulator #sim-season{font-size:13px!important;padding:2px 22px 2px 8px!important;text-overflow:clip!important}
 }
+
+/* 兵科限定戦法の選択時表示（2026-12-19） */
+.sim-tac-req{align-self:center;flex:0 1 auto;max-width:46%;white-space:normal;text-align:center;line-height:1.25;font-size:11px;font-weight:800;color:#f3d98b;border:1px solid rgba(217,174,78,.55);border-radius:999px;padding:2px 7px;background:rgba(217,174,78,.14)}
+.sim-tac-req[hidden]{display:none!important}
+.sim-tac-req.is-mismatch{color:#ffb4a2;border-color:rgba(228,87,46,.75);background:rgba(193,39,45,.24)}
+@media(max-width:480px){.sim-tac-req{font-size:10px;padding:2px 5px}}

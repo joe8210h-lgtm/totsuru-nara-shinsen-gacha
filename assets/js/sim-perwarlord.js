@@ -668,8 +668,8 @@
       tacs:p.tacs.map(function(t){return {kind:t.kind,name:t.name,rate:t.rate,prep:t.prep||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1};})};}):null
     };
    }catch(e){}
-   panel.innerHTML='<h3>武将別期待値</h3>'
-    +'<p class="pw-note">全体期待値を武将ごとに配分した推定です。支援は連撃付与・強化・弱体等の補助寄与の推定で、回復量とは別項目とし、総期待値には含めません。被ダメージは武将別には取れないため、敵火力の合計を目安として表示します。</p>'
+   panel.innerHTML='<h3>武将別期待値（計算上の寄与目安）</h3>'
+    +'<p class="pw-note">%は8ターン合計の計算上の期待値で、戦法のダメージ率・回復率そのものではありません。全体期待値を武将ごとに配分した推定です。支援は連撃付与・強化・弱体等の補助寄与の推定で、回復量とは別項目とし、総期待値には含めません。被ダメージは武将別には取れないため、敵火力の合計を目安として表示します。</p>'
     +takenHtml
     +'<div class="pw-grid">'+cards+'</div>'
     +turnGraphHtml(ownProfile,enemyProfile);

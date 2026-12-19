@@ -202,7 +202,7 @@ return '<div class="sim-slot" data-slot="'+i+'"><div class="sim-head"><div class
 
  +'<label for="sim-busho-input-'+i+'">武将</label><div class="sim-busho-wrap"><div class="sim-busho-search"><input class="sim-busho-input" id="sim-busho-input-'+i+'" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sim-busho-suggest-'+i+'" aria-autocomplete="list" placeholder="武将名・読み・戦法・勢力"><button type="button" class="sim-busho-clear" aria-label="武将検索をクリア" hidden>×</button></div><div class="busho-suggest sim-busho-suggest" id="sim-busho-suggest-'+i+'" role="listbox" aria-label="武将検索候補" hidden></div></div><select class="sim-busho" hidden aria-hidden="true" tabindex="-1"><option value="">未選択</option>'+bushoOpts+'</select></div><figure class="sim-thumb" aria-hidden="true"><img class="sim-thumb-img" alt="" width="54" height="72" loading="lazy" decoding="async"><span class="sim-thumb-empty">武将</span></figure></div>'
 +'<div class="sim-subrow"><div class="sim-mini"><label>凸数</label><select class="sim-totsu">'+opts(['0','1','2','3','4','5'],'',' ')+'</select></div>'
-+'<div class="sim-alloc-cell"><label>属性振り（統/武/知/速）</label><div class="sim-alloc">'
++'<div class="sim-alloc-cell"><label>属性振り（目安・統/武/知/速）</label><div class="sim-alloc">'
 +'<input class="sim-alloc-in" data-k="統率" type="number" min="0" max="200" placeholder="統" aria-label="統率への属性振り">'
 +'<input class="sim-alloc-in" data-k="武勇" type="number" min="0" max="200" placeholder="武" aria-label="武勇への属性振り">'
 +'<input class="sim-alloc-in" data-k="知略" type="number" min="0" max="200" placeholder="知" aria-label="知略への属性振り">'
@@ -346,7 +346,7 @@ function applyEnemyShare(data){
          }).join('')
         +'</span></div>';
     }).join('')
-    +'<p class="mu-note">相手3名がそろうと勝率・引き分け率・敗率と兵損を表示します（Lv50想定）。相手の兵学・属性振りも設定分を反映します。</p>';
+    +'<p class="mu-note">相手3名がそろうとシミュレーション勝率・引き分け率・敗率と兵損を表示します（Lv50想定）。相手の兵学・属性振りも設定分を反映します。</p>';
   enemySel.parentNode.insertBefore(enemyFreeEl,document.getElementById('sim-matchup-result'));
   var style=document.createElement('style');
   style.textContent='.sim-enemy-lv-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}'
@@ -1191,7 +1191,7 @@ function linesHtml(lines){
             if(effM){grossHeal=num;num=parseFloat(effM[1].replace(/,/g,''));}
           }
           evNums[cls]=num;var pct=Math.max(4,Math.min(100,Math.round(100*num/cap)));
-          var meaning=cls==='ev-fire'?'発動率込み／速度順による中央値測定':cls==='ev-ctrl'?'行動阻害回数':'';
+          var meaning=cls==='ev-fire'?'発動率込み／速度順による中央値測定':cls==='ev-ctrl'?'行動阻害の期待値':'';
           var head=cls==='ev-fire'?'火力':cls==='ev-heal'?'回復量':cls==='ev-ctrl'?'制御':'防御/吸収率';
           var val=cls==='ev-ctrl'?('約'+num.toFixed(1)+'回分'):(num.toLocaleString('en-US')+'%');
           var detail=sm?sm[2].replace(/・/g,'／'):'';
@@ -1200,10 +1200,10 @@ function linesHtml(lines){
           stats.push('<div class="ev-stat '+cls+'"><b>'+head+' '+val+'</b><small>'+(meaning?meaning+(detail?'／':''):'')+(detail?escHtml(detail):'')+'</small><span class="ev-bar"><i style="width:'+pct+'%"></i></span></div>');
         }else notes.push(x.replace(/^（/,'').replace(/）$/,''));
       });
-      var noteTxt=notes.join('／').replace(/安定度([0-9.]+)/g,'安定度$1/10（ブレの少なさ）').replace(/阻害2T換算火力/g,'2ターン止められた場合の火力').replace(/実効/g,'実効量');
+      var noteTxt=notes.join('／').replace(/安定度([0-9.]+)/g,'安定度$1/10（計算上のブレの少なさ）').replace(/阻害2T換算火力/g,'2ターン止められた場合の火力').replace(/実効/g,'実効量');
       var totEv=Math.round((evNums['ev-fire']||0)+(evNums['ev-heal']||0)+(evNums['ev-def']||0));
       var totHtml='<div class="ev-total-ev"><b>総期待値 '+totEv.toLocaleString('en-US')+'pt</b><span>1T期待値 約'+Math.round(totEv/8).toLocaleString('en-US')+'pt</span></div>';
-      return sec('ev-expect',totHtml+'<div class="ev-stats">'+stats.join('')+'</div>'+(notes.length?'<div class="ev-note">'+escHtml(noteTxt)+'</div>':''));
+      return sec('ev-expect',totHtml+'<div class="ev-stats">'+stats.join('')+'</div><div class="ev-note">%は8ターン合計の計算上の期待値で、戦法のダメージ率・回復率そのものではありません。総合評価は編成比較用の計算スコアです。</div>'+(notes.length?'<div class="ev-note">'+escHtml(noteTxt)+'</div>':''));
     }
     if(label==='評価点'){
       var items=body.split('・').map(function(x){return x.trim();}).filter(Boolean);
@@ -1216,7 +1216,7 @@ function linesHtml(lines){
         rest=rest.replace(/（[^）]*）/g,''); /* 結論だけ先に。理由は対メタ詳細へ */
         return '<li>'+k+(k?'：':'')+escHtml(rest)+'。</li>';
       });
-      return sec('ev-meta','<ul class="ev-list">'+rows.join('')+'</ul>');
+      return '<div class="ev-sec ev-meta"><div class="ev-label">対メタ（相対比較の目安）</div><div class="ev-body"><ul class="ev-list">'+rows.join('')+'</ul></div></div>';
     }
     if(/弱点/.test(label)){
       var witems=[];
@@ -1224,7 +1224,7 @@ function linesHtml(lines){
       return sec('ev-weak',evList(witems));
     }
     if(/属性振り/.test(label)){
-      return sec('ev-alloc',escHtml(body.replace(/\s+/g,'　')));
+      return '<div class="ev-sec ev-alloc"><div class="ev-label">属性振り（目安）</div><div class="ev-body">'+escHtml(body.replace(/\s+/g,'　'))+'</div></div>';
     }
     return sec('',escHtml(body));
   });

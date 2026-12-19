@@ -1048,21 +1048,21 @@
   if(d){
    banner.innerHTML='<div class="bl-banner">'
     +'<div class="bl-wdl-cards">'
-    +'<div class="bl-wdl-card bl-card-win"><span class="bl-wdl-label">勝率</span><b>'+Number(d.win).toFixed(1)+'%</b></div>'
-    +'<div class="bl-wdl-card bl-card-draw"><span class="bl-wdl-label">引分</span><b>'+Number(d.draw).toFixed(1)+'%</b></div>'
+    +'<div class="bl-wdl-card bl-card-win"><span class="bl-wdl-label">シミュレーション勝率</span><b>'+Number(d.win).toFixed(1)+'%</b></div>'
+    +'<div class="bl-wdl-card bl-card-draw"><span class="bl-wdl-label">引分率</span><b>'+Number(d.draw).toFixed(1)+'%</b></div>'
     +'<div class="bl-wdl-card bl-card-lose"><span class="bl-wdl-label">敗率</span><b>'+Number(d.lose).toFixed(1)+'%</b></div></div>'
     +'<div class="bl-wdl-bar"><i class="bl-win" style="width:'+Number(d.win).toFixed(1)+'%"></i>'
     +'<i class="bl-draw" style="width:'+Number(d.draw).toFixed(1)+'%"></i>'
     +'<i class="bl-lose" style="width:'+Number(d.lose).toFixed(1)+'%"></i></div>'
-    +'<div class="bl-remain-row bl-remain-own"><span class="bl-army-chip bl-chip-own">自軍</span><span class="bl-remain-num">残兵 <b>'+fmt(ownRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-taken"><i style="width:'+(100*ownRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*ownRemain/teamStart).toFixed(0)+'%</span></div>'
-    +(data.enemy?'<div class="bl-remain-row bl-remain-enemy"><span class="bl-army-chip bl-chip-enemy">相手軍</span><span class="bl-remain-num">残兵 <b>'+fmt(enemyRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-enemy-bar"><i style="width:'+(100*enemyRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*enemyRemain/teamStart).toFixed(0)+'%</span></div>':'')
-    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定'+(d.trials?'・'+fmt(d.trials)+'回試行':'')+'。兵力差・士気・地形・装備は含みません。設定した兵学・属性振りは両軍とも反映します。兵科Lv5を標準とし、施設・軍学は標準との差分のみ反映します。詳細は判定詳細へ。</div></div>';
+    +'<div class="bl-remain-row bl-remain-own"><span class="bl-army-chip bl-chip-own">自軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(ownRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-taken"><i style="width:'+(100*ownRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*ownRemain/teamStart).toFixed(0)+'%</span></div>'
+    +(data.enemy?'<div class="bl-remain-row bl-remain-enemy"><span class="bl-army-chip bl-chip-enemy">相手軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(enemyRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-enemy-bar"><i style="width:'+(100*enemyRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*enemyRemain/teamStart).toFixed(0)+'%</span></div>':'')
+    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定'+(d.trials?'・'+fmt(d.trials)+'回試行':'')+'。兵力差・士気・地形・装備は含みません。設定した兵学・属性振りは両軍とも反映します。兵科Lv5を標準とし、施設・軍学は標準との差分のみ反映します。同兵力想定の試行結果です。実戦の勝率ではありません。詳細は判定詳細へ。</div></div>';
   }else{
    banner.innerHTML='<div class="bl-banner"><div class="bl-total">総合評価 '+Number(out.total).toFixed(2)+'</div>'
     +'<div class="bl-totev">総期待値 '+fmt(totEv)+'pt</div>'
-    +'<div class="bl-note">相手編成を選ぶと勝率と対戦結果を表示します。</div></div>';
+    +'<div class="bl-note">総合評価・総期待値は編成比較用の計算スコアです。相手編成を選ぶとシミュレーション勝率と対戦結果を表示します。</div></div>';
   }
-  log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ</h3>'
+  log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
    +'<div class="bl-legend"><span class="bl-own">■自軍</span><span class="bl-enemy">■相手軍</span><span class="bl-eff-loss">−損失</span><span class="bl-eff-heal">+回復</span><span class="bl-kind-ctrl-txt">制御</span><span class="bl-kind-buff-txt">強化</span><span class="bl-kind-debuff-txt">弱体・制御</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の逐次シミュレーション代表1戦（平均残兵に最も近い1戦）のログです。勝率・残兵は全試行の平均で、実戦の発動・対象は確率で変わります。割合の内訳は判定詳細へ。</div>';
   bindLogTabs(log);

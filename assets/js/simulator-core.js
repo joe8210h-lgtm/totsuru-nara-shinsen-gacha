@@ -964,17 +964,17 @@ function lvValue(id,def,max){
  return (isNaN(v)?def:Math.max(0,Math.min(max,v)));
 }
 function ownCorrections(){
- return {heishuLv:lvValue('sim-heishu-lv',5,10),gunLv:lvValue('sim-gun-lv',5,5)};
+ return {heishuLv:lvValue('sim-heishu-lv',1,10),gunLv:lvValue('sim-gun-lv',1,5)};
 }
 function enemyCorrections(){
- return {heishuLv:lvValue('sim-enemy-heishu-lv',5,10),gunLv:lvValue('sim-enemy-gun-lv',5,5)};
+ return {heishuLv:lvValue('sim-enemy-heishu-lv',1,10),gunLv:lvValue('sim-enemy-gun-lv',1,5)};
 }
 function setLvSelects(corr,enemy){
  var c=corr||{};
  var h=document.getElementById(enemy?'sim-enemy-heishu-lv':'sim-heishu-lv');
  var g=document.getElementById(enemy?'sim-enemy-gun-lv':'sim-gun-lv');
- if(h)h.value=String(typeof c.heishuLv==='number'?c.heishuLv:5);
- if(g)g.value=String(typeof c.gunLv==='number'?c.gunLv:5);
+ if(h)h.value=String(typeof c.heishuLv==='number'?c.heishuLv:1);
+ if(g)g.value=String(typeof c.gunLv==='number'?c.gunLv:1);
 }
 function getState(){
 var s1=simSeason()!=='S2+';
@@ -1035,7 +1035,7 @@ function unlockedTraits(b,totsu){
 
 /* ===== 評価はサーバーAPIで計算（係数・重み・探索ロジックはクライアントに置かない） ===== */
 (function(){var s=document.createElement('style');s.textContent='.sim-alloc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.sim-alloc-in{width:100%;box-sizing:border-box;min-width:0}';document.head.appendChild(s);})();
-var EXPECTED_CALC_VERSION='v571';
+var EXPECTED_CALC_VERSION='v572';
 var CALC_UPDATED_LABEL='計算式 2026-12-19更新';
 var API_BASE=(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app')?'':'https://totsuru-nara-shinsen-gacha.vercel.app';
 /* ===== 編成の匿名集計（個人を特定しない。保存名・自由入力は送らない） =====
@@ -1869,7 +1869,7 @@ tplSel.value='';if(enemySel)enemySel.value='';setEnemyFree({heishu:'',slots:[{},
 document.getElementById('sim-save-name').value='';document.getElementById('sim-share-url').value='';
 var savesSel=document.getElementById('sim-saves');if(savesSel)savesSel.value='';
 var presetNote=document.getElementById('sim-preset-note');if(presetNote)presetNote.textContent='';
-setState({season:'S2+',heishu:'',corrections:{heishuLv:5,gunLv:5},slots:[{},{},{}]});
+setState({season:'S2+',heishu:'',corrections:{heishuLv:1,gunLv:1},slots:[{},{},{}]});
 try{localStorage.removeItem('shinsen-sim');localStorage.removeItem(AUTOSAVE_KEY);}catch(e){}}
 document.getElementById('sim-clear').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();clearFormation();});
 var clearAllBtn=document.getElementById('sim-clear-all');
@@ -1906,8 +1906,8 @@ function shareEncodeShort(payload,version){
  var heishu=SHARE_HEISHU.indexOf(st.heishu||'');if(heishu<0)return null;put(heishu,3);
  if(version>=6){
   var oc=st.corrections||{};
-  var ohl=typeof oc.heishuLv==='number'?oc.heishuLv:5;
-  var ogl=typeof oc.gunLv==='number'?oc.gunLv:5;
+  var ohl=typeof oc.heishuLv==='number'?oc.heishuLv:1;
+  var ogl=typeof oc.gunLv==='number'?oc.gunLv:1;
   if(!(ohl>=0&&ohl<=10&&Math.floor(ohl)===ohl))return null;
   if(!(ogl>=0&&ogl<=5&&Math.floor(ogl)===ogl))return null;
   put(ohl,4);put(ogl,3);
@@ -1973,8 +1973,8 @@ function shareEncodeShort(payload,version){
   var fh=SHARE_HEISHU.indexOf(free.heishu||'');if(fh<0)return null;put(fh,3);
   if(version>=6){
    var ec=free.corrections||{};
-   var ehl=typeof ec.heishuLv==='number'?ec.heishuLv:5;
-   var egl=typeof ec.gunLv==='number'?ec.gunLv:5;
+   var ehl=typeof ec.heishuLv==='number'?ec.heishuLv:1;
+   var egl=typeof ec.gunLv==='number'?ec.gunLv:1;
    if(!(ehl>=0&&ehl<=10&&Math.floor(ehl)===ehl))return null;
    if(!(egl>=0&&egl<=5&&Math.floor(egl)===egl))return null;
    put(ehl,4);put(egl,3);
@@ -2054,7 +2054,7 @@ function shareDecodeShort(q,version){
  function getTotsu(){var c=get(3);return c===7?'':c;}
  var season=SHARE_SEASON[get(2)];if(season===undefined)throw new Error('short share link season');
  var heishu=SHARE_HEISHU[get(3)];if(heishu===undefined)throw new Error('short share link heishu');
- var ownCorr={heishuLv:5,gunLv:5};
+ var ownCorr={heishuLv:1,gunLv:1};
  if(version>=6){ownCorr={heishuLv:get(4),gunLv:get(3)};
   if(ownCorr.heishuLv>10||ownCorr.gunLv>5)throw new Error('short share link corrections');}
  var slots=[];
@@ -2084,7 +2084,7 @@ function shareDecodeShort(q,version){
   var trIdx=get(3);
   var trials=trIdx===7?String(get(16)):(SHARE_TRIALS[trIdx]||'');
   var fh=SHARE_HEISHU[get(3)];if(fh===undefined)throw new Error('short share link enemy heishu');
-  var enemyCorr={heishuLv:5,gunLv:5};
+  var enemyCorr={heishuLv:1,gunLv:1};
   if(version>=6){enemyCorr={heishuLv:get(4),gunLv:get(3)};
    if(enemyCorr.heishuLv>10||enemyCorr.gunLv>5)throw new Error('short share link enemy corrections');}
   var fslots=[];
@@ -2267,7 +2267,7 @@ function autosaveCollect(){
   el.querySelectorAll('.sim-alloc-in').forEach(function(inp){slot.allocRaw[inp.getAttribute('data-k')]=inp.value;});
  });
  var trials=document.getElementById('sim-mc-trials');
- return {v:1,state:st,
+ return {v:1,lvDefault:1,state:st,
   saveName:document.getElementById('sim-save-name').value,
   enemy:enemySel?enemySel.value:'',
   enemyData:enemyShareData(),
@@ -2289,6 +2289,13 @@ function autosaveSchedule(){
 }
 function autosaveApply(data){
  if(!data||!data.state||!Array.isArray(data.state.slots))return false;
+ /* 初期Lv変更（2026-12-19）: 旧既定Lv5/Lv5のまま保存された自動保存は初期Lv1へ移行。
+    利用者が明示した他Lvは保持する。 */
+ if(data.lvDefault!==1){
+  [data.state.corrections,data.enemyData&&data.enemyData.free&&data.enemyData.free.corrections].forEach(function(c){
+   if(c&&c.heishuLv===5&&c.gunLv===5){c.heishuLv=1;c.gunLv=1;}
+  });
+ }
  if(data.saveName!==undefined)document.getElementById('sim-save-name').value=data.saveName||'';
  if(enemySel&&data.enemy!==undefined)enemySel.value=data.enemy||'';
  var trials=document.getElementById('sim-mc-trials');

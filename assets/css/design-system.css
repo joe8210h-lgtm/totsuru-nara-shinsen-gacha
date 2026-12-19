@@ -557,3 +557,12 @@ html body a:focus-visible,html body button:focus-visible,html body input:focus-v
 .update-score-details-formation .update-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;overflow-wrap:anywhere!important}
 html[data-view="busho"] body .top-update-history .update-score-details-formation li.update-row-score,.uh-list .update-score-details-formation li.update-row-score{grid-template-columns:minmax(0,1fr) 6.1em 4.1em!important;column-gap:.45em!important}
 html[data-view="busho"] body .top-update-history .update-score-details-formation li.update-row-score .update-name,.uh-list .update-score-details-formation li.update-row-score .update-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+
+/* 戦法検索欄のサイズ統一（2026-12-20 J指示）
+   兵科限定バッジがflex要素として検索欄を圧縮し、バッジ有無で欄幅が変わっていた。
+   バッジはラベル行の右端へ置き、クリアボタンは非表示時も場所を確保して、
+   空欄・入力済み・兵科限定のいずれでも検索欄の外寸を揃える。 */
+#simulator .sim-tac-search{position:relative!important}
+#simulator .sim-tac-input{flex:1 1 0!important;min-width:0!important;width:auto!important;box-sizing:border-box!important}
+#simulator .sim-tac-clear[hidden]{display:block!important;visibility:hidden!important}
+#simulator .sim-tac-req{position:absolute!important;right:0!important;bottom:calc(100% + 3px)!important;top:auto!important;transform:none!important;z-index:3!important;max-width:82%!important;pointer-events:none!important}

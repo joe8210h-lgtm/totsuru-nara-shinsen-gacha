@@ -2,7 +2,9 @@
    No cookies or persistent visitor IDs. A random session ID lives only in
    sessionStorage; the server logs a hash of it. Owner/agent devices may
    enroll an exclusion token with ?exclude=TOKEN. The token is stored in
-   localStorage and IndexedDB (mutual recovery), removed from the URL at
+   localStorage, IndexedDB and a first-party cookie (mutual recovery;
+   the cookie also bridges browser/PWA storage partitions on the same
+   origin where the platform shares it), removed from the URL at
    once, and sent only to the analytics/API endpoints so the server can
    classify the actor. The client never declares its own actor class.
    Arrival is google / x / discord / word-of-mouth / direct / other, kept in
@@ -55,6 +57,21 @@
     try {
       if (value) localStorage.setItem(TOKEN_KEY, value);
       else localStorage.removeItem(TOKEN_KEY);
+    } catch (e) {}
+    saveCookie(value);
+  }
+  function cookieToken() {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)shinsen_actor_token=([A-Za-z0-9_-]{32,128})/);
+      return m && validToken(m[1]) ? m[1] : '';
+    } catch (e) { return ''; }
+  }
+  function saveCookie(value) {
+    try {
+      var secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = value
+        ? 'shinsen_actor_token=' + value + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure
+        : 'shinsen_actor_token=; Path=/; Max-Age=0; SameSite=Lax' + secure;
     } catch (e) {}
   }
   function idb(mode, value) {
@@ -360,8 +377,9 @@
       } catch (e) {}
     }
 
-    if (!token) token = localToken();
+    if (!token) token = localToken() || cookieToken();
     if (token) {
+      saveLocal(token);
       idb('put', token).then(settle);
       setTimeout(settle, 900);
     } else {

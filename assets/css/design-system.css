@@ -375,3 +375,27 @@ html body .foot-nav-last a{box-sizing:border-box!important;overflow:visible!impo
  html body .dock>a:first-child{display:none!important}
  html body .dock{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 }
+
+/* スマホ: タブ・ボタンの文字切れ/重なり/はみ出し修正（2026-12-19 Jスクショ指摘） */
+@media(max-width:760px){
+ /* ヘッダー: サイト名が更新情報ボタンに被らないよう幅を確保し文字を収める */
+ html body header.site-header .site-brand .site-kicker{left:8px!important;max-width:calc(100% - 122px)!important;box-sizing:border-box!important;font-size:clamp(9px,2.7vw,10.5px)!important;letter-spacing:.02em!important;white-space:nowrap!important;overflow:hidden!important}
+ html body header.site-header .site-brand .site-kicker::before{display:none!important}
+ html body .uh-btn{top:5px!important;right:6px!important;min-height:26px!important;padding:3px 9px!important;font-size:11.5px!important}
+ /* テンプレ/保存名: 列幅を超える最小幅指定を外し入力欄を列内に収める */
+ html body #simulator .sim-toolbar>.sim-top-sub{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)!important;gap:6px!important}
+ html body #simulator .sim-toolbar>.sim-top-sub>div{min-width:0!important;width:100%!important;box-sizing:border-box!important}
+ html body #simulator .sim-toolbar>.sim-top-sub label{flex:0 0 auto!important;white-space:nowrap!important}
+ html body #simulator .sim-toolbar>.sim-top-sub select,html body #simulator .sim-toolbar>.sim-top-sub input{flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ /* 操作ボタン5個: 3+2の2段均等グリッドで全て1行表示・高さ統一 */
+ html body #simulator .sim-toolbar .mz-row{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;margin:6px 0 0!important}
+ html body #simulator .sim-toolbar .mz-row .mz-btn{grid-column:span 2!important;min-width:0!important;width:100%!important;height:34px!important;min-height:34px!important;padding:2px 2px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:11.5px!important;letter-spacing:0!important;line-height:1.15!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+ html body #simulator .sim-toolbar .mz-row .mz-btn:nth-child(4),html body #simulator .sim-toolbar .mz-row .mz-btn:nth-child(5){grid-column:span 3!important}
+ /* クリア/総COST: COST側を広げ、ピル中身を列内に収めて両端切れと重なりを解消 */
+ html body #simulator .sim-saves-details>summary{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;gap:8px!important}
+ html body #simulator .sim-saves-details .sim-total-cost{gap:4px!important;padding:2px 6px!important;white-space:nowrap!important;overflow:hidden!important}
+ html body #simulator .sim-saves-details .sim-total-cost .lab{font-size:10px!important;letter-spacing:.02em!important;white-space:nowrap!important}
+ html body #simulator .sim-saves-details .sim-total-cost b{font-size:17px!important;white-space:nowrap!important}
+ html body #simulator .sim-saves-details .sim-total-cost small{display:inline!important;font-size:10px!important;white-space:nowrap!important}
+ html body #simulator .sim-saves-details .sim-cost-remain{margin-left:2px!important;padding:1px 6px!important;font-size:10.5px!important;white-space:nowrap!important}
+}

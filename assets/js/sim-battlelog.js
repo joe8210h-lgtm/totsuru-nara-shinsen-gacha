@@ -438,8 +438,9 @@
   var rows=lines.map(function(x){
    var act,actCls;
    if(x.prepPhase){act='発動準備';actCls='bl-act-prep';}
-   else if(x.what==='通常攻撃'){act='通常攻撃';actCls='bl-act-normal';}
-   else if(x.inactive){act='不発';actCls='bl-act-off';}
+   else if(x.diverted){act='通常攻撃（混乱で味方へ）';actCls='bl-act-off';}
+   else if(x.what==='通常攻撃'&&!x.inactive){act='通常攻撃';actCls='bl-act-normal';}
+   else if(x.inactive){act=x.blockedBy?x.blockedBy+'で不発':'不発';actCls='bl-act-off';}
    else if(isStaticTac(x.cls)){
     /* 回復を含む常時戦法は、回復が戦闘開始前発動と読めないようラベルを分ける。
        付与（統率上昇・回生付与等）は開始前、回復数値はターン内被ダメージ後。 */
@@ -764,7 +765,7 @@
           var effText=stateName?STATE_EFFECT_TEXT[stateName]
            :text.replace(/付与.*$/,'')+'の効果が継続中';
           for(var dd=1;dd<=dur;dd++){
-           if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText});
+           if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText,state:stateName||''});
           }
          }
         }
@@ -786,6 +787,30 @@
    turns[p.turn].push({side:p.side,name:p.name,what:'状態効果',cls:'',fire:0,heal:0,
     rate:100,tgFire:1,tgHeal:1,speed:mem&&mem.stats?mem.stats['速度']||0:0,
     stateEffect:p.text,effects:[]});
+  });
+  /* 制御下の発動停止をログへ一致させる（2026-12-19 J指摘）。
+     付与の次ターンから、無策=能動戦法が不発、封撃=通常攻撃と
+     突撃戦法が不発、麻痺・威圧=全行動不発、混乱=通常攻撃が味方へ逸れる。
+     計算側（_battle.js）の種別別停止と同仕様。 */
+  var blocked={};
+  pendingState.forEach(function(p){
+   if(!p.state)return;
+   var key=p.turn+'|'+p.side+'|'+p.name;
+   (blocked[key]=blocked[key]||{})[p.state]=true;
+  });
+  [[ownTurns,'自軍'],[enemyTurns,'相手軍']].forEach(function(cfg){
+   cfg[0].forEach(function(lines,t){
+    lines.forEach(function(x){
+     var st=blocked[t+'|'+cfg[1]+'|'+x.name];
+     if(!st||x.stateEffect||x.prepPhase)return;
+     var type=tacType(x.cls);
+     if(st['麻痺']||st['威圧']){x.inactive=true;x.blockedBy=st['麻痺']?'麻痺':'威圧';}
+     else if(st['無策']&&/能動/.test(type)){x.inactive=true;x.blockedBy='無策';}
+     else if(st['封撃']&&(x.what==='通常攻撃'||/突撃/.test(type))){
+      x.inactive=true;x.blockedBy='封撃';}
+     else if(st['混乱']&&x.what==='通常攻撃'){x.diverted=true;}
+    });
+   });
   });
  }
  var lastSig='';

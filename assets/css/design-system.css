@@ -322,9 +322,12 @@ body.uh-open{overflow:hidden}
 /* スマホ: 更新履歴シートを下部ドックの上に収める＋一覧/ガイド均等グリッド（2026-12-19） */
 .foot-nav a{min-width:104px;box-sizing:border-box;text-align:center}
 @media(max-width:760px){
-.uh-overlay{z-index:125;padding:12px 8px calc(84px + env(safe-area-inset-bottom));box-sizing:border-box}
-.uh-sheet{width:100%;max-height:calc(100dvh - 96px - env(safe-area-inset-bottom));border:1px solid rgba(217,174,78,.55);border-radius:16px;padding:10px 16px 14px}
-.uh-list{min-height:0}
+/* 更新情報: スクショのように画面全体（下部ドックの上まで）表示 */
+.uh-overlay{z-index:125;align-items:stretch;padding:8px 8px calc(84px + env(safe-area-inset-bottom));box-sizing:border-box}
+.uh-sheet{width:100%;height:100%;max-height:none;border:1px solid rgba(217,174,78,.55);border-radius:16px;padding:14px 18px 14px}
+.uh-sheet-head{flex:0 0 auto}
+.uh-close{width:44px;height:44px;font-size:22px}
+.uh-list{flex:1 1 auto;min-height:0;overflow-y:auto}
 .foot-nav{padding:16px 12px 110px}
 .foot-nav-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 10px}
 .foot-nav-label{grid-column:1/-1;margin:2px 0 0;text-align:center}
@@ -408,3 +411,24 @@ html body main h3,html body main h4{color:#f3d98b!important}
 html body main p,html body main li{color:#e9effb;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 html body main small,html body main .muted,html body main .note{color:#c9d6ee!important}
 @media(max-width:760px){html body .sim-actions button,html body .sim-toolbar button{min-width:0!important;white-space:nowrap!important}}
+
+/* v587 文字色視認性・タブ見切れ修正（2026-12-19 Jスクショ指摘）
+   原因: body.pro-ui 付き旧ルールが詳細度で勝ち、v585グリッドと見出し金色を上書きしていた */
+html body.pro-ui main h2,html body.pro-ui main h3,html body.pro-ui main h4,html body.pro-ui .privacy-card h2,html body.pro-ui .privacy-card h3{color:#f3d98b!important;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)!important}
+html body.pro-ui main p,html body.pro-ui main li,html body.pro-ui main td,html body.pro-ui main th{color:#f4f8ff!important;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+html body.pro-ui main .ev-note,html body.pro-ui main .note,html body.pro-ui main small,html body.pro-ui main .muted{color:#e6eefc!important}
+html body.pro-ui main .ev-note{background:rgba(5,16,34,.82)!important;border:1px solid rgba(232,197,106,.35);border-radius:10px;padding:10px 12px!important}
+html body.pro-ui main a{color:#ffd97a!important}
+@media(max-width:760px){
+ /* 操作ボタン5個: pro-ui旧flexより詳細度を上げて3+2グリッドを効かせる */
+ html body.pro-ui #simulator>.sim-toolbar>.mz-row{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;margin:6px 0 0!important;height:auto!important;max-height:none!important}
+ html body.pro-ui #simulator>.sim-toolbar>.mz-row>.mz-btn{grid-column:span 2!important;flex:none!important;width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:2px 1px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:12px!important;letter-spacing:0!important;line-height:1.15!important;white-space:nowrap!important;overflow:visible!important;overflow-wrap:normal!important;word-break:normal!important;text-overflow:clip!important}
+ html body.pro-ui #simulator>.sim-toolbar>.mz-row>.mz-btn:nth-child(4),html body.pro-ui #simulator>.sim-toolbar>.mz-row>.mz-btn:nth-child(5){grid-column:span 3!important}
+ /* テンプレ/保存名: 入力欄width:100%+ラベルで右へはみ出すのを止める */
+ html body.pro-ui #simulator>.sim-toolbar>.sim-top-sub{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)!important;gap:6px!important;width:100%!important;box-sizing:border-box!important}
+ html body.pro-ui #simulator>.sim-toolbar>.sim-top-sub>div{display:flex!important;align-items:center!important;gap:4px!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+ html body.pro-ui #simulator>.sim-toolbar>.sim-top-sub label{flex:0 0 auto!important;white-space:nowrap!important}
+ html body.pro-ui #simulator>.sim-toolbar>.sim-top-sub select,html body.pro-ui #simulator>.sim-toolbar>.sim-top-sub input{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ /* シーズン等セレクト: 文字が矢印に被って切れないよう字と余白を詰める */
+ html body.pro-ui #simulator .sim-own-field select,html body.pro-ui #simulator #sim-season{font-size:13px!important;padding:2px 22px 2px 8px!important;text-overflow:clip!important}
+}

@@ -1,5 +1,5 @@
-/* 凸るなら PWA service worker v586: 共有リンク・JS/CSS/JSONはネットワーク優先で最新計算を即時反映（オフライン時のみキャッシュ） */
-const CACHE = 'totsuru-v586';
+/* 凸るなら PWA service worker v588: 共有リンク・JS/CSS/JSONはネットワーク優先で最新計算を即時反映（オフライン時のみキャッシュ） */
+const CACHE = 'totsuru-v588';
 const STATIC = 'totsuru-static-v2';
 const SHELL = [
   './manifest.webmanifest', './icon.svg', './analytics.js?v=202612181400', './assets/js/update-history.js?v=202612191644',

@@ -1871,7 +1871,7 @@ var savesSel=document.getElementById('sim-saves');if(savesSel)savesSel.value='';
 var presetNote=document.getElementById('sim-preset-note');if(presetNote)presetNote.textContent='';
 setState({season:'S2+',heishu:'',corrections:{heishuLv:1,gunLv:1},slots:[{},{},{}]});
 try{localStorage.removeItem('shinsen-sim');localStorage.removeItem(AUTOSAVE_KEY);}catch(e){}}
-document.getElementById('sim-clear').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();clearFormation();});
+document.getElementById('sim-clear').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();clearFormation();}); var ownSettingsEl=document.querySelector('.sim-own-settings'); if(ownSettingsEl){ownSettingsEl.addEventListener('click',function(ev){ev.stopPropagation();});ownSettingsEl.addEventListener('keydown',function(ev){ev.stopPropagation();});}
 var clearAllBtn=document.getElementById('sim-clear-all');
 if(clearAllBtn)clearAllBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();clearFormation();});
 function copyText(text,msg){

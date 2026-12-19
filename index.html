@@ -131,7 +131,7 @@ document.documentElement.setAttribute('data-view',v);})();
 #panel-busho .fresh-seg{white-space:nowrap}
 @media(max-width:480px){#panel-busho .sim-cta{padding:12px 10px}#panel-busho .sim-cta-main{font-size:16px}#panel-busho .fresh-line{font-size:10px;letter-spacing:0}}
 </style>
-<link rel="stylesheet" href="assets/css/design-system.css?v=202612190245"></head>
+<link rel="stylesheet" href="assets/css/design-system.css?v=202612191435"></head>
 <body class="pro-ui"><div id="adv-progress"></div><nav id="adv-dock" aria-label="主要メニュー"><a href="./" class="on"><b>⌂</b>トップ</a><a href="ranking.html"><b>★</b>武将Tier</a><a href="senpo.html"><b><svg class="dock-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12z"/></svg></b>戦法</a><a href="./#simulator"><b>⚔</b>シミュ</a><a href="hensei.html"><b><svg class="dock-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4.5h11l-3 3.75 3 3.75H6"/></svg></b>編成</a><a class="battle-report-tab" aria-label="戦報" href="battle-report.html"><b><svg class="dock-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 17v-5.5M9.6 13.9 12 11.5l2.4 2.4"/></svg></b><span class="battle-dock-label">戦報</span></a><a href="javascript:void(0)"><b>≡</b>その他</a></nav>
 <section id="panel-busho">
 <header class="site-header"><h1 class="site-title hero site-brand" aria-label="凸るなら 散るまで回そう 真戦ガチャ"><span class="site-kicker">信長の野望 真戦 戦闘シミュレーター・攻略サイト</span><a class="hero-home" href="./" aria-label="トップへ戻る" title="トップへ戻る"><img class="site-name-img" width="2044" height="332" fetchpriority="high" decoding="sync" src="assets/site-name.webp?v=246" data-b64="assets/site-name.webp.b64" alt="凸るなら 散るまで回そう 真戦ガチャ" width="1080" height="195"></a></h1>
@@ -166,11 +166,7 @@ document.documentElement.setAttribute('data-view',v);})();
 <p style="margin:0 0 8px"><a href="ranking.html#shikoku-teiko-day1" style="display:block;padding:7px 10px;border:1px solid rgba(240,212,138,.55);border-radius:10px;background:linear-gradient(160deg,rgba(24,58,112,.88),rgba(10,28,62,.95));color:#ffe9a8;font-weight:800;font-size:13px;text-decoration:none;line-height:1.5">四国定功 新武将4名 初日評価　国親9.0／佐々8.6／土居8.3／秀包8.1　→</a></p>
 <nav class="sim-toolbar" aria-label="シミュレーター操作">
 <h2 id="sim-title">戦闘シミュレーター</h2>
-<div class="sim-top">
-<div><label for="sim-season">シーズン</label><select id="sim-season"><option value="" selected></option><option value="S1">S1・兵学なし</option><option value="S2+" selected>S2〜・兵学あり</option></select></div>
-<div><label for="sim-heishu">兵種</label><select id="sim-heishu"><option value="" selected></option><option>弓兵</option><option>騎兵</option><option>足軽</option><option>鉄砲</option></select></div>
-<div><label for="sim-heishu-lv">兵種Lv</label><select id="sim-heishu-lv"><option value="0">Lv0</option><option value="1" selected>Lv1</option><option value="2">Lv2</option><option value="3">Lv3</option><option value="4">Lv4</option><option value="5">Lv5</option><option value="6">Lv6</option><option value="7">Lv7</option><option value="8">Lv8</option><option value="9">Lv9</option><option value="10">Lv10</option></select></div>
-<div><label for="sim-gun-lv">軍学Lv</label><select id="sim-gun-lv"><option value="0">Lv0</option><option value="1" selected>Lv1</option><option value="2">Lv2</option><option value="3">Lv3</option><option value="4">Lv4</option><option value="5">Lv5</option></select></div>
+<div class="sim-top sim-top-sub">
 <div><label for="sim-template">テンプレ</label><select id="sim-template"><option value="">未選択</option></select></div>
 <div><label for="sim-save-name">保存名</label><input id="sim-save-name" type="text" placeholder="例：一軍"></div>
 </div>
@@ -183,7 +179,7 @@ document.documentElement.setAttribute('data-view',v);})();
 <button type="button" class="mz-btn sub" id="sim-collapse" aria-expanded="true">入力を折りたたむ</button>
 <button type="button" class="mz-btn sub" id="sim-jump-result">結果へ</button>
 </div></nav>
-<details class="sim-sub sim-saves-details"><summary><button type="button" class="mz-btn sub sim-clear-all" id="sim-clear">クリア</button><span class="sim-cost-actions"><span class="sim-total-cost" role="status" aria-label="部隊の総コスト"><span class="lab">総COST</span><b id="sim-total-cost-value">0</b><small id="sim-total-cost-count">0/3名</small></span></span></summary><div class="sim-top"><div><label for="sim-saves">保存した編成</label><select id="sim-saves"><option value="">保存なし</option></select></div>
+<details class="sim-sub sim-saves-details"><summary><button type="button" class="mz-btn sub sim-clear-all" id="sim-clear">クリア</button><span class="sim-own-settings"><span class="sim-own-label">自軍</span><span class="sim-own-field"><label for="sim-season">シーズン</label><select id="sim-season"><option value="" selected></option><option value="S1">S1・兵学なし</option><option value="S2+" selected>S2〜・兵学あり</option></select></span><span class="sim-own-field"><label for="sim-heishu">兵種</label><select id="sim-heishu"><option value="" selected></option><option>弓兵</option><option>騎兵</option><option>足軽</option><option>鉄砲</option></select></span><span class="sim-own-field"><label for="sim-heishu-lv">兵種Lv</label><select id="sim-heishu-lv"><option value="0">Lv0</option><option value="1" selected>Lv1</option><option value="2">Lv2</option><option value="3">Lv3</option><option value="4">Lv4</option><option value="5">Lv5</option><option value="6">Lv6</option><option value="7">Lv7</option><option value="8">Lv8</option><option value="9">Lv9</option><option value="10">Lv10</option></select></span><span class="sim-own-field"><label for="sim-gun-lv">軍学Lv</label><select id="sim-gun-lv"><option value="0">Lv0</option><option value="1" selected>Lv1</option><option value="2">Lv2</option><option value="3">Lv3</option><option value="4">Lv4</option><option value="5">Lv5</option></select></span></span><span class="sim-cost-actions"><span class="sim-total-cost" role="status" aria-label="部隊の総コスト"><span class="lab">総COST</span><b id="sim-total-cost-value">0</b><small id="sim-total-cost-count">0/3名</small></span></span></summary><div class="sim-top"><div><label for="sim-saves">保存した編成</label><select id="sim-saves"><option value="">保存なし</option></select></div>
 <button type="button" class="mz-btn sub" id="sim-load">読込</button>
 <button type="button" class="mz-btn sub" id="sim-delete">削除</button>
 <button type="button" class="mz-btn sub" id="sim-share-saved">保存編成を共有</button></div>
@@ -222,13 +218,13 @@ document.documentElement.setAttribute('data-view',v);})();
 </div>
 </section>
 
-<!-- site-foot-20261215 --><footer class="site-foot"><span class="site-foot-text">非公式ファンサイトです。ゲーム内画像・名称等の権利は各権利者に帰属します。評価・編成はシーズンや環境で変わるため、最新情報と合わせてご確認ください。</span><div class="site-foot-privacy"><a href="privacy.html">プライバシーポリシー</a></div><div class="site-update-date">更新日 2026-12-18</div></footer>
+<!-- site-foot-20261215 --><footer class="site-foot"><span class="site-foot-text">非公式ファンサイトです。ゲーム内画像・名称等の権利は各権利者に帰属します。評価・編成はシーズンや環境で変わるため、最新情報と合わせてご確認ください。</span><div class="site-foot-privacy"><a href="privacy.html">プライバシーポリシー</a></div><div class="site-update-date">更新日 2026-12-19</div></footer>
 <div class="ad-slot" data-ad-slot="before-support" aria-hidden="true"><!-- 広告枠受け皿 --></div>
 <section class="mz-box legal" id="legal" aria-labelledby="legal-title">
 <h2 id="legal-title" style="font-size:15px;color:#f5f5f5">非公式表記・権利表記・プライバシー</h2>
 <p>本サイトは個人運営の非公式攻略サイトであり、開発・運営のQookkaエンタテインメント株式会社、権利表記のQookka Entertainment Limited、『信長の野望・新生』IPライセンス許諾の株式会社コーエーテクモゲームスとは関係ありません。ゲーム名・武将名・戦法名等の権利は各権利者に帰属します。掲載画像はゲーム画面等のスクリーンショットを含みます。権利者からの指摘があった場合は速やかに対応します。</p>
 <p>評価・編成の結論は運営者独自の分析であり、公式見解ではありません。シーズン環境により変わります。</p>
-<p><b>更新日 2026-12-18</b>。確認済みの情報と、未確認・要確認の情報を分けて表示します。</p>
+<p><b>更新日 2026-12-19</b>。確認済みの情報と、未確認・要確認の情報を分けて表示します。</p>
 <p>バグ、誤情報、権利関係などの各種お問い合わせは<a id="contact-mail-index" href="privacy.html#contact" rel="nofollow">こちら</a>からお願いいたします。</p>
 <script>(function(){var a=document.getElementById('contact-mail-index');if(!a)return;var addr=['totsu','.gacha','@','gmail','.com'].join('');a.href='mai'+'lto:'+addr+'?subject='+encodeURIComponent('真戦サイトへのお問い合わせ');})();</script>
 <p><a href="privacy.html">プライバシーポリシー</a></p>
@@ -567,7 +563,7 @@ g.addEventListener('input',function(e){if(e.target&&e.target.classList&&e.target
 <script id="sim-lazy-loader-20261218">
 /* シミュレーター一式は表示時（#simulator・共有URL）に順次読み込む。トップ初期表示を軽くする */
 (function(){
-var files=['assets/js/busho-data.js?v=202612190110','assets/js/simulator-core.js?v=202612191430','assets/js/sim-perwarlord.js?v=202612190245','assets/js/sim-battlelog.js?v=202612190250','assets/js/sim-next.js?v=202612181400','assets/js/sim-enhance.js?v=2','assets/js/growth.js?v=8','assets/js/upgrade.js?v=202612182100'];
+var files=['assets/js/busho-data.js?v=202612190110','assets/js/simulator-core.js?v=202612191435','assets/js/sim-perwarlord.js?v=202612190245','assets/js/sim-battlelog.js?v=202612190250','assets/js/sim-next.js?v=202612181400','assets/js/sim-enhance.js?v=2','assets/js/growth.js?v=8','assets/js/upgrade.js?v=202612182100'];
 var started=false;
 function load(){
  if(started)return;started=true;

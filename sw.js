@@ -1,10 +1,10 @@
-/* 凸るなら PWA service worker v572: 共有リンク・JS/CSS/JSONはネットワーク優先で最新計算を即時反映（オフライン時のみキャッシュ） */
-const CACHE = 'totsuru-v572';
+/* 凸るなら PWA service worker v573: 共有リンク・JS/CSS/JSONはネットワーク優先で最新計算を即時反映（オフライン時のみキャッシュ） */
+const CACHE = 'totsuru-v573';
 const STATIC = 'totsuru-static-v2';
 const SHELL = [
   './manifest.webmanifest', './icon.svg', './analytics.js?v=202612181400',
   './assets/weak-points.css?v=202612182000',
-  './assets/css/core.css?v=202612182000', './assets/css/design-system.css?v=202612190208', './assets/css/detail.css?v=202612182000',
+  './assets/css/core.css?v=202612182000', './assets/css/design-system.css?v=202612191435', './assets/css/detail.css?v=202612182000',
   './data/senpo.json', './assets/site-name.webp', './assets/top-sumi-e-busho.webp?v=202612182000', './assets/hojo-crest.webp', './assets/header-crest.webp',
   './assets/fonts/yuji-boku-sub.ttf', './assets/fonts/yuji-mai-sub.woff2'
 ];

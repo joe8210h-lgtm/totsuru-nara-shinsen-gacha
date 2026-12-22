@@ -186,7 +186,7 @@ var TEMPLATES=[
 {label:'足軽試算 C20（実装前・義輝）',added:'2026-12-22',heishu:'足軽',members:['立花誾千代','足利義輝','北条氏康'],tactics:[['一領具足','毘沙門天'],['神妙剣','一力当先'],['三河武士','草木皆兵']],weak:'足軽適性を前提にした試算編成（公式編成ではありません）。戦法は試作用の初期値です'}];
 /* テンプレート編成欄の表示順＝編成別まとめ期待値表の総合順（TEMPLATESの添字）。
    期待値表を更新したら tools/sync_template_order.py で同期する。TEMPLATES自体の順番はtpl=Nリンクの安定IDなので変えない。 */
-var TPL_ORDER=[25,0,23,9,22,1,2,16,5,8,30,27,6,15,24,11,31,12,7,26,4,13,20,17,28,19,29,21,14,10,18];
+var TPL_ORDER=[23,24,25,26,30,27,11,22,1,0,31,8,28,9,16,2,15,5,18,13,20,12,14,6,17,10,7,19,4,29,21];
 TPL_ORDER=TPL_ORDER.filter(function(i){return TEMPLATES[i];});
 TEMPLATES.forEach(function(t,i){if(!t.hidden&&TPL_ORDER.indexOf(i)<0)TPL_ORDER.push(i);});
 var ROLES=['大将','副将','副将'];

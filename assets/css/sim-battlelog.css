@@ -45,9 +45,19 @@
 .bl-chip.bl-chip-own i{background:#0284c7;color:#e0f2fe}
 .bl-chip.bl-chip-enemy{border-color:rgba(248,113,113,.7);background:rgba(248,113,113,.12);color:var(--log-enemy)}
 .bl-chip.bl-chip-enemy i{background:#b91c1c;color:#fee2e2}
-.bl-remain-black{color:#000;background:#e8e2d0;border-radius:4px;padding:0 4px;font-weight:900}
+.bl-remain-black{color:#000;font-weight:900}
 .bl-state-eff.bl-own{color:var(--log-own)}
 .bl-state-eff.bl-enemy{color:var(--log-enemy)}
 .bl-doc-tacname.bl-own{color:var(--log-own)}
 .bl-doc-tacname.bl-enemy{color:var(--log-enemy)}
 .bl-event-row{font-weight:700}
+
+/* 判定順序・スマホ見切れ・残兵数（2026-12-23 J指示）:
+   ログ文章は右端で見切れず折り返して全文が読めるようにする。
+   残兵数は明色チップではなく黒文字のみ。地色は枠・角丸・余白なしの
+   柔らかい明るさだけを敷き、暗背景でも黒文字が読めるようにする。 */
+#sim-battlelog .bl-log-block,#sim-battlelog .bl-log-pane{box-sizing:border-box;max-width:100%}
+#sim-battlelog .bl-log-row,#sim-battlelog .bl-log-eff,#sim-battlelog .bl-event-row{flex-wrap:wrap;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+#sim-battlelog .bl-log-act,#sim-battlelog .bl-state-eff,#sim-battlelog .bl-eff-delta,#sim-battlelog .bl-eff-sub,#sim-battlelog .bl-eff-timing{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+#sim-battlelog .bl-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.bl-remain-black{color:#000;background:radial-gradient(ellipse at center,rgba(232,226,208,.88) 0,rgba(232,226,208,.55) 55%,rgba(232,226,208,0) 78%);border:none;border-radius:0;padding:0;font-weight:900}

@@ -94,14 +94,14 @@
   }
   return out;
  }
- /* ログ表示順: 兵種・陣形と指揮・受動の常時効果は戦闘開始前に同時適用
-    されるため、通常攻撃より前に置く。行順を発動順と誤解して
-    「後に出たバフは加算されない」と読まれないようにする（2026-12-19）。
-    能動は通常攻撃前、突撃は通常攻撃後。条件・周期発動の指揮等は
-    静的効果と分け、能動と同じ行動前フェーズに置く。 */
+ /* ログ表示順は実ゲーム戦報どおり判定順序に合わせる（2026-12-23 J指示）:
+    行動開始→準備期間（継続ダメージ・効果消失）→戦法（指揮・受動・
+    能動・突撃すべての発動判定と効果）→剣圧の反撃・阻止判定→通常攻撃。
+    兵種・陣形と指揮・受動の常時効果は戦闘開始前に同時適用されるため
+    戦法フェーズの先頭に置く。 */
  function linePhase(x){
   if(x&&typeof x._phase==='number')return x._phase;
-  if(x&&x.prepEffect)return -1; /* 継続ダメージは準備期間（行動前） */
+  if(x&&(x.prepEffect||x.stateEffect))return -1; /* 準備期間（行動前） */
   if(x&&x.extraLine==='counter')return 25; /* 反撃は通常攻撃の直前 */
   if(x&&x.extraLine==='gun')return 45; /* 斉射は行動後 */
   if(x&&x.extraLine==='guard')return 46; /* 守禦は斉射の後・回復前 */
@@ -113,7 +113,7 @@
    if(!specs.length||specs.some(function(sp){return sp.staticSupport;}))return 10;
    return 20;
   }
-  if(/突撃/.test(type))return 40;
+  /* 突撃も戦法として通常攻撃より前に判定・表示する（戦法→通常攻撃） */
   return 20;
  }
  /* ACTIVATION_END */
@@ -782,7 +782,8 @@
    else if(x.inactive){
     /* 実ゲーム文型: 無策=能動戦法発動不可、封撃=通常攻撃不可、
        麻痺・威圧=行動不能、確率不発はその旨を明記する */
-    act=x.blockedBy==='無策'?'能動戦法発動不可'
+    act=x.blockedBy==='剣圧封撃'?'剣圧封撃で不発'
+     :x.blockedBy==='無策'?'能動戦法発動不可'
      :x.blockedBy==='封撃'?'通常攻撃不可'
      :(x.blockedBy==='麻痺'||x.blockedBy==='威圧')?'行動不能（'+x.blockedBy+'）'
      :x.blockedBy?x.blockedBy+'で不発'
@@ -861,6 +862,19 @@
   var all=lines.concat(enemyLines).filter(function(x){return !x.afterEnd;});
   var tf=all.filter(function(x){return (x.dmgSide||x.side)==='自軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
   var ef=all.filter(function(x){return (x.dmgSide||x.side)==='相手軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
+  /* 剣圧の阻止成功時は通常攻撃行を出さず、後続の突撃・乱舞も不発。
+     反撃ダメージのみ発生する（2026-12-23 J指摘）。 */
+  var preventedNames={};
+  (events||[]).forEach(function(e){
+   var pm=e.match(/^\[([^\]]+)\]「剣圧」効果により通常攻撃を阻止/);
+   if(pm)preventedNames[pm[1]]=true;});
+  if(Object.keys(preventedNames).length){
+   all=all.filter(function(x){
+    if(preventedNames[x.name]&&x.what==='通常攻撃')return false;
+    if(preventedNames[x.name]&&/突撃/.test(tacType(x.cls))){
+     x.inactive=true;x.blockedBy='剣圧封撃';x.effects=[];}
+    return true;});
+  }
   var groups={},order=[];
   all.forEach(function(x){
    var k=x.side+'|'+x.name;
@@ -896,7 +910,8 @@
      '<span class="bl-'+grantSide+'">「$1」</span>')
     .replace(/(剣圧3スタック付与|通常攻撃ダメージ\d+%上昇|与ダメージ\d+\.\d+%低下)/g,
      '<span class="bl-'+grantSide+'">$1</span>');
-   var phase=isGrant?11:/通常攻撃を阻止|封撃が無効|兵刃ダメージ125%|効果が消失/.test(e)?24
+   var phase=isGrant?11:/通常攻撃ダメージ|武門棟梁|剣豪将軍|与ダメージ10\.00%低下/.test(e)?12
+    :/通常攻撃を阻止|封撃が無効|兵刃ダメージ125%|効果が消失/.test(e)?24
     :isYoshiSelf?31:33;
    groups[key].lines.push({side:blockSide==='own'?'自軍':'相手軍',name:blockName,
     what:'剣圧イベント',cls:'',fire:0,heal:0,speed:0,eventText:html,
@@ -1294,8 +1309,9 @@
    }
   });
   /* 制御下の発動停止をログへ一致させる（2026-12-19 J指摘）。
-     付与の次ターンから、無策=能動戦法が不発、封撃=通常攻撃と
-     突撃戦法が不発、麻痺・威圧=全行動不発、混乱=通常攻撃が味方へ逸れる。
+     付与の次ターンから、無策=能動戦法が不発、封撃=通常攻撃が不発
+     （判定順序は戦法→通常攻撃のため突撃戦法は封撃で止まらない）、
+     麻痺・威圧=全行動不発、混乱=通常攻撃が味方へ逸れる。
      制御で不発になった行の付与行・次ターン状態は作らない
      （2026-12-21監査C1）。付与が消えると不発判定も変わりうるため、
      安定するまで再計算する。 */
@@ -1316,7 +1332,7 @@
       var by='';
       if(st['麻痺']||st['威圧'])by=st['麻痺']?'麻痺':'威圧';
       else if(st['無策']&&/能動/.test(type))by='無策';
-      else if(st['封撃']&&(x.what==='通常攻撃'||/突撃/.test(type)))by='封撃';
+      else if(st['封撃']&&x.what==='通常攻撃')by='封撃';
       if(by){
        if(x.blockedBy!==by){x.inactive=true;x.blockedBy=by;changed=true;}
       }else if(x.blockedBy){

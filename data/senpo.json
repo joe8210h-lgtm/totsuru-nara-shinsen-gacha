@@ -1,0 +1,5068 @@
+{
+ "updated": "2026-12-20",
+ "count": 261,
+ "category_counts": {
+  "事件戦法": 22,
+  "固有・伝授戦法": 190,
+  "A戦法": 56
+ },
+ "senpo": [
+  {
+   "name": "雷神斬り",
+   "reading": "らいじんぎり",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "受動｜強化（会心・武勇）",
+   "effect": "事件・受動・発動率100%。毎ターン溜めを1スタック獲得。2スタック以上で威圧状態でない場合、全消費して1ターンの間、会心50%と武勇120を獲得。2を上回る分は会心25%と武勇60を追加。",
+   "owner": "",
+   "season": "S2",
+   "exchange": "立花道雪×1＋大友家・★5×1",
+   "related_busho": [],
+   "slug": "raijingiri",
+   "url": "senpo/raijingiri.html"
+  },
+  {
+   "name": "機に乗ず",
+   "reading": "きにじょうず",
+   "categories": [
+    "事件戦法",
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃（事件）｜弱体・制御",
+   "effect": "事件・突撃・発動率35%。通常攻撃後、1ターンの間、対象の武勇・知略140低下。対象が混乱または牽制中の場合は回避35%を獲得、それ以外は対象に挑発と牽制を付与。",
+   "owner": "寿桂尼",
+   "season": "S2",
+   "exchange": "今川家・★5×1＋徳川家・★5×1",
+   "related_busho": [
+    {
+     "name": "寿桂尼",
+     "relation": "伝授・事件戦法"
+    }
+   ],
+   "slug": "kinijouzu",
+   "url": "senpo/kinijouzu.html"
+  },
+  {
+   "name": "自立の志",
+   "reading": "じりつのこころざし",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "能動｜防御・挑発",
+   "effect": "事件・能動・発動率40%。2ターンの間、敵全体を挑発し、自身の統率55%上昇。",
+   "owner": "",
+   "season": "S2",
+   "exchange": "毛利隆元×1＋毛利家・★5×1",
+   "related_busho": [],
+   "slug": "jiritsunokokorozashi",
+   "url": "senpo/jiritsunokokorozashi.html"
+  },
+  {
+   "name": "専横専断",
+   "reading": "せんおうせんだん",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "能動｜強化（兵刃）",
+   "effect": "事件・能動・発動率40%。次の能動戦法の兵刃ダメージ48%上昇。発動ごとに上昇効果12%増加。3回目ごとに敵単体に無策1ターンを付与。",
+   "owner": "",
+   "season": "S2",
+   "exchange": "大内家・★5×2",
+   "related_busho": [],
+   "slug": "senousendan",
+   "url": "senpo/senousendan.html"
+  },
+  {
+   "name": "城盗り",
+   "reading": "しろとり",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "能動｜計略・強化",
+   "effect": "事件・能動・発動率35%。2ターンの間、知略33増加（知略依存）。2ターンの間、敵2〜3名が次に計略ダメージを受ける際、追加で計略106%（知略依存）。",
+   "owner": "",
+   "season": "S2",
+   "exchange": "竹中半兵衛×1＋斎藤家・★5×1",
+   "related_busho": [],
+   "slug": "shirotori",
+   "url": "senpo/shirotori.html"
+  },
+  {
+   "name": "離心の計",
+   "reading": "りしんのけい",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "能動｜兵刃・弱体",
+   "effect": "事件・能動・発動率35%・準備1ターン。敵大将に兵刃352%、2ターンの間、対象の与ダメージ50%低下。",
+   "owner": "",
+   "season": "S2",
+   "exchange": "稲葉一鉄×1＋織田家・★4×10",
+   "related_busho": [],
+   "slug": "rishinnokei",
+   "url": "senpo/rishinnokei.html"
+  },
+  {
+   "name": "姻戚同盟",
+   "reading": "いんせきどうめい",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "能動｜防御",
+   "effect": "事件・能動・発動率40%。2ターンの間、自身と異性の友軍単体の被ダメージ20%低下（知略依存）、自身がその友軍の被ダメージ20%を肩代わり。",
+   "owner": "",
+   "season": "S2",
+   "exchange": "お市×1＋浅井家・★5×1",
+   "related_busho": [],
+   "slug": "insekidoumei",
+   "url": "senpo/insekidoumei.html"
+  },
+  {
+   "name": "大器の萌芽",
+   "reading": "たいきのほうが",
+   "categories": [
+    "事件戦法",
+    "A戦法"
+   ],
+   "classification": "指揮｜回復",
+   "effect": "指揮・発動率100%。5ターン目から毎ターン、自軍2名を回復108%（知略依存）。",
+   "owner": "",
+   "season": "S2",
+   "exchange": "織田家・★4×10",
+   "related_busho": [],
+   "slug": "taikinohouga",
+   "url": "senpo/taikinohouga.html"
+  },
+  {
+   "name": "破天の轟",
+   "reading": "はてんのとどろき",
+   "categories": [
+    "事件戦法",
+    "A戦法"
+   ],
+   "classification": "能動｜計略・弱体",
+   "effect": "能動・発動率35%・準備1ターン。敵2名に2ターンの間、火傷105%（知略依存、毎ターン持続ダメージ）を付与し、統率を20低下させる。",
+   "owner": "",
+   "season": "S2",
+   "exchange": "群雄・★4×10",
+   "related_busho": [],
+   "slug": "hatennotodoroki",
+   "url": "senpo/hatennotodoroki.html"
+  },
+  {
+   "name": "家中整序",
+   "reading": "かちゅうせいじょ",
+   "categories": [
+    "事件戦法",
+    "A戦法"
+   ],
+   "classification": "能動｜計略・制御（封撃）",
+   "effect": "能動・発動率35%。敵単体に計略136%を与え、2ターンの間、封撃を付与する。",
+   "owner": "",
+   "season": "S2",
+   "exchange": "群雄・★4×10",
+   "related_busho": [],
+   "slug": "kachuuseijo",
+   "url": "senpo/kachuuseijo.html"
+  },
+  {
+   "name": "南蛮渡来",
+   "reading": "なんばんとらい",
+   "categories": [
+    "事件戦法",
+    "A戦法"
+   ],
+   "classification": "能動｜回復",
+   "effect": "能動・発動率50%・準備1ターン。自軍2〜3名を回復144%（知略依存）。南蛮好尚・南蛮信奉の特性を持つ対象は回復172%。",
+   "owner": "",
+   "season": "S3",
+   "exchange": "群雄・★4×10",
+   "related_busho": [],
+   "slug": "nanbantorai",
+   "url": "senpo/nanbantorai.html"
+  },
+  {
+   "name": "直諫敢行",
+   "reading": "ちょっかんかんこう",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "能動｜防御",
+   "effect": "事件・能動・発動率30%。自軍2名の被ダメージ26%低下（知略依存、2ターン、最大2重）。1ターン目のみ発動確率増加効果が2倍。",
+   "owner": "",
+   "season": "S3",
+   "exchange": "馬場信春×1＋武田家・★5×1",
+   "related_busho": [],
+   "slug": "chokkankankou",
+   "url": "senpo/chokkankankou.html"
+  },
+  {
+   "name": "会盟の陣",
+   "reading": "かいめいのじん",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "陣形｜強化・防御",
+   "effect": "事件・陣形・発動率100%。自軍3名の勢力がすべて異なり大将の固有が能動または突撃の場合、大将の固有発動確率13%増加。毎ターン行動前、兵力が高い副将は与ダメージ18%増加・被ダメージ10%低下、低い副将は与ダメージ10%増加・被ダメージ18%低下。",
+   "owner": "",
+   "season": "S3",
+   "exchange": "武田家／今川家／北条家・★5から合計3体",
+   "related_busho": [],
+   "slug": "kaimeinojin",
+   "url": "senpo/kaimeinojin.html"
+  },
+  {
+   "name": "疑心暗鬼",
+   "reading": "ぎしんあんき",
+   "categories": [
+    "事件戦法",
+    "固有・伝授戦法"
+   ],
+   "classification": "受動（事件）｜強化",
+   "effect": "事件・受動・発動率100%。固有準備能動戦法の発動率12%増加（知略依存）。準備開始時に知略30増加（知略依存、2ターン）。",
+   "owner": "松永久秀",
+   "season": "S3",
+   "exchange": "松永久秀×1＋三好家・★5×1",
+   "related_busho": [
+    {
+     "name": "松永久秀",
+     "relation": "伝授・事件戦法"
+    }
+   ],
+   "slug": "gishinanki",
+   "url": "senpo/gishinanki.html"
+  },
+  {
+   "name": "越後先手組",
+   "reading": "えちごせんてぐみ",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "兵種｜強化・回復",
+   "effect": "事件・兵種・発動率100%。騎兵が越後先手組に進化し自軍全体の速度24増加。2ターン目から毎ターン行動前、35%（武勇・速度依存）で自軍単体を回復78%（武勇依存）。",
+   "owner": "",
+   "season": "S4",
+   "exchange": "上杉家・★5×3",
+   "related_busho": [],
+   "slug": "echigosentegumi",
+   "url": "senpo/echigosentegumi.html"
+  },
+  {
+   "name": "奇策制勝",
+   "reading": "きさくせいしょう",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "受動｜強化",
+   "effect": "事件・受動・発動率100%。固有能動戦法の与ダメージ28%上昇（知略依存）。固有能動の発動成功時、70%（知略依存）で心攻4%を獲得（最大4回）。",
+   "owner": "",
+   "season": "S4",
+   "exchange": "山本勘助×1＋武田家・★5×1",
+   "related_busho": [],
+   "slug": "kisakuseishou",
+   "url": "senpo/kisakuseishou.html"
+  },
+  {
+   "name": "追い崩し",
+   "reading": "おいくずし",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "能動｜計略・弱体",
+   "effect": "事件・能動・発動率35%。敵単体に計略146%（知略依存）、1ターンの間、萎縮を付与。",
+   "owner": "",
+   "season": "S4",
+   "exchange": "上杉家／北条家・★5から合計2体",
+   "related_busho": [],
+   "slug": "oikuzushi",
+   "url": "senpo/oikuzushi.html"
+  },
+  {
+   "name": "三河武士",
+   "reading": "みかわぶし",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "兵種｜防御・回復",
+   "effect": "事件・兵種・発動率100%。足軽が三河武士に進化し自軍全体の統率16増加。自軍全体が通常攻撃を合計3回受けると次ターン開始時に全体回復60%（統率依存）。4回目は代わりに各武将がランダムな敵単体に82%（武勇・知略の高い方依存）。",
+   "owner": "",
+   "season": "S4",
+   "exchange": "酒井忠次／榊原康政／本多忠勝のいずれか×1",
+   "related_busho": [],
+   "slug": "mikawabushi",
+   "url": "senpo/mikawabushi.html"
+  },
+  {
+   "name": "以逸待労",
+   "reading": "いいつたいろう",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "能動｜回復・弱体",
+   "effect": "事件・能動・発動率35%・準備1ターン。1ターンの間、敵2名の与ダメージ26%低下（統率依存）、自軍2〜3名を回復188%（統率依存）。",
+   "owner": "",
+   "season": "S5",
+   "exchange": "龍造寺家・★5×1＋大友家・★5×1",
+   "related_busho": [],
+   "slug": "iitsutairou",
+   "url": "senpo/iitsutairou.html"
+  },
+  {
+   "name": "三方挟撃",
+   "reading": "さんぽうきょうげき",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "能動｜兵刃・弱体",
+   "effect": "事件・能動・発動率40%。1ターンの間、敵全体の速度60減少。次ターン開始時、友軍複数がそれぞれ敵単体に174%（武勇・知略の高い方依存）。",
+   "owner": "",
+   "season": "S5",
+   "exchange": "島津家・★5×1＋大友家・★5×1",
+   "related_busho": [],
+   "slug": "sanpoukyougeki",
+   "url": "senpo/sanpoukyougeki.html"
+  },
+  {
+   "name": "能鷹隠爪",
+   "reading": "のうよういんそう",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "突撃｜計略・回復",
+   "effect": "事件・突撃・発動率35%。通常攻撃後、2〜4回のうちランダムな回数、敵単体に計略142%（知略依存）か自軍単体を回復130%（知略依存）。",
+   "owner": "",
+   "season": "S6",
+   "exchange": "長宗我部元親×1",
+   "related_busho": [],
+   "slug": "nouyouinsou",
+   "url": "senpo/nouyouinsou.html"
+  },
+  {
+   "name": "身命一擲",
+   "reading": "しんめいいってき",
+   "categories": [
+    "事件戦法"
+   ],
+   "classification": "突撃｜兵刃・回復",
+   "effect": "事件・突撃・発動率40%。通常攻撃後、連撃状態でない味方がそれぞれ敵単体に160%（武勇・知略の高い方依存）、連撃状態の味方を回復172%（統率依存）。連撃は付与せず、状態の有無で分岐する。",
+   "owner": "",
+   "season": "S6",
+   "exchange": "長宗我部家・★5×1＋群雄・★5×1",
+   "related_busho": [],
+   "slug": "shinmeiitteki",
+   "url": "senpo/shinmeiitteki.html"
+  },
+  {
+   "name": "かかれ柴田",
+   "reading": "かかれしばた",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・浄化",
+   "effect": "能動・発動率50%。自身の弱体化効果を2個浄化し、敵軍全体に兵刃ダメージ（154%）を与える。発動後は1ターン再発動不可。大将技：5ターン目以降、追加で友軍1名の弱体化効果を2個浄化。",
+   "owner": "柴田勝家",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "柴田勝家",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kakareshibata",
+   "url": "senpo/kakareshibata.html"
+  },
+  {
+   "name": "まろばし",
+   "reading": "まろばし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜兵刃・弱体",
+   "effect": "指揮・発動率100%。行動前45%で敵2名を対象とし、最高統率者の統率と最高武勇者の武勇を2ターン各8下げ、減少分だけ自身の武勇を上げて敵2名に兵刃102%。大将技：ダメージ率が15%上昇。",
+   "owner": "上泉信綱",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "上泉信綱",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "marobashi",
+   "url": "senpo/marobashi.html"
+  },
+  {
+   "name": "一切皆空",
+   "reading": "いっさいかいくう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜継続ダメージ・回復",
+   "effect": "受動・発動率100%。2ターン目以降、30%の確率（毎ターン発動の確率が40%増加）で一揆を発動。一揆発動後、毎ターン行動時に80〜90%の確率（発動時のターン数依存）で1ターンの間、敵2〜3名に一揆状態（ダメージ率72%、武勇と知略のうち高い方に依存、防御無視）を付与し、与えたダメージ量の25%を自軍雑賀本願寺武将への回復効果に均等に転換。大将技：友軍に雑賀本願寺武将が1名いるごとに、一揆のダメージ率が12%増加。",
+   "owner": "本願寺顕如",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "本願寺顕如",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "issaikaikuu",
+   "url": "senpo/issaikaikuu.html"
+  },
+  {
+   "name": "一力当先",
+   "reading": "いちりょくとうせん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化（通常攻撃・乱舞）",
+   "effect": "能動・発動率40%。2ターンの間、通常攻撃与ダメージ50%上昇し乱舞70%を獲得。",
+   "owner": "伊達晴宗・松平信康",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "伊達晴宗",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "松平信康",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "ichiryokutousen",
+   "url": "senpo/ichiryokutousen.html"
+  },
+  {
+   "name": "一徹の意志",
+   "reading": "いってつのいし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・制御（挑発・牽制）",
+   "effect": "能動・発動率40%。2ターン自身の統率+150、武勇最高の敵単体に挑発・牽制を付与。弱体化中なら鉄壁2回分も得て、発動後は1ターン再発動不可。",
+   "owner": "稲葉一鉄",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "稲葉一鉄",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "ittetsunoishi",
+   "url": "senpo/ittetsunoishi.html"
+  },
+  {
+   "name": "一心一徳",
+   "reading": "いっしんいっとく",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜回復",
+   "effect": "能動・発動率50%。自軍2～3名を回復（60%、知略依存）し、1ターンの休養による毎ターン回復（76%、知略依存）も付与する。大将技：1ターンの間、治療時に治療対象の武勇と知略が6上昇（知略依存）。",
+   "owner": "毛利隆元",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "毛利隆元",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "isshinittoku",
+   "url": "senpo/isshinittoku.html"
+  },
+  {
+   "name": "一舟軒",
+   "reading": "いっしゅうけん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜回復・鉄壁",
+   "effect": "能動・発動率40%。友軍2名の兵力を回復（152%、知略依存）し、52%の確率で対象に2ターン持続する鉄壁1回分を付与する。",
+   "owner": "安宅冬康",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "安宅冬康",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "isshuuken",
+   "url": "senpo/isshuuken.html"
+  },
+  {
+   "name": "一行三昧",
+   "reading": "いちぎょうざんまい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（能動発動率）",
+   "effect": "受動・発動率100%。能動戦法の発動確率14%増加。",
+   "owner": "本願寺顕如",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "本願寺顕如",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "ichigyouzanmai",
+   "url": "senpo/ichigyouzanmai.html"
+  },
+  {
+   "name": "一領具足",
+   "reading": "いちりょうぐそく",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜防御・傭兵",
+   "effect": "指揮・発動率100%。最初の2ターンは自軍全体の兵力損害12%低下（武勇依存）。3〜4ターン目の行動前に自軍全体が傭兵を獲得（臨時兵力96%、統率依存、3ターン）。",
+   "owner": "長宗我部元親",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "長宗我部元親",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "ichiryougusoku",
+   "url": "senpo/ichiryougusoku.html"
+  },
+  {
+   "name": "七十二の計",
+   "reading": "しちじゅうにのけい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜計略・奇策",
+   "effect": "受動・発動率100%。奇策50%を獲得し奇策ダメージ30%増加。奇策ダメージを7回与えた後、敵全体に計略120%（知略依存）。",
+   "owner": "明智光秀",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "明智光秀",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "shichijuuninokei",
+   "url": "senpo/shichijuuninokei.html"
+  },
+  {
+   "name": "七本槍筆頭",
+   "reading": "しちほんやりひっとう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜兵刃（乱舞）",
+   "effect": "受動・発動率100%。乱舞92%を獲得し、毎ターン行動時30%で通常攻撃対象を統率最低の敵単体に1ターン固定。兵刃5回ごとに確率+13%（最大3回）。大将技：攻撃対象固定効果の発動確率が最大5回まで増加可能。",
+   "owner": "福島正則",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "福島正則",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "shichihonyarihittou",
+   "url": "senpo/shichihonyarihittou.html"
+  },
+  {
+   "name": "三州総大将",
+   "reading": "さんしゅうそうだいしょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・回復",
+   "effect": "能動・発動率50%。2ターン自軍全体の統率+24。友軍複数が次に2回ダメージを与えた後70%で自軍単体を回復106%し、50%で追加1名も回復。大将技：追加で1名を回復する確率は知略依存。",
+   "owner": "島津義久",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "島津義久",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "sanshuusoudaishou",
+   "url": "senpo/sanshuusoudaishou.html"
+  },
+  {
+   "name": "三楽犬",
+   "reading": "さんらくけん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・兵刃",
+   "effect": "能動・発動率45%。自軍2～3名が1ターン先攻・必中を獲得し、速度最高の敵単体は行動のたび強化中の自軍から兵刃146%を受ける。再発動不可1ターン。",
+   "owner": "太田資正",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "太田資正",
+     "relation": "固有戦法"
+    }
+   ],
+   "search_aliases": [
+    "さんらくいぬ"
+   ],
+   "slug": "sanrakuinu",
+   "url": "senpo/sanrakuinu.html"
+  },
+  {
+   "name": "三河弓兵隊",
+   "reading": "みかわゆみへいたい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種｜回復・強化",
+   "effect": "兵種・発動率100%。弓兵が三河弓兵隊に進化し自軍全体の統率20増加。3ターン目まで回生を獲得（被ダメージ時35%で回復65%、統率依存）。酒井忠次装備時は発動確率が統率依存で増加。",
+   "owner": "酒井忠次",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "酒井忠次",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "mikawayumiheitai",
+   "url": "senpo/mikawayumiheitai.html"
+  },
+  {
+   "name": "三河魂",
+   "reading": "みかわたましい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜弱体",
+   "effect": "指揮・発動率100%。友軍2名が通常攻撃を受けると、攻撃者の全属性に2.5%の低下効果を付与する（統率依存、最大8回まで重なる）。大将技：自身が通常攻撃を受けると1ターンの間、80%の確率で武勇が最も高い友軍単体が自身を援護。",
+   "owner": "徳川家康",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "徳川家康",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "mikawatamashii",
+   "url": "senpo/mikawatamashii.html"
+  },
+  {
+   "name": "三階菅笠",
+   "reading": "さんがいすげがさ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜兵刃・回復",
+   "effect": "指揮・発動率100%。自身と武勇最高の友軍の行動前、前ターン被ダメージが最大兵力の20%以上なら35%でその友軍を回復146%（武勇依存）、そうでなければ35%で敵単体に兵刃160%。大将技：発動に成功するたび、1ターンの間、自身の武勇が8増加（武勇依存）。最大2回まで重ねがけ可能。",
+   "owner": "佐々成政",
+   "season": "S6",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "佐々成政",
+     "relation": "固有戦法"
+    }
+   ],
+   "search_aliases": [
+    "さんかいすげがさ"
+   ],
+   "slug": "sankaisugegasa",
+   "url": "senpo/sankaisugegasa.html"
+  },
+  {
+   "name": "上州の黄斑",
+   "reading": "じょうしゅうのこうはん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜計略（消沈・疲弊）",
+   "effect": "指揮・発動率100%。前ターン通常攻撃を受けていれば75%で攻撃者に消沈3ターン（46%）、そうでなければ30%で敵2名に消沈。既に消沈中なら疲弊36%を1ターン。大将技：疲弊状態付与の基本確率が5%上昇。",
+   "owner": "長野業正",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "長野業正",
+     "relation": "固有戦法"
+    }
+   ],
+   "search_aliases": [
+    "じょうしゅうのおうはん"
+   ],
+   "slug": "joushuunokouhan",
+   "url": "senpo/joushuunokouhan.html"
+  },
+  {
+   "name": "不屈の精神",
+   "reading": "ふくつのせいしん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化（反撃）",
+   "effect": "能動・発動率35%：2ターンの間、自身が反撃を獲得し通常攻撃を受けると攻撃者に反撃（ダメージ率148%）。反撃期間中に通常攻撃を2回受けると武勇+36（重ねがけ可、戦闘終了まで持続）。",
+   "owner": "一条信龍",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "一条信龍",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "fukutsunoseishin",
+   "url": "senpo/fukutsunoseishin.html"
+  },
+  {
+   "name": "乗勝追撃",
+   "reading": "じょうしょうついげき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃",
+   "effect": "突撃・発動率30%。通常攻撃後、敵全体に兵刃136%。",
+   "owner": "甘粕景持",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "甘粕景持",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "joushoutsuigeki",
+   "url": "senpo/joushoutsuigeki.html"
+  },
+  {
+   "name": "乱世の華",
+   "reading": "らんせいのはな",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃・計略",
+   "effect": "突撃・発動率40%。通常攻撃後、対象に兵刃158%と計略158%（知略依存）。ダメージは双方の属性差で変動。",
+   "owner": "高橋紹運・前田慶次",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "高橋紹運",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "前田慶次",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "ranseinohana",
+   "url": "senpo/ranseinohana.html"
+  },
+  {
+   "name": "五里霧中",
+   "reading": "ごりむちゅう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜制御（混乱）",
+   "effect": "能動・発動率35%・準備1ターン。2ターンの間、敵2名に混乱を付与。女性の場合は対象の被ダメージ6%上昇を追加。",
+   "owner": "帰蝶",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "帰蝶",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "gorimuchuu",
+   "url": "senpo/gorimuchuu.html"
+  },
+  {
+   "name": "仁者の沈勇",
+   "reading": "じんしゃのちんゆう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜計略",
+   "effect": "突撃・発動率55%。通常攻撃後、敵単体に計略184%（知略依存）を与え、70%の確率で友軍単体も同じ対象へ計略154%（その友軍の知略依存）を与える。大将技：戦闘中、友軍の連動ダメージ発生確率が20%上昇。",
+   "owner": "里見義堯",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "里見義堯",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "jinshanochinyuu",
+   "url": "senpo/jinshanochinyuu.html"
+  },
+  {
+   "name": "仏の高力",
+   "reading": "ほとけのこうりき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化",
+   "effect": "能動・発動率40%：2ターンの間、友軍単体の能動戦法発動率+9%（統率依存）。対象が次に能動戦法を発動した後、その統率が30%増加（知略依存）する。",
+   "owner": "高力清長",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "高力清長",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "hotokenokouriki",
+   "url": "senpo/hotokenokouriki.html"
+  },
+  {
+   "name": "伊賀忍者",
+   "reading": "いがにんじゃ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種（弓兵）｜強化・兵刃",
+   "effect": "兵種・発動率100%。弓兵が伊賀忍者に進化し自軍全体の武勇・速度10増加。戦闘開始時に各敵から密報2個を獲得し、通常攻撃後35%で密報を消費して兵刃102%追加。全消費後は対象に疲弊1ターン。",
+   "owner": "藤林正保",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "藤林正保",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "iganinja",
+   "url": "senpo/iganinja.html"
+  },
+  {
+   "name": "伊達の粋",
+   "reading": "だてのいき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜兵刃・計略",
+   "effect": "指揮・発動率100%。開始時に粋5を得て毎ターン1消費し、ランダムな敵単体へ兵刃・計略各92%。各2回与えるごとに武勇・知略が5%上昇し最大4回重なる。大将技：属性上昇が最大まで重なると、次の粋消費時に兵刃・計略ダメージ（各134%、対応属性依存）が追加で1回ずつ発生（対象はランダム）。",
+   "owner": "伊達政宗",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "伊達政宗",
+     "relation": "固有戦法"
+    }
+   ],
+   "search_aliases": [
+    "だてのいき"
+   ],
+   "slug": "datenosui",
+   "url": "senpo/datenosui.html"
+  },
+  {
+   "name": "伝馬疾駆",
+   "reading": "てんましっく",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・兵刃",
+   "effect": "能動・発動率45%：1ターンの間、友軍単体の武勇・速度+20（知略依存）し、その友軍は行動前に敵軍単体へ兵刃ダメージ102%（自身の知略と速度差に依存）。終了後に別の友軍単体へ1回だけ転移。",
+   "owner": "大久保長安",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "大久保長安",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "tenmashikku",
+   "url": "senpo/tenmashikku.html"
+  },
+  {
+   "name": "信義貫徹",
+   "reading": "しんぎかんてつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・離反",
+   "effect": "能動・発動率40%。1ターン、離反15%（兵刃ダメージに応じて兵力回復）を獲得し、敵2名に兵刃ダメージ156%を与える。大将技：追加で友軍単体に離反を付与。",
+   "owner": "浅井長政",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "浅井長政",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "shingikantetsu",
+   "url": "senpo/shingikantetsu.html"
+  },
+  {
+   "name": "傲岸不遜",
+   "reading": "ごうがんふそん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・制御（挑発）",
+   "effect": "能動・発動率35%：敵軍複数（2名）に兵刃ダメージ124%を与え、2ターンの間、挑発を付与し対象の突撃戦法与ダメージが30%低下（統率依存）する。大将技：目標の通常攻撃の与ダメージが追加で30%低下する（統率依存）。",
+   "owner": "斎藤義龍",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "斎藤義龍",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "gouganfuson",
+   "url": "senpo/gouganfuson.html"
+  },
+  {
+   "name": "僧兵",
+   "reading": "そうへい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種（足軽）｜強化",
+   "effect": "兵種・発動率100%。足軽が僧兵に進化し自軍全体の兵刃被ダメージ20%低下（統率依存）。継続弱体中は毎ターン兵力損失60%（火傷中は240%）。宮部継潤装備時は火傷中のみ損失。",
+   "owner": "宮部継潤",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "宮部継潤",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "souhei",
+   "url": "senpo/souhei.html"
+  },
+  {
+   "name": "先制攻撃",
+   "reading": "せんせいこうげき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・弱体",
+   "effect": "能動・発動率35%、準備1ターン。敵2～3名に計略132%（知略依存）を与え、2ターン対象の能動戦法による被ダメージを30%上昇させる。",
+   "owner": "河田長親",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "河田長親",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "senseikougeki",
+   "url": "senpo/senseikougeki.html"
+  },
+  {
+   "name": "先手必勝",
+   "reading": "せんてひっしょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・弱体",
+   "effect": "能動・発動率35%。敵2名に計略134%（知略依存）を与え、2ターンの間、対象が次に受ける能動戦法のダメージを52%上昇させる。",
+   "owner": "板垣信方",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "板垣信方",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "sentehisshou",
+   "url": "senpo/sentehisshou.html"
+  },
+  {
+   "name": "先陣鼓舞",
+   "reading": "せんじんこぶ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・強化",
+   "effect": "能動・発動率35%。敵単体に兵刃242%を与え、2ターンの間、友軍単体の固有戦法発動確率を16%増加させる。大将技：発動確率が追加で4%増加。",
+   "owner": "相馬盛胤",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "相馬盛胤",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "senjinkobu",
+   "url": "senpo/senjinkobu.html"
+  },
+  {
+   "name": "内助の賢",
+   "reading": "ないじょのけん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜回復・強化",
+   "effect": "指揮・発動率100%：友軍複数（2名）が継続状態を付与する際、50%（知略依存）で持続が1ターン延長。偶数ターンに敵軍全体が継続状態中なら自軍全体を回復（回復率96%、知略依存）。",
+   "owner": "妻木熙子",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "妻木熙子",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "naijonoken",
+   "url": "senpo/naijonoken.html"
+  },
+  {
+   "name": "冷徹無情",
+   "reading": "れいてつむじょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・強化",
+   "effect": "能動・発動率35%：敵軍複数（2名）に兵刃ダメージ142%（対象の兵力損失に応じて最大50%増加）。対象の兵力が75%（2回目以降は50%）以下なら、2ターンの間、自身の能動戦法発動確率+10%（最大2回重ねがけ）。大将技：発動確率増加効果が4ターン持続する。",
+   "owner": "陶晴賢",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "陶晴賢",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "reitetsumujou",
+   "url": "senpo/reitetsumujou.html"
+  },
+  {
+   "name": "前後挟撃",
+   "reading": "ぜんごきょうげき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化（連撃）",
+   "effect": "能動・発動率35%。1ターンの間、自身と友軍単体が連撃を獲得。",
+   "owner": "成田甲斐・十河一存",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "成田甲斐",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "十河一存",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "zengokyougeki",
+   "url": "senpo/zengokyougeki.html"
+  },
+  {
+   "name": "剛の武者",
+   "reading": "ごうのむしゃ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃・弱体",
+   "effect": "突撃・発動率35%。通常攻撃後、攻撃対象に兵刃246%を与え、2ターンの間、対象の次の計略与ダメージを90%低下させる。",
+   "owner": "甘利虎泰",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "甘利虎泰",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "gounomusha",
+   "url": "senpo/gounomusha.html"
+  },
+  {
+   "name": "剛毅木訥",
+   "reading": "ごうきぼくとつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜兵刃・回復",
+   "effect": "指揮。友軍2名が各ターン最初にダメージを受けた際45%で、攻撃した敵に兵刃86%を与え、被害を受けた友軍の兵力を回復する（86%、知略依存）。大将技：発動率が自身の統率に依存。",
+   "owner": "加藤嘉明",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "加藤嘉明",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "goukibokutotsu",
+   "url": "senpo/goukibokutotsu.html"
+  },
+  {
+   "name": "剛毅果断",
+   "reading": "ごうきかだん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化",
+   "effect": "能動・発動率40%。3ターンの間、突撃戦法与ダメージ35%上昇、能動戦法被ダメージ20%低下。発動後は1ターン再発動不可。",
+   "owner": "小島弥太郎・甘利虎泰",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "小島弥太郎",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "甘利虎泰",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "goukikadan",
+   "url": "senpo/goukikadan.html"
+  },
+  {
+   "name": "勇志不抜",
+   "reading": "ゆうしふばつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化（肩代り・離反）",
+   "effect": "能動・発動率35%：2ターンの間、友軍複数（2名）の被ダメージ20%を肩代わりし、自身の武勇+75・離反24%を獲得。自身の兵力が50%以下なら武勇+100・離反32%に強化。",
+   "owner": "松平信康",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "松平信康",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "yuushifubatsu",
+   "url": "senpo/yuushifubatsu.html"
+  },
+  {
+   "name": "勇猛無比",
+   "reading": "ゆうもうむひ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・会心",
+   "effect": "能動・発動率40%。自身に会心25%（2ターン）を付与し敵単体に兵刃136%。65%（速度依存）で会心15%を追加獲得し別の敵単体に兵刃118%（最大2回重ねがけ）。",
+   "owner": "柿崎景家",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "柿崎景家",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "yuumoumuhi",
+   "url": "senpo/yuumoumuhi.html"
+  },
+  {
+   "name": "十面埋伏",
+   "reading": "じゅうめんまいふく",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・弱体",
+   "effect": "能動・発動率35%、準備1ターン。2ターン敵全体の被ダメージ+18%（知略依存）とし、その後対象全体に計略138%（知略依存）を与える。大将技：5ターン目以降に付与された被ダメージ上昇効果は解除不可。",
+   "owner": "竹中半兵衛",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "竹中半兵衛",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "juumenmaifuku",
+   "url": "senpo/juumenmaifuku.html"
+  },
+  {
+   "name": "千成瓢箪",
+   "reading": "せんなりびょうたん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜回復",
+   "effect": "指揮・発動率100%。毎ターン自軍2名を回復し（76%、知略依存）、35%の確率で回復対象が自軍全体になる。大将技：自軍全体の回復確率が70%に増加。",
+   "owner": "豊臣秀吉",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "豊臣秀吉",
+     "relation": "固有戦法"
+    }
+   ],
+   "search_aliases": [
+    "せんなりひょうたん"
+   ],
+   "slug": "sennarihyoutan",
+   "url": "senpo/sennarihyoutan.html"
+  },
+  {
+   "name": "千軍辟易",
+   "reading": "せんぐんへきえき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・制御（威圧）",
+   "effect": "能動・発動率35%。敵全体に兵刃106%。対象が封撃または無策中の場合、35%で威圧を付与する（1ターン持続）。",
+   "owner": "北条綱成",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "北条綱成",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "sengunhekieki",
+   "url": "senpo/sengunhekieki.html"
+  },
+  {
+   "name": "南予の知将",
+   "reading": "なんよのちしょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜計略・弱体",
+   "effect": "指揮・発動率100%。3ターン目まで敵味方全体の兵刃与ダメージが30%低下（知略依存）。友軍複数が通常攻撃した後、35%（知略依存）で敵単体に計略112%（知略依存）。",
+   "owner": "土居清良",
+   "season": "S6",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "土居清良",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "nanyochishou",
+   "url": "senpo/nanyochishou.html"
+  },
+  {
+   "name": "即断即決",
+   "reading": "そくだんそっけつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜計略・強化解除",
+   "effect": "突撃・発動率35%。通常攻撃後、敵単体の強化効果を2個解除し計略206%（知略依存）。50%の確率で追加でもう1回発動。",
+   "owner": "長宗我部国親",
+   "season": "S6",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "長宗我部国親",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "sokudansokketsu",
+   "url": "senpo/sokudansokketsu.html"
+  },
+  {
+   "name": "古今独歩",
+   "reading": "ここんどっぽ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜兵刃（反撃）・離反",
+   "effect": "受動・発動率100%。通常攻撃を受けると48%で攻撃者に兵刃70%（通常攻撃効果・突撃発動可）を与え、離反4%を獲得する（最大8回）。大将技：重ねがけ可能回数が10回に増加。",
+   "owner": "本多忠勝",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "本多忠勝",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kokondoppo",
+   "url": "senpo/kokondoppo.html"
+  },
+  {
+   "name": "同気連枝",
+   "reading": "どうきれんし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化・回復",
+   "effect": "指揮・発動率100%：友軍複数が通常攻撃後にメイン属性+5（知略依存、最大5回重ねがけ）。毎ターン行動前に50%（知略依存）で敵軍複数（2〜3名）を選び、その敵がダメージを与えるたび80%（知略依存）で被弾対象をダメージの28%（知略依存）回復、1ターン持続。",
+   "owner": "お初",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "お初",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "doukirenshi",
+   "url": "senpo/doukirenshi.html"
+  },
+  {
+   "name": "啄木鳥",
+   "reading": "きつつき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・兵刃・制御（威圧）",
+   "effect": "能動・発動率40%：敵軍単体に計略ダメージ156%（知略依存）を与え、武勇が最も高い自軍単体が同対象へ兵刃ダメージ160%（武勇・速度依存）。35%（速度依存）で威圧を1ターン付与。大将技：10%の確率で啄木鳥をもう1回発動。",
+   "owner": "山本勘助",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "山本勘助",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kitsutsuki",
+   "url": "senpo/kitsutsuki.html"
+  },
+  {
+   "name": "嚢沙之計",
+   "reading": "のうしゃのけい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・継続・弱体",
+   "effect": "能動・発動率30%。2ターンの間、敵2名に水攻めを付与（毎ターン102%、知略依存）、対象の計略被ダメージ30%上昇。",
+   "owner": "高力清長・蜂須賀小六",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "高力清長",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "蜂須賀小六",
+     "relation": "伝授戦法"
+    }
+   ],
+   "search_aliases": [
+    "のうさのけい"
+   ],
+   "slug": "nousanokei",
+   "url": "senpo/nousanokei.html"
+  },
+  {
+   "name": "回天転運",
+   "reading": "かいてんてんうん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜回復・浄化",
+   "effect": "能動・発動率40%。兵力損失が最も多い自軍単体の弱体化効果を2つ浄化し回復260%（知略依存）。",
+   "owner": "内藤昌豊",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "内藤昌豊",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kaitentenun",
+   "url": "senpo/kaitentenun.html"
+  },
+  {
+   "name": "地黄八幡",
+   "reading": "じきはちまん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・制御（封撃・無策）",
+   "effect": "能動・発動率35%・準備1ターン：敵軍全体に兵刃ダメージ174%を与え、対象ごとに36%（武勇依存）で封撃・無策を1ターン付与する全体攻撃＋制御戦法。大将技：制御状態の基本付与確率が44%に増加。",
+   "owner": "北条綱成",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "北条綱成",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "jikihachiman",
+   "url": "senpo/jikihachiman.html"
+  },
+  {
+   "name": "堅忍不抜",
+   "reading": "けんにんふばつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（反撃）",
+   "effect": "受動・発動率100%。反撃を獲得（72%、副将時は92%）。通常攻撃を4回受けるごとに統率16%上昇（最大3回）。",
+   "owner": "龍造寺隆信",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "龍造寺隆信",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kenninfubatsu",
+   "url": "senpo/kenninfubatsu.html"
+  },
+  {
+   "name": "境目奮戦",
+   "reading": "さかいめふんせん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜計略・弱体",
+   "effect": "突撃・発動率35%。通常攻撃後、兵力最小の敵単体に計略260%（知略依存）、1ターンの間、対象の被回復効果30%低下。",
+   "owner": "里見義堯・相馬盛胤",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "里見義堯",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "相馬盛胤",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "sakaimefunsen",
+   "url": "senpo/sakaimefunsen.html"
+  },
+  {
+   "name": "夜叉美濃",
+   "reading": "やしゃみの",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（被ダメージ低下）",
+   "effect": "受動・発動率100%：戦闘中、自身の被ダメージが35%低下する。敵軍が騎兵・鉄砲部隊の場合は低下率が50%になる常時発動型の防御戦法。",
+   "owner": "原虎胤",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "原虎胤",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "yashamino",
+   "url": "senpo/yashamino.html"
+  },
+  {
+   "name": "夢幻泡影",
+   "reading": "むげんほうよう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜回復・強化",
+   "effect": "能動・発動率50%：自軍複数（2名）を回復（回復率118%、知略依存）し、2ターンの間、対象の与ダメージが15%上昇（知略依存）する。",
+   "owner": "お市",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "お市",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "mugenhouyou",
+   "url": "senpo/mugenhouyou.html"
+  },
+  {
+   "name": "大太刀力士隊",
+   "reading": "おおだちりきしたい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種｜反撃・防御",
+   "effect": "兵種・発動率100%。足軽が大太刀力士隊に進化し、自軍全体が通常攻撃を受けた際30%で反撃100%。2ターン目まで通常攻撃・突撃被ダメージ18%低下（武勇依存）。",
+   "owner": "真柄直隆",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "真柄直隆",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "oodachirikishitai",
+   "url": "senpo/oodachirikishitai.html"
+  },
+  {
+   "name": "大智不智",
+   "reading": "だいちふち",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・継続・弱体",
+   "effect": "能動・発動率30%。敵2名に消沈を付与し2ターンの間、毎ターン104%（知略依存）、対象の兵刃被ダメージ20%上昇。",
+   "owner": "竹中半兵衛",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "竹中半兵衛",
+     "relation": "伝授戦法"
+    }
+   ],
+   "search_aliases": [
+    "たいちふち"
+   ],
+   "slug": "taichifuchi",
+   "url": "senpo/taichifuchi.html"
+  },
+  {
+   "name": "天下御免",
+   "reading": "てんかごめん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃・制御（混乱）",
+   "effect": "突撃・発動率65%：通常攻撃後に兵刃ダメージ208%を追加。対象が副将なら統率30（武勇依存）を2ターン吸収（最大2回）、大将なら混乱2ターン、既に混乱中ならメイン属性30を戦闘終了まで吸収。大将技：兵刃ダメージ率が248%に上昇。",
+   "owner": "前田慶次",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "前田慶次",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "tenkagomen",
+   "url": "senpo/tenkagomen.html"
+  },
+  {
+   "name": "天神山残照",
+   "reading": "てんじんやまざんしょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化・計略",
+   "effect": "受動・発動率100%：通常攻撃後50%で対象に計略ダメージ218%（知略依存）。4ターン目終了まで毎ターン行動前に武勇・知略+60（知略依存、毎ターン25%減衰）。5ターン目開始時に知略最高の友軍単体へ混乱1ターン。大将技：属性増加の継続が5ターンに、ターンごとの減少が20%ずつに変化。",
+   "owner": "浦上宗景",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "浦上宗景",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "tenjinyamazanshou",
+   "url": "senpo/tenjinyamazanshou.html"
+  },
+  {
+   "name": "奇策縦横",
+   "reading": "きさくじゅうおう",
+   "categories": [
+    "固有・伝授戦法",
+    "A戦法"
+   ],
+   "classification": "能動｜計略",
+   "effect": "能動・発動率30%・準備1ターン。敵全体に計略254%（知略依存）。",
+   "owner": "まつ",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "まつ",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kisakujuuou",
+   "url": "senpo/kisakujuuou.html"
+  },
+  {
+   "name": "奇謀独断",
+   "reading": "きぼうどくだん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜制御（無策）",
+   "effect": "能動・発動率35%・準備1ターン。2ターンの間、敵2名に無策を付与。",
+   "owner": "板垣信方・樋口兼豊",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "板垣信方",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "樋口兼豊",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kiboudokudan",
+   "url": "senpo/kiboudokudan.html"
+  },
+  {
+   "name": "威風凜々",
+   "reading": "いふうりんりん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃・弱体",
+   "effect": "突撃・発動率35%。通常攻撃後、対象に兵刃238%。対象の次2回以内の与ダメージ42%低下（武勇依存、対象ごと最大4回、各2ターン）。",
+   "owner": "三好実休・佐竹義重",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "三好実休",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "佐竹義重",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "ifuurinrin",
+   "url": "senpo/ifuurinrin.html"
+  },
+  {
+   "name": "密報通暁",
+   "reading": "みっぽうつうぎょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・計略",
+   "effect": "能動・発動率50%・準備1ターン：2ターンの間、友軍単体が洞察を獲得し、敵軍単体に撹乱（能動戦法を発動するたびダメージ率152%、知略依存）を付与する。",
+   "owner": "樋口兼豊",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "樋口兼豊",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "mippoutsuugyou",
+   "url": "senpo/mippoutsuugyou.html"
+  },
+  {
+   "name": "尼御台",
+   "reading": "あまみだい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜防御・離反／心攻",
+   "effect": "指揮・発動率100%：2ターン目まで自軍大将が洞察を得て被ダメージ18%（知略依存）低下。効果終了後、4ターンの間24%（知略依存）の離反・心攻を獲得する。",
+   "owner": "寿桂尼",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "寿桂尼",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "amamidai",
+   "url": "senpo/amamidai.html"
+  },
+  {
+   "name": "帰蝶の舞",
+   "reading": "きちょうのまい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜弱体・制御（混乱）",
+   "effect": "受動・発動率100%。奇数ターンは40%で敵2名の統率・知略を1ターン22%低下、偶数ターンは40%で敵2名に1ターンの混乱を付与する。",
+   "owner": "帰蝶",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "帰蝶",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kichounomai",
+   "url": "senpo/kichounomai.html"
+  },
+  {
+   "name": "帰還の凱歌",
+   "reading": "きかんのがいか",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜回復",
+   "effect": "能動・発動率45%。自軍2名を回復132%（知略依存）。対象の兵力が50%以下の場合は回復率172%。",
+   "owner": "本多正信・妻木熙子",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "本多正信",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "妻木熙子",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kikannogaika",
+   "url": "senpo/kikannogaika.html"
+  },
+  {
+   "name": "弾嵐雨霞",
+   "reading": "だんらんうか",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・制御（無策・封撃）",
+   "effect": "能動・発動率45%：敵軍単体に兵刃ダメージ126%を2〜3回与え、75%で無策か封撃を1ターン付与（未付与を優先）。対象に持続弱体があれば付与率+15%。発動後1ターンのクールタイム。大将技：ダメージが3回発生する確率が75%に上昇。",
+   "owner": "鈴木佐大夫",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "鈴木佐大夫",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "danranuka",
+   "url": "senpo/danranuka.html"
+  },
+  {
+   "name": "形影相弔",
+   "reading": "けいえいそうちょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略",
+   "effect": "能動・発動率45%。自身と知略最高の敵が同時にランダムな敵単体へ計略192%。6ターン目以降、その敵の攻撃対象は友軍単体に変わる。",
+   "owner": "荒木村重",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "荒木村重",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "keieisouchou",
+   "url": "senpo/keieisouchou.html"
+  },
+  {
+   "name": "御旗楯無",
+   "reading": "みはたたてなし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜防御・兵刃",
+   "effect": "受動・発動率100%。ダメージを受けた際40%（武勇依存）で被ダメージ40%低下（知略依存）。通常攻撃を受けた際40%（統率依存）で友軍単体が攻撃者に兵刃94%。",
+   "owner": "武田信玄",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "武田信玄",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "mihatatatenashi",
+   "url": "senpo/mihatatatenashi.html"
+  },
+  {
+   "name": "怪力無双",
+   "reading": "かいりきむそう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃",
+   "effect": "能動・発動率75%、準備2ターン。敵2～3名に兵刃333%を与え、この攻撃で対象を撃破した場合は2ターン破陣を獲得する。大将技：攻撃対象数が3名に固定。",
+   "owner": "真柄直隆",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "真柄直隆",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kairikimusou",
+   "url": "senpo/kairikimusou.html"
+  },
+  {
+   "name": "恵風和雨",
+   "reading": "けいふうわう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜回復",
+   "effect": "指揮・条件発動。偶数ターンに80%で自軍2名を回復122%（知略依存）。女性の場合は奇数ターンにも20%（魅力依存）で自軍2名を回復122%。",
+   "owner": "立花誾千代",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "立花誾千代",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "keifuuwau",
+   "url": "senpo/keifuuwau.html"
+  },
+  {
+   "name": "懐刀の謀臣",
+   "reading": "ふところがたなのぼうしん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜制御（牽制）・回復",
+   "effect": "指揮・発動率100%。毎ターン36%で統率か知略最高の友軍単体が敵2～3名を牽制し、その友軍の被ダメージを属性に応じて26%下げ、自軍単体を総回復138%。",
+   "owner": "石川数正",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "石川数正",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "futokorogatananoboushin",
+   "url": "senpo/futokorogatananoboushin.html"
+  },
+  {
+   "name": "戦意崩壊",
+   "reading": "せんいほうかい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜弱体・強化（鉄壁）",
+   "effect": "突撃・発動率35%。通常攻撃後、2ターンの間、対象の統率・知略65低下、自軍大将に鉄壁2回分を付与（自身が大将の場合は1回分）。",
+   "owner": "仙桃院・諏訪姫",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "仙桃院",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "諏訪姫",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "senihoukai",
+   "url": "senpo/senihoukai.html"
+  },
+  {
+   "name": "戦意消沈",
+   "reading": "せんいしょうちん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜制御（疲弊）",
+   "effect": "指揮・発動率100%。敵2名に対し、1ターン目に1名、3ターン目にもう1名へ疲弊を付与（2ターンの間、与ダメージが50%の確率で無効）。",
+   "owner": "大祝鶴・荒木村重",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "大祝鶴",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "荒木村重",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "senishouchin",
+   "url": "senpo/senishouchin.html"
+  },
+  {
+   "name": "戮力同心",
+   "reading": "りくりょくどうしん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜回復",
+   "effect": "指揮・発動率100%。毎ターン34%（統率依存）で自身と友軍単体を回復82%（統率依存）。自身の兵力が自軍内最小でない場合は回復対象が友軍複数に変化。",
+   "owner": "長野業正",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "長野業正",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "rikuryokudoushin",
+   "url": "senpo/rikuryokudoushin.html"
+  },
+  {
+   "name": "所向無敵",
+   "reading": "むかうところてきなし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃",
+   "effect": "能動・発動率30%・準備1ターン。敵全体に兵刃254%。",
+   "owner": "福島正則・加藤清正",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "福島正則",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "加藤清正",
+     "relation": "伝授戦法"
+    }
+   ],
+   "search_aliases": [
+    "しょこうむてき"
+   ],
+   "slug": "shokoumuteki",
+   "url": "senpo/shokoumuteki.html"
+  },
+  {
+   "name": "所領役帳",
+   "reading": "しょりょうやくちょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜回復",
+   "effect": "能動・発動率35%。自軍単体を回復212%（知略依存）し、兵力最小の自軍単体に回生2ターンを付与（被ダメージ時50%で回復66%、知略依存）。",
+   "owner": "北条氏康",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "北条氏康",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "shoryouyakuchou",
+   "url": "senpo/shoryouyakuchou.html"
+  },
+  {
+   "name": "按甲休兵",
+   "reading": "あんこうきゅうへい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜回復（休養）",
+   "effect": "受動・発動率100%。休養を獲得し毎ターン回復140%。",
+   "owner": "朝倉義景・千坂景親",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "朝倉義景",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "千坂景親",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "ankoukyuuhei",
+   "url": "senpo/ankoukyuuhei.html"
+  },
+  {
+   "name": "捨て身の采配",
+   "reading": "すてみのさいはい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・計略・強化・弱体",
+   "effect": "能動・発動率40%。1ターン、自身の次の2回ダメージ+24%、敵2名の次の2回被ダメージ+24%。対象へ武勇・知略の高い方に応じた156%を与える。大将技：対象が24%の確率で敵軍全体になる。",
+   "owner": "相良義陽",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "相良義陽",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "suteminosaihai",
+   "url": "senpo/suteminosaihai.html"
+  },
+  {
+   "name": "掃疑平乱",
+   "reading": "そうぎへいらん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化（乱舞）",
+   "effect": "能動・発動率35%。2ターン、自身と友軍単体が乱舞78%（速度依存）を獲得。5ターン目以降は追加で2ターン、双方の速度が20%上昇する。大将技：武勇のより高い友軍単体を優先。",
+   "owner": "伊達晴宗",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "伊達晴宗",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "sougiheiran",
+   "url": "senpo/sougiheiran.html"
+  },
+  {
+   "name": "攻めの三左",
+   "reading": "せめのさんざ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・継続（潰走）・回復",
+   "effect": "能動・発動率45%。敵単体に兵刃142%を与え、3ターンの潰走（72%）を付与。対象が既に潰走中なら自身の兵力を回復する（70%、武勇依存）。",
+   "owner": "森可成",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "森可成",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "semenosanza",
+   "url": "senpo/semenosanza.html"
+  },
+  {
+   "name": "攻其不備",
+   "reading": "こうきふび",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・計略",
+   "effect": "能動・発動率40%。統率最小の敵単体に兵刃168%、知略最小の敵単体に計略168%（知略依存）。",
+   "owner": "お初・お江",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "お初",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "お江",
+     "relation": "伝授戦法"
+    }
+   ],
+   "search_aliases": [
+    "こうしふび"
+   ],
+   "slug": "koukifubi",
+   "url": "senpo/koukifubi.html"
+  },
+  {
+   "name": "文武両道",
+   "reading": "ぶんぶりょうどう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化",
+   "effect": "受動・発動率100%。計略ダメージを与えるごとに武勇30増加、兵刃ダメージを与えるごとに知略30増加（各最大5回）。",
+   "owner": "安東愛季",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "安東愛季",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "bunburyoudou",
+   "url": "senpo/bunburyoudou.html"
+  },
+  {
+   "name": "斗星北天",
+   "reading": "とせいほくてん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・制御（牽制）",
+   "effect": "能動・発動率45%：2ターンの間、自身が洞察を得て統率・知略+50し、敵軍複数（2〜3名）に牽制（75%で戦法対象を自身に固定、知略依存）を付与する。",
+   "owner": "安東愛季",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "安東愛季",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "toseihokuten",
+   "url": "senpo/toseihokuten.html"
+  },
+  {
+   "name": "新生",
+   "reading": "しんせい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化・回復",
+   "effect": "指揮・発動率100%。友軍2名の与ダメージ+14%。ターン終了時に敵部隊の総兵力が初めて70%を下回ると、以降毎ターン行動時に自身を回復70%。大将技：自身の兵力回復が条件なしで発動。自身の兵力が敵味方を通じて最多でない場合、回復率は統率依存に変更。",
+   "owner": "織田信長",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "織田信長",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "shinsei",
+   "url": "senpo/shinsei.html"
+  },
+  {
+   "name": "旋乾転坤",
+   "reading": "せんけんてんこん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・継続（恐慌）",
+   "effect": "能動・発動率30%。敵2～3名に計略126%と2ターンの恐慌（64%＋指揮・受動戦法1つごとに+34%）を付与。発動後は1ターン再発動不可。大将技：最初に与える計略ダメージのダメージ率が146%に増加。",
+   "owner": "島津貴久",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "島津貴久",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "senkentenkon",
+   "url": "senpo/senkentenkon.html"
+  },
+  {
+   "name": "時は今",
+   "reading": "ときはいま",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜継続（火傷・水攻め・中毒等）",
+   "effect": "能動・発動率70%。敵2名に火傷・水攻め・中毒・消沈・潰走のうち未付与を優先して1種を付与（56%）。各状態は3ターン持続する。大将技：対象が全ての継続状態を所持している場合、それらは浄化不可。",
+   "owner": "明智光秀",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "明智光秀",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "tokihaima",
+   "url": "senpo/tokihaima.html"
+  },
+  {
+   "name": "月華鶴影",
+   "reading": "げっかかくえい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜兵刃・会心",
+   "effect": "指揮・発動率100%。友軍2名が通常攻撃を受けた際35%で敵複数に兵刃102%。友軍が通常攻撃を4回受けるごとに自身の会心+25%（最大2回）。",
+   "owner": "大祝鶴",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "大祝鶴",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "gekkakakuei",
+   "url": "senpo/gekkakakuei.html"
+  },
+  {
+   "name": "末世の道者",
+   "reading": "まっせのどうしゃ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化",
+   "effect": "指揮・発動率100%：知略が最も高い友軍単体の計略与ダメージ+14%（統率依存）し14%の心攻を付与する一方、武勇が最も高い友軍単体の武勇が10%低下する。大将技：武勇低下効果の持続時間が4ターンまでに短縮される。",
+   "owner": "大内義隆",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "大内義隆",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "massenodousha",
+   "url": "senpo/massenodousha.html"
+  },
+  {
+   "name": "東国無双の麗",
+   "reading": "とうごくむそうのれい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（連撃）",
+   "effect": "受動・発動率100%：戦闘中ずっと連撃（1ターンに通常攻撃2回）を獲得し、自身の武勇が30増加する常時発動型の自己強化戦法。",
+   "owner": "成田甲斐",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "成田甲斐",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "tougokumusounorei",
+   "url": "senpo/tougokumusounorei.html"
+  },
+  {
+   "name": "松柏之操",
+   "reading": "しょうはくのみさお",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化・防御",
+   "effect": "指揮。自軍大将の固有以外の能動戦法発動率+15%。大将・友軍が戦技状態を得るたび65%で自軍副将の被ダメージ-5%（2ターン、最大2回）。",
+   "owner": "まつ",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "まつ",
+     "relation": "固有戦法"
+    }
+   ],
+   "search_aliases": [
+    "しょうはくのそう"
+   ],
+   "slug": "shouhakunosou",
+   "url": "senpo/shouhakunosou.html"
+  },
+  {
+   "name": "梟雄の計",
+   "reading": "きょうゆうのけい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・継続（中毒・火傷）",
+   "effect": "能動・発動率35%・準備1ターン：敵軍複数（2〜3名）に計略ダメージ128%（知略依存）。55%で2ターンの間、中毒（中毒中なら疲弊）・火傷を付与（ダメージ率96%、知略依存、状態ごとに個別判定）。5ターン目以降の発動では50%で自身の知略+25%だが戦闘終了まで混乱。大将技：発動後、自身は混乱状態にならない。",
+   "owner": "松永久秀",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "松永久秀",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kyouyuunokei",
+   "url": "senpo/kyouyuunokei.html"
+  },
+  {
+   "name": "楼岸一番",
+   "reading": "ろうがんいちばん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃・計略・弱体",
+   "effect": "突撃・発動率40%：通常攻撃後、攻撃対象に追加ダメージ188%（武勇・知略の高い方）を与え、対象の与ダメージが1ターン30%低下（高い方に依存）。対象の兵力が50%超過なら低下は2ターンに延長。",
+   "owner": "蜂須賀小六",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "蜂須賀小六",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "rouganichiban",
+   "url": "senpo/rouganichiban.html"
+  },
+  {
+   "name": "槍の又左",
+   "reading": "やりのまたざ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜鉄壁・兵刃強化",
+   "effect": "受動・発動率100%。能動戦法を発動するたび90%で次ターンの行動時までに鉄壁1回分を獲得。判定2回ごとに次の通常攻撃+50%で対象が敵全体になる。大将技：通常攻撃の与ダメージ上昇が70%に増加。",
+   "owner": "前田利家",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "前田利家",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "yarinomataza",
+   "url": "senpo/yarinomataza.html"
+  },
+  {
+   "name": "樽俎折衝",
+   "reading": "そんそせっしょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜制御",
+   "effect": "指揮・発動率30%：行動前に30%（統率依存）で自身と敵軍単体へ封撃（無策等の状態に応じ付与内容が変化）。他に自軍が生存していれば、対象に自身の被ダメージ4%（統率依存）を2ターン肩代わりさせる。大将技：被ダメージ肩代わりの割合が7%（統率依存）に上昇。",
+   "owner": "伊達輝宗",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "伊達輝宗",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "sonsosesshou",
+   "url": "senpo/sonsosesshou.html"
+  },
+  {
+   "name": "武者の覚え",
+   "reading": "むしゃのおぼえ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜継続（潰走）・兵刃",
+   "effect": "能動・発動率30%（騎兵専用）。敵全体に潰走を付与（108%、武勇依存、2ターン）。対象が潰走中の場合は兵刃140%。",
+   "owner": "佐々成政",
+   "season": "S6",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "佐々成政",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "bushinokagami",
+   "url": "senpo/bushinokagami.html",
+   "search_aliases": [
+    "武士之鑑",
+    "ぶしのかがみ",
+    "もののふのおぼえ"
+   ]
+  },
+  {
+   "name": "武田之赤備",
+   "reading": "たけだのあかぞなえ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜兵刃・会心",
+   "effect": "受動・発動率100%：戦闘中20%の会心を獲得。毎ターン行動後、30%（武勇依存、そのターン会心ダメージを与えていれば+25%）で赤備え突撃：敵軍単体に兵刃ダメージ152%、次の通常攻撃後に対象の統率が2ターン15%低下（武勇依存）。大将技：赤備え突撃の発動確率が追加で12%増加する。",
+   "owner": "山県昌景",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "山県昌景",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "takedanoakazonae",
+   "url": "senpo/takedanoakazonae.html"
+  },
+  {
+   "name": "死中求活",
+   "reading": "しちゅうきゅうかつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化・兵刃",
+   "effect": "受動・発動率100%。兵刃ダメージを受けるごとに武勇5増加（最大10回）。5ターン目に敵全体に兵刃125%（重ねがけ1回ごとに12%増加）。",
+   "owner": "可児才蔵・明智秀満",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "可児才蔵",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "明智秀満",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "shichuukyuukatsu",
+   "url": "senpo/shichuukyuukatsu.html"
+  },
+  {
+   "name": "死灰復然",
+   "reading": "しかいふくねん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜回復・防御",
+   "effect": "能動・発動率45%。兵力最少の自軍単体を回復276%し、1ターン被ダメージ-18%。回復に余剰が出た場合は追加で自身を回復108%する。",
+   "owner": "内藤昌豊",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "内藤昌豊",
+     "relation": "固有戦法"
+    }
+   ],
+   "search_aliases": [
+    "しかいふくぜん"
+   ],
+   "slug": "shikaifukuzen",
+   "url": "senpo/shikaifukuzen.html"
+  },
+  {
+   "name": "母衣武者",
+   "reading": "ほろむしゃ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種｜強化",
+   "effect": "兵種・発動率100%。騎兵が母衣武者に進化し自軍全体の速度20増加。通常攻撃ごとに対象の被ダメージ3%上昇（速度依存、最大5回）。前田利家装備時は基本増加率3.5%。",
+   "owner": "前田利家",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "前田利家",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "horomusha",
+   "url": "senpo/horomusha.html"
+  },
+  {
+   "name": "比翼連理",
+   "reading": "ひよくれんり",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜計略・回復蓄積",
+   "effect": "指揮・発動率100%：自軍全体が戦法で回復するたび回復量の75%を蓄積。大将の行動終了ごとに80%で敵軍複数（1〜2名）に計略ダメージ92%（知略と蓄積量に依存）を与え、蓄積をリセット。",
+   "owner": "ねね",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "ねね",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "hiyokurenri",
+   "url": "senpo/hiyokurenri.html"
+  },
+  {
+   "name": "毘沙門天",
+   "reading": "びしゃもんてん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜回復・弱体",
+   "effect": "受動・発動率100%。行動終了ごとに40%（武勇依存）で自軍2〜3名を回復54%（武勇依存）、1ターンの間、敵2〜3名の与ダメージ9%低下（武勇差依存）。",
+   "owner": "上杉謙信",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "上杉謙信",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "bishamonten",
+   "url": "senpo/bishamonten.html"
+  },
+  {
+   "name": "気勢衝天",
+   "reading": "きせいしょうてん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜弱体",
+   "effect": "指揮・発動率100%。4ターン目まで行動時に80%で、武勇最大の敵の兵刃与ダメージ30%低下、知略最大の敵の計略与ダメージ30%低下（いずれも武勇依存、1ターン）。",
+   "owner": "榊原康政",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "榊原康政",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kiseishouten",
+   "url": "senpo/kiseishouten.html"
+  },
+  {
+   "name": "気炎万丈",
+   "reading": "きえんばんじょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜制御（封撃）",
+   "effect": "指揮・発動率100%。3ターン目まで敵2名に封撃を付与し、毎ターン70%で通常攻撃不可（毎ターン発動確率14%減少）。",
+   "owner": "尼子晴久・岡部元信",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "尼子晴久",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "岡部元信",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kienbanjou",
+   "url": "senpo/kienbanjou.html"
+  },
+  {
+   "name": "水の如し",
+   "reading": "みずのごとし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜計略・奇策",
+   "effect": "受動・発動率100%。行動前と初回の戦法回復時に48%で奇策5%を獲得（最大8回）。行動前60%で敵単体に計略88%を1～2回与える。大将技：ダメージを与える確率が15%上昇。",
+   "owner": "黒田官兵衛",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "黒田官兵衛",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "mizunogotoshi",
+   "url": "senpo/mizunogotoshi.html"
+  },
+  {
+   "name": "水攻干計",
+   "reading": "すいこうかんけい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜継続（水攻）・回復不可",
+   "effect": "能動・発動率30%・準備1ターン。2ターンの間、敵全体に水攻め（毎ターン98%、知略依存）と回復不可を付与。",
+   "owner": "豊臣秀吉",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "豊臣秀吉",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "suikoukankei",
+   "url": "senpo/suikoukankei.html"
+  },
+  {
+   "name": "沈魚落雁",
+   "reading": "ちんぎょらくがん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜制御（混乱・無策・疲弊）",
+   "effect": "受動・発動率100%。通常攻撃を受けた際36%で攻撃者に混乱・無策・疲弊のいずれか1つを1ターン付与。女性の場合は魅力の影響を受ける。",
+   "owner": "ねね",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "ねね",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "chingyorakugan",
+   "url": "senpo/chingyorakugan.html"
+  },
+  {
+   "name": "沈魚落雁・姻戚同盟",
+   "reading": "ちんぎょらくがん・いんせきどうめい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜制御 ／ 能動（事件）｜防御",
+   "effect": "沈魚落雁（受動・発動率100%）：通常攻撃を受けた際36%で攻撃者に混乱・無策・疲弊のいずれかを1ターン付与。姻戚同盟（事件・能動・発動率40%）：2ターンの間、自身と異性の友軍単体の被ダメージ20%低下（知略依存）、自身がその友軍の被ダメージ20%を肩代わり。",
+   "owner": "お市",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "お市",
+     "relation": "伝授・事件戦法"
+    }
+   ],
+   "slug": "chingyorakugan-insekidoumei",
+   "url": "senpo/chingyorakugan-insekidoumei.html"
+  },
+  {
+   "name": "洞察反撃",
+   "reading": "どうさつはんげき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・強化（洞察）",
+   "effect": "能動・発動率35%・準備1ターン：2ターンの間、自軍複数（2名）に洞察を付与。自身は2ターンの間、次に通常攻撃を受けた際、攻撃者に計略ダメージ304%（知略依存）を与える。",
+   "owner": "岡部元信",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "岡部元信",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "dousatsuhangeki",
+   "url": "senpo/dousatsuhangeki.html"
+  },
+  {
+   "name": "津田流砲術",
+   "reading": "つだりゅうほうじゅつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・制御",
+   "effect": "能動・発動率30%：敵軍単体に計略ダメージ188%（知略依存）を与え、封撃・無策・威圧・混乱のうちランダムな1状態を2ターン付与する。",
+   "owner": "津田算長",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "津田算長",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "tsudaryuuhoujutsu",
+   "url": "senpo/tsudaryuuhoujutsu.html"
+  },
+  {
+   "name": "海道一",
+   "reading": "かいどういち",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃・計略",
+   "effect": "突撃・発動率70%。通常攻撃後に射撃2回、ランダムな敵単体へ兵刃134%と計略134%。射撃後に統率が6%下がり、その分武勇・知略が上昇（最大8回）。大将技：5ターン目に会心12%と奇策12%を獲得。",
+   "owner": "今川義元",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "今川義元",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kaidouichi",
+   "url": "senpo/kaidouichi.html"
+  },
+  {
+   "name": "深慮遠謀",
+   "reading": "しんりょえんぼう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜弱体",
+   "effect": "指揮・発動率100%。3ターン目まで敵2名の与ダメージ30%低下（知略依存）。",
+   "owner": "宇佐美定満",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "宇佐美定満",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "shinryoenbou",
+   "url": "senpo/shinryoenbou.html"
+  },
+  {
+   "name": "湖水渡り",
+   "reading": "こすいわたり",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化（奇策）",
+   "effect": "能動・発動率65%。2ターン、自身と友軍単体が奇策65%を獲得。奇策ダメージを与えるごとに奇策ダメージ率+15%（最大4回、戦闘終了まで）。",
+   "owner": "明智秀満",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "明智秀満",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kosuiwatari",
+   "url": "senpo/kosuiwatari.html"
+  },
+  {
+   "name": "満ちゆく月",
+   "reading": "みちゆくつき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜継続（潰走）・弱体",
+   "effect": "能動・発動率50%・準備1ターン：4ターンの間、敵軍単体（未付与を優先）に潰走（ダメージ率108%）を付与。さらに2ターンの間、潰走中の敵は次の2回分の与ダメージが40%低下する。大将技：効果が戦闘終了まで持続する。",
+   "owner": "南部晴政",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "南部晴政",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "michiyukutsuki",
+   "url": "senpo/michiyukutsuki.html"
+  },
+  {
+   "name": "無刀取り",
+   "reading": "むとうどり",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜弱体・兵刃・回復",
+   "effect": "能動・発動率50%：1ターンの間、敵軍複数（2名）に破壊（武器）を付与し与ダメージ15%低下（武勇依存）。対象に無刀勢を2スタック付与（2ターン、重ねがけ可）。無刀勢は対象がダメージを与える前に1スタック消費し、兵刃ダメージ136%か自軍単体の回復（回復率128%、武勇依存）のいずれかが発動。大将技：無刀勢を消費する時、15%の確率で2つの効果が同時に発動する。",
+   "owner": "柳生宗厳",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "柳生宗厳",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "mutoudori",
+   "url": "senpo/mutoudori.html"
+  },
+  {
+   "name": "無想掃討",
+   "reading": "むそうそうとう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・強化",
+   "effect": "能動・発動率60%：敵軍単体に兵刃ダメージ102%を与え、50%（速度依存）で追加で他の敵軍単体にも兵刃ダメージ。2ターンの間、自身の兵刃与ダメージ+50%（自身より先に行動した武将1名につき上昇効果が10%減少）。大将技：兵刃与ダメージ上昇効果の減少回数が最大2回までになる。",
+   "owner": "榊原康政",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "榊原康政",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "musousoutou",
+   "url": "senpo/musousoutou.html"
+  },
+  {
+   "name": "燕飛",
+   "reading": "えんぴ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・弱体",
+   "effect": "能動・発動率40%。2ターンの間、敵単体の統率60低下（武勇依存）、対象に兵刃220%。",
+   "owner": "柳生宗厳",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "柳生宗厳",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "enpi",
+   "url": "senpo/enpi.html"
+  },
+  {
+   "name": "独立独歩",
+   "reading": "どくりつどっぽ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（突撃発動率）",
+   "effect": "受動・発動率100%。突撃戦法の発動確率17%増加。",
+   "owner": "今川義元",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "今川義元",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "dokuritsudoppo",
+   "url": "senpo/dokuritsudoppo.html"
+  },
+  {
+   "name": "献身",
+   "reading": "けんしん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜兵刃・強化",
+   "effect": "指揮・発動率100%。行動時44%で自軍単体の異性武将を強化し、対象の次のダメージ時にランダムな敵単体へ兵刃262%を追加。そのターンの間、自身の被ダメージが18%上昇。",
+   "owner": "仙桃院",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "仙桃院",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kenshin",
+   "url": "senpo/kenshin.html"
+  },
+  {
+   "name": "理非曲直",
+   "reading": "りひきょくちょく",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃・制御（混乱）",
+   "effect": "突撃・発動率35%。通常攻撃後、対象に兵刃192%と混乱1ターンを付与。",
+   "owner": "斎藤義龍・陶晴賢",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "斎藤義龍",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "陶晴賢",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "rihikyokuchoku",
+   "url": "senpo/rihikyokuchoku.html"
+  },
+  {
+   "name": "甲山猛虎",
+   "reading": "こうざんもうこ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・制御（封撃）",
+   "effect": "能動・発動率45%。敵2名に兵刃96%を与え1ターンの封撃を付与。対象が既に封撃状態の場合、ダメージ率は136%まで上昇する。",
+   "owner": "飯富虎昌",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "飯富虎昌",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kouzanmouko",
+   "url": "senpo/kouzanmouko.html"
+  },
+  {
+   "name": "甲斐弓騎兵",
+   "reading": "かいきゅうきへい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種（弓兵）｜強化",
+   "effect": "兵種・発動率100%。弓兵が甲斐弓騎兵に進化し行軍速度50%上昇。自軍全体の配置順が一番目の能動戦法発動率8%上昇（準備が必要な戦法は12%上昇）。一条信龍装備時は速度依存。",
+   "owner": "一条信龍",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "一条信龍",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kaikyuukihei",
+   "url": "senpo/kaikyuukihei.html"
+  },
+  {
+   "name": "疾風怒濤",
+   "reading": "しっぷうどとう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・強化",
+   "effect": "能動・発動率40%。2ターンの間、自身と友軍単体が会心45%を獲得し、敵2名に兵刃ダメージ102%を与える。",
+   "owner": "甘粕景持",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "甘粕景持",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "shippuudotou",
+   "url": "senpo/shippuudotou.html"
+  },
+  {
+   "name": "疾風迅雷",
+   "reading": "しっぷうじんらい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜兵刃・制御（麻痺）・回復",
+   "effect": "指揮・条件発動。45%で敵2名へそれぞれ兵刃76%、さらに50%で麻痺1ターン（毎ターン30%で行動不能）を付与。既に麻痺中なら自軍単体を回復96%。大将技：対象が既に状態中の場合、16%の確率（武勇依存）で別の敵軍単体へもう1回発動（重複発動不可）。",
+   "owner": "立花誾千代",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "立花誾千代",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "shippuujinrai",
+   "url": "senpo/shippuujinrai.html"
+  },
+  {
+   "name": "百万一心",
+   "reading": "ひゃくまんいっしん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜計略・制御（能動阻止）",
+   "effect": "指揮・発動率100%：敵軍複数（2名、15%で敵軍全体）が能動戦法を発動するたび、30%で発動を阻止し計略ダメージ100%（知略依存）を与える。大将技：敵軍全体を選択する確率が35%に増加する。",
+   "owner": "毛利元就",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "毛利元就",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "hyakumanisshin",
+   "url": "senpo/hyakumanisshin.html"
+  },
+  {
+   "name": "百戦錬磨",
+   "reading": "ひゃくせんれんま",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（全属性上昇）",
+   "effect": "受動・発動率100%。武勇・知略・統率・速度が42増加。",
+   "owner": "太田資正・南部晴政",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "太田資正",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "南部晴政",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "hyakusenrenma",
+   "url": "senpo/hyakusenrenma.html"
+  },
+  {
+   "name": "百術千慮",
+   "reading": "ひゃくじゅつせんりょ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・回復",
+   "effect": "能動・発動率45%。敵1〜2名に計略148%（知略依存）、50%で自身を回復164%（知略依存）。発動成功ごとに回復確率5%上昇（最大3回）。",
+   "owner": "島津義久・石川数正",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "島津義久",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "石川数正",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "hyakujutsusenryo",
+   "url": "senpo/hyakujutsusenryo.html"
+  },
+  {
+   "name": "盤石耽々",
+   "reading": "ばんじゃくたんたん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜防御",
+   "effect": "受動・発動率100%。被ダメージ9%低下（統率依存）、毎ターン低下量が4%ずつ増加（統率依存、重ねがけ可能）。",
+   "owner": "徳川家康",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "徳川家康",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "banjakutantan",
+   "url": "senpo/banjakutantan.html"
+  },
+  {
+   "name": "直諫敢行・以戦養戦",
+   "reading": "ちょっかんかんこう・いせんようせん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動（事件）｜防御 ／ 受動｜離反・会心",
+   "effect": "直諫敢行（事件・能動・発動率30%）：自軍2名の被ダメージ26%低下（知略依存、2ターン、最大2重）。以戦養戦（受動・発動率100%）：離反25%を獲得し5ターン目にさらに25%、兵力50%以下で会心25%追加。",
+   "owner": "馬場信春",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "馬場信春",
+     "relation": "伝授・事件戦法"
+    }
+   ],
+   "slug": "chokkankankou-isenyousen",
+   "url": "senpo/chokkankankou-isenyousen.html"
+  },
+  {
+   "name": "相模の獅子",
+   "reading": "さがみのしし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜鉄壁・計略",
+   "effect": "能動・発動率45%。自軍2～3名に85%の鉄壁2回分を2ターン付与。対象が既に鉄壁状態の場合は敵単体に計略178%（知略依存）を与える。大将技：鉄壁が発動しなかった場合は兵力を回復（回復率40%、知略依存）。",
+   "owner": "北条氏康",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "北条氏康",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "sagaminoshishi",
+   "url": "senpo/sagaminoshishi.html"
+  },
+  {
+   "name": "瞬息万変",
+   "reading": "しゅんそくばんぺん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・制御（混乱）",
+   "effect": "能動・発動率45%。敵単体に計略162%（知略依存）と混乱1ターン。対象が混乱中の場合は別の敵にその武将を攻撃させる158%（武勇・知略の高い方参照）。",
+   "owner": "真田昌幸",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "真田昌幸",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "shunsokubanpen",
+   "url": "senpo/shunsokubanpen.html"
+  },
+  {
+   "name": "知者楽水",
+   "reading": "ちしゃらくすい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜防御",
+   "effect": "指揮・発動率100%。3ターン目終了まで自軍2名の兵刃・計略被ダメージ22%低下（統率依存。知略が武勇を上回る武将が多い場合は兵刃側、それ以外は計略側が26%低下）、与ダメージ5%低下。大将技：初ターンに自軍全体が受けるダメージの30%を分担。",
+   "owner": "黒田官兵衛",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "黒田官兵衛",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "chisharakusui",
+   "url": "senpo/chisharakusui.html"
+  },
+  {
+   "name": "破竹の勢い",
+   "reading": "はちくのいきおい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（会心）",
+   "effect": "受動・発動率100%：戦闘中、自身が70%の会心を獲得し会心ダメージ率+30%。会心ダメージを与えるたび会心ダメージ率がさらに5%増加（最大10回重ねがけ）。大将技：会心ダメージ率上昇の重ねがけ可能回数が15回に増加する。",
+   "owner": "加藤清正",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "加藤清正",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "hachikunoikioi",
+   "url": "senpo/hachikunoikioi.html"
+  },
+  {
+   "name": "破陣乱舞",
+   "reading": "はじんらんぶ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・強化（破陣）",
+   "effect": "能動・発動率50%：1ターンの間、自身と武勇が最も高い友軍単体が48%（武勇依存）の破陣を獲得。自身は次の通常攻撃時に兵刃ダメージ254%を追加。発動後1ターンは再発動不可。大将技：強化通常攻撃の発動時、35%の確率で攻撃対象が1名増加する。",
+   "owner": "酒井忠次",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "酒井忠次",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "hajinranbu",
+   "url": "senpo/hajinranbu.html"
+  },
+  {
+   "name": "神出鬼没",
+   "reading": "しんしゅつきぼつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・強化",
+   "effect": "能動・発動率50%。2ターン、自身が通常攻撃の対象となる確率が大幅に低下し、次の通常攻撃後に攻撃対象へ兵刃298%を追加で与える。",
+   "owner": "藤林正保",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "藤林正保",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "shinshutsukibotsu",
+   "url": "senpo/shinshutsukibotsu.html"
+  },
+  {
+   "name": "神妙剣",
+   "reading": "しんみょうけん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜防御・連撃",
+   "effect": "受動・発動率100%。戦闘開始時、兵刃・計略被ダメージ各24%低下（武勇依存、毎ターン25%ずつ低下）。5ターン目以降、毎ターン85%で連撃1ターンを獲得。",
+   "owner": "上泉信綱",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "上泉信綱",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "shinmyouken",
+   "url": "senpo/shinmyouken.html"
+  },
+  {
+   "name": "種子島銃",
+   "reading": "たねがしまじゅう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・計略",
+   "effect": "能動・発動率60%。自軍大将のクールタイム付き固有戦法の発動率+15%（次発動まで）。その発動時に自身が敵2名へ計略152%。再発動不可1ターン。",
+   "owner": "種子島時尭",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "種子島時尭",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "tanegashimajuu",
+   "url": "senpo/tanegashimajuu.html"
+  },
+  {
+   "name": "積水成淵",
+   "reading": "せきすいせいえん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・計略・継続",
+   "effect": "能動・発動率35%、準備1ターン。自軍2～3名に心攻22%を付与し、2ターン敵2～3名に水攻め（88%、知略依存）を付与する。",
+   "owner": "宮部継潤",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "宮部継潤",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "sekisuiseien",
+   "url": "senpo/sekisuiseien.html"
+  },
+  {
+   "name": "竜騎兵",
+   "reading": "りゅうきへい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種（鉄砲）｜強化",
+   "effect": "兵種・発動率100%。鉄砲が竜騎兵に進化し行軍速度50%上昇。毎ターン弾丸を装填し、弾丸所持時は70%（速度依存）で1発消費して敵単体に104%（武勇・知略の高い方依存）。伊達政宗装備時は行動後40%で追加装填。",
+   "owner": "伊達政宗",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "伊達政宗",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "ryuukihei",
+   "url": "senpo/ryuukihei.html"
+  },
+  {
+   "name": "笹の才蔵",
+   "reading": "ささのさいぞう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・弱体（回復不可）",
+   "effect": "能動・発動率30%、準備1ターン。敵単体に兵刃522%と3ターンの回復不可を付与。撃破時は次ターンの発動確率+100%で準備不要になる。",
+   "owner": "可児才蔵",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "可児才蔵",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "sasanosaizou",
+   "url": "senpo/sasanosaizou.html"
+  },
+  {
+   "name": "糧米召上",
+   "reading": "りょうまいめしあげ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "内政｜強化",
+   "effect": "内政・発動率100%。評定衆として任命された時、農産拡張の利点効果1%上昇（政務依存）。",
+   "owner": "種子島時尭",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "種子島時尭",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "ryoumaimeshiage",
+   "url": "senpo/ryoumaimeshiage.html"
+  },
+  {
+   "name": "紅蓮の炎",
+   "reading": "ぐれんのほのお",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・継続（火傷）",
+   "effect": "能動・発動率35%・準備1ターン。敵全体に計略104%（知略依存）、2ターンの間、火傷を付与（毎ターン74%、知略依存）。",
+   "owner": "織田信長",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "織田信長",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "gurennohonoo",
+   "url": "senpo/gurennohonoo.html"
+  },
+  {
+   "name": "綱紀粛正",
+   "reading": "こうきしゅくせい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・制御",
+   "effect": "能動・発動率50%、準備1ターン。敵単体に計略196%（知略依存）を与え、2ターン持続する威圧を付与する。大将技：発動時に対象が威圧状態中の場合、代わりに2ターンの間、対象に疲弊状態を付与。",
+   "owner": "尼子晴久",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "尼子晴久",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "koukishukusei",
+   "url": "senpo/koukishukusei.html"
+  },
+  {
+   "name": "縦横馳突",
+   "reading": "じゅうおうちとつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化（連撃・耐性）",
+   "effect": "能動・発動率40%。1ターンの間、連撃と封撃耐性を獲得。",
+   "owner": "山県昌景",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "山県昌景",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "juuouchitotsu",
+   "url": "senpo/juuouchitotsu.html"
+  },
+  {
+   "name": "罵詈雑言",
+   "reading": "ばりぞうごん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜制御（挑発）・強化",
+   "effect": "指揮・発動率100%。3ターン目まで敵2〜3名に挑発を付与（毎ターン90%で自身を通常攻撃対象に固定）、自身の通常攻撃・突撃被ダメージ50%低下。大将時は挑発なし。",
+   "owner": "原虎胤・佐久間信盛",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "原虎胤",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "佐久間信盛",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "barizougon",
+   "url": "senpo/barizougon.html"
+  },
+  {
+   "name": "耐苦鍛錬",
+   "reading": "たいくたんれん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化・兵刃",
+   "effect": "指揮・発動率100%：通常攻撃を受けるたび自身の武勇・統率が14増加（最大5回重ねがけ）、上限到達時に敵軍全体へ兵刃ダメージ160%。3ターン目まで自軍大将を援護する。",
+   "owner": "千坂景親",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "千坂景親",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "taikutanren",
+   "url": "senpo/taikutanren.html"
+  },
+  {
+   "name": "股肱之臣",
+   "reading": "ここうのしん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化（回生）",
+   "effect": "能動・発動率45%。自軍2～3名に1ターン、回生3回（回復54%）を付与。終了時、回生の残り1回ごとにその武将の与ダメージが1ターン11%上昇。",
+   "owner": "堀直政",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "堀直政",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kokounoshin",
+   "url": "senpo/kokounoshin.html"
+  },
+  {
+   "name": "肥前の熊",
+   "reading": "ひぜんのくま",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜兵刃・強化",
+   "effect": "受動・発動率100%：3ターン目終了まで自身の被ダメージ24%低下（統率依存）。兵刃ダメージを受けるたび30%（統率依存、戦闘不能の友軍が増えるほど低下）で敵軍複数（2名）に兵刃ダメージ70%（統率依存）。大将技：反撃のダメージ率が14%上昇する。",
+   "owner": "龍造寺隆信",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "龍造寺隆信",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "hizennokuma",
+   "url": "senpo/hizennokuma.html"
+  },
+  {
+   "name": "草木皆兵",
+   "reading": "そうもくかいへい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・回復",
+   "effect": "能動・発動率50%・準備1ターン。敵2名に計略142%、自軍2名を回復106%（知略依存）。",
+   "owner": "山本勘助・毛利隆元",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "山本勘助",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "毛利隆元",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "soumokukaihei",
+   "url": "senpo/soumokukaihei.html"
+  },
+  {
+   "name": "荷駄崩し",
+   "reading": "にだくずし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・弱体",
+   "effect": "能動・発動率40%。敵2名に計略134%（知略依存）、1ターンの間、対象の回復効果40%低下。",
+   "owner": "堀直政・浦上宗景",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "堀直政",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "浦上宗景",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "nidakuzushi",
+   "url": "senpo/nidakuzushi.html"
+  },
+  {
+   "name": "落花啼鳥",
+   "reading": "らっかていちょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化",
+   "effect": "能動・発動率35%・準備1ターン：友軍複数（2名）が先攻を獲得し、2ターンの間、能動戦法の与ダメージが75%上昇する。大将技：能動戦法与ダメージの基本増加量が85%に上昇する。",
+   "owner": "朝倉義景",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "朝倉義景",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "rakkateichou",
+   "url": "senpo/rakkateichou.html"
+  },
+  {
+   "name": "薩摩鉄砲隊",
+   "reading": "さつまてっぽうたい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種（鉄砲）｜強化（通常攻撃の計略化）",
+   "effect": "兵種・発動率100%。鉄砲が薩摩鉄砲兵に進化し、自軍全体の通常攻撃が計略ダメージ化。1ターンのクールタイムと引き換えに基本ダメージ率40%上昇。島津貴久装備時は60%上昇。",
+   "owner": "島津貴久",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "島津貴久",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "satsumateppoutai",
+   "url": "senpo/satsumateppoutai.html"
+  },
+  {
+   "name": "虚を衝く",
+   "reading": "きょをつく",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・弱体",
+   "effect": "能動・発動率35%。敵2名を選択し、対象が初めて自身にダメージを与えた際、2ターンの間、対象の全属性38減少。次ターン終了までダメージを受けなかった場合は対象に兵刃184%。",
+   "owner": "吉岡妙林・相良義陽",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "吉岡妙林",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "相良義陽",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kyowotsuku",
+   "url": "senpo/kyowotsuku.html"
+  },
+  {
+   "name": "血戦奮闘",
+   "reading": "けっせんふんとう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（被回復上昇＋会心）",
+   "effect": "受動・発動率100%。被回復効果60%上昇、会心40%を獲得。",
+   "owner": "本多忠勝・柴田勝家",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "本多忠勝",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "柴田勝家",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kessenfuntou",
+   "url": "senpo/kessenfuntou.html"
+  },
+  {
+   "name": "表裏比興",
+   "reading": "ひょうりひきょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜計略・制御（混乱）",
+   "effect": "能動・発動率55%：敵軍単体に計略ダメージ142%（知略依存）＋混乱1ターン。既に混乱中なら敵軍単体（目標の友軍優先）に計略ダメージ192%（知略依存）。混乱対象の次の通常攻撃が自軍向きなら回復90%、敵軍向きなら計略ダメージ90%（いずれも知略依存）。大将技：混乱状態を付与された敵軍武将が、自身の受けるダメージの3%（知略依存）を肩代わりする。1ターン持続。",
+   "owner": "真田昌幸",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "真田昌幸",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "hyourihikyou",
+   "url": "senpo/hyourihikyou.html"
+  },
+  {
+   "name": "諏訪の光",
+   "reading": "すわのひかり",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・浄化",
+   "effect": "能動・発動率45%。自軍2名の弱体化効果を2個浄化し、さらに2ターンの間、対象の武勇と統率を36増加させる。",
+   "owner": "諏訪姫",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "諏訪姫",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "suwanohikari",
+   "url": "senpo/suwanohikari.html"
+  },
+  {
+   "name": "諸行無常",
+   "reading": "しょぎょうむじょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化・弱体",
+   "effect": "指揮・発動率100%。3ターン目終了まで自軍全体の与ダメージ+24%。4ターン目から3ターン、自身と敵単体の毎ターン最初の与ダメージ-56%。",
+   "owner": "瑞渓院",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "瑞渓院",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "shogyoumujou",
+   "url": "senpo/shogyoumujou.html"
+  },
+  {
+   "name": "豊後の戦神",
+   "reading": "ぶんごのいくさがみ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化",
+   "effect": "受動・発動率100%：戦闘中、自身に洞察を付与。最も高い属性に応じ、武勇なら兵刃与ダメージ+12%、知略なら計略与ダメージ+12%、統率なら能動戦法発動確率+8%（効果量は対応属性に依存）。大将技：自身のメイン属性が20増加する。",
+   "owner": "高橋紹運",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "高橋紹運",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "bungonoikusagami",
+   "url": "senpo/bungonoikusagami.html"
+  },
+  {
+   "name": "赤備え隊",
+   "reading": "あかぞなえたい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種｜会心・兵刃",
+   "effect": "兵種・発動率100%。騎兵が赤備え隊に進化し自軍全体が会心35%を獲得。飯富虎昌装備時は会心ダメージ10回で全軍突撃（各自ランダムな敵単体に兵刃88%）。",
+   "owner": "飯富虎昌",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "飯富虎昌",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "akazonaetai",
+   "url": "senpo/akazonaetai.html"
+  },
+  {
+   "name": "越後二天",
+   "reading": "えちごにてん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃・制御（無策）・回復",
+   "effect": "突撃・発動率90%。通常攻撃後、対象に兵刃108%、40%で無策1ターンを付与。既に無策なら自身を回復78%し、50%で敵単体へ兵刃108%を追加。大将技：追加兵刃ダメージの発動率が20%増加。",
+   "owner": "柿崎景家",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "柿崎景家",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "echigoniten",
+   "url": "senpo/echigoniten.html"
+  },
+  {
+   "name": "越後流軍学",
+   "reading": "えちごりゅうぐんがく",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化・耐性",
+   "effect": "指揮・発動率100%。自身の能動戦法発動率+20%。能動発動時50%で自軍全体に封撃・無策・威圧・疲弊のいずれかへの耐性を2ターン付与。大将技：持続ターン数が3ターンに増加。",
+   "owner": "宇佐美定満",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "宇佐美定満",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "echigoryuugungaku",
+   "url": "senpo/echigoryuugungaku.html"
+  },
+  {
+   "name": "軍神",
+   "reading": "ぐんしん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（通常攻撃）",
+   "effect": "受動・発動率100%。乱舞は得られず、友軍2名の攻撃・戦法発動時66%で溜めを得て通常ダメージ+10%。最大12回で+160%となり通常攻撃後にリセット。大将技：毎ターン行動前、追加で1回分の「溜め」を獲得。",
+   "owner": "上杉謙信",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "上杉謙信",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "gunshin",
+   "url": "senpo/gunshin.html"
+  },
+  {
+   "name": "運勝の鼻",
+   "reading": "うんしょうのはな",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜強化（準備短縮）",
+   "effect": "受動・発動率100%。準備が必要な固有能動戦法の発動時、75%で準備を1ターンスキップ。失敗時は3ターンの間、発動確率10%増加。",
+   "owner": "毛利元就",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "毛利元就",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "unkachinohana",
+   "url": "senpo/unkachinohana.html"
+  },
+  {
+   "name": "重農主義",
+   "reading": "じゅうのうしゅぎ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "内政｜強化",
+   "effect": "内政・発動率100%。評定衆として任命された時、兵糧増産の利点効果3%上昇（政務依存）。",
+   "owner": "大久保長安",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "大久保長安",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "juunoushugi",
+   "url": "senpo/juunoushugi.html"
+  },
+  {
+   "name": "野の虎",
+   "reading": "ののとら",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜計略",
+   "effect": "突撃・発動率45%。戦闘中、自身の通常攻撃が計略ダメージになる。通常攻撃後、敵2名に計略ダメージ228%（知略依存）を与える。大将技：通常攻撃のダメージ率が15%上昇（知略依存）。",
+   "owner": "長宗我部国親",
+   "season": "S6",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "長宗我部国親",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "nonotora",
+   "url": "senpo/nonotora.html"
+  },
+  {
+   "name": "金城湯池",
+   "reading": "きんじょうとうち",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜制御（牽制）・防御・回復",
+   "effect": "能動・発動率40%。敵2〜3名を牽制し、自身の戦法被ダメージ15%低下（知略依存、1ターン）。次ターン行動前に自身を回復78%（知略依存）。",
+   "owner": "安宅冬康・伊達輝宗",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "安宅冬康",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "伊達輝宗",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kinjoutouchi",
+   "url": "senpo/kinjoutouchi.html"
+  },
+  {
+   "name": "金鼓連天",
+   "reading": "きんこれんてん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化・防御",
+   "effect": "能動・発動率40%。3ターンの間、能動戦法与ダメージ48%上昇、突撃戦法被ダメージ25%低下。発動後は1ターン再発動不可。",
+   "owner": "浅井長政・河田長親",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "浅井長政",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "河田長親",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "kinkorenten",
+   "url": "senpo/kinkorenten.html"
+  },
+  {
+   "name": "鉄砲僧兵",
+   "reading": "てっぽうそうへい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "兵種（鉄砲）｜強化・回復",
+   "effect": "兵種・発動率100%。鉄砲が鉄砲僧兵に進化し自軍全体の統率・知略12増加。1・2・5・6ターン目に休養を獲得（回復48%、統率依存）。",
+   "owner": "津田算長",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "津田算長",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "teppousouhei",
+   "url": "senpo/teppousouhei.html"
+  },
+  {
+   "name": "陣前無我",
+   "reading": "じんまえむが",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜制御（挑発・牽制）・回復",
+   "effect": "能動・発動率55%。自身の兵力が自軍最低でなければ敵2～3名に1ターンの挑発・牽制を付与し、最低の場合は自身を回復278%（統率依存）。",
+   "owner": "佐久間信盛",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "佐久間信盛",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "jinmaemuga",
+   "url": "senpo/jinmaemuga.html"
+  },
+  {
+   "name": "陣形崩し",
+   "reading": "じんけいくずし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・弱体",
+   "effect": "能動・発動率35%・準備1ターン。2ターンの間、敵2〜3名の統率・知略48減少（武勇依存）、対象に兵刃102%。",
+   "owner": "森可成・稲葉一鉄",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "森可成",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "稲葉一鉄",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "jinkeikuzushi",
+   "url": "senpo/jinkeikuzushi.html"
+  },
+  {
+   "name": "雨夜手拍子",
+   "reading": "あまよのてびょうし",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃",
+   "effect": "能動・発動率45%。敵2名に兵刃110%を与え、自身の固有以外の能動戦法の与ダメージが2ターン35%上昇（武勇依存）。発動後は1ターン再発動不可。大将技：効果の持続中、固有戦法以外の能動戦法が発動するたびに自身の兵力を回復（回復率40%、武勇依存）。",
+   "owner": "小早川秀包",
+   "season": "S6",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "小早川秀包",
+     "relation": "固有戦法"
+    }
+   ],
+   "search_aliases": [
+    "あまよてびょうし"
+   ],
+   "slug": "amayotebyoushi",
+   "url": "senpo/amayotebyoushi.html"
+  },
+  {
+   "name": "電光石火",
+   "reading": "でんこうせっか",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・援護",
+   "effect": "能動・発動率40%。敵2名に兵刃96%。ランダムな友軍単体の統率48増加させ自身を援護させる（2ターン）。",
+   "owner": "鈴木佐大夫・加藤嘉明",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "鈴木佐大夫",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "加藤嘉明",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "denkousekka",
+   "url": "senpo/denkousekka.html"
+  },
+  {
+   "name": "電光雷轟",
+   "reading": "でんこうらいごう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜制御（麻痺）・兵刃",
+   "effect": "突撃・発動率65%：通常攻撃後、対象とランダムな敵単体に麻痺2ターン（毎ターン30%で行動不能）。対象が麻痺中なら雷鳴で敵軍全体に兵刃ダメージ52%＋麻痺でない敵単体に麻痺。1ターンに最大1回。大将技：雷鳴によるダメージが60%に増加。",
+   "owner": "立花道雪",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "立花道雪",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "denkouraigou",
+   "url": "senpo/denkouraigou.html"
+  },
+  {
+   "name": "霹靂一撃",
+   "reading": "へきれきいちげき",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・制御（麻痺）",
+   "effect": "能動・発動率35%。敵単体に兵刃228%と麻痺2ターン（毎ターン30%で行動不可）。対象が麻痺中の場合は2ターンの間、会心50%を獲得。",
+   "owner": "立花道雪",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "立花道雪",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "hekirekiichigeki",
+   "url": "senpo/hekirekiichigeki.html"
+  },
+  {
+   "name": "静動自在",
+   "reading": "せいどうじざい",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜強化",
+   "effect": "能動・発動率30%。自身より後に行動する友軍単体に洞察と先攻を2ターン付与。自身が最後に行動する場合は自身に付与。",
+   "owner": "大内義隆・瑞渓院",
+   "season": "S2",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "大内義隆",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "瑞渓院",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "seidoujizai",
+   "url": "senpo/seidoujizai.html"
+  },
+  {
+   "name": "非常の器",
+   "reading": "ひじょうのうつわ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜防御（回避）・回復",
+   "effect": "指揮・発動率100%：2ターン目まで自軍全体が35%の回避を獲得。3ターン目開始時から3ターンの間、自軍全体が休養（毎ターン回復、回復率66%、知略依存）を獲得する。",
+   "owner": "本多正信",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "本多正信",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "hijounoutsuwa",
+   "url": "senpo/hijounoutsuwa.html"
+  },
+  {
+   "name": "戦々恐々",
+   "reading": "せんせんきょうきょう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・計略・弱体",
+   "effect": "能動・発動率35%。敵単体に兵刃166%と計略166%（知略依存）、2ターンの間、対象の速度20低下。",
+   "owner": "土居清良・小早川秀包",
+   "season": "S6",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "土居清良",
+     "relation": "伝授戦法"
+    },
+    {
+     "name": "小早川秀包",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "fuuseikakurei",
+   "url": "senpo/fuuseikakurei.html",
+   "search_aliases": [
+    "風声鶴唳",
+    "ふうせいかくれい"
+   ]
+  },
+  {
+   "name": "風姿綽約",
+   "reading": "ふうししゃくやく",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化・制御",
+   "effect": "指揮・発動率100%：友軍複数（2名）の武勇が5.5%上昇（知略依存、毎ターン重複・最大3層）。毎ターン開始時に50%（知略依存）で敵軍単体に混乱・封撃・無策・疲弊のいずれか1つを1ターン付与（既付与の弱体は再付与しない）。",
+   "owner": "お江",
+   "season": "S3",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "お江",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "fuushishakuyaku",
+   "url": "senpo/fuushishakuyaku.html"
+  },
+  {
+   "name": "風林火山",
+   "reading": "ふうりんかざん",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化・計略・兵刃・防御",
+   "effect": "指揮・発動率100%：2ターンごとに風・林・火・山の旗効果が順に発動（開始旗は自身の最高属性で決定：速度＝風、知略＝林、武勇＝火、統率＝山）。風：自軍複数（2〜3名）の兵刃与ダメージ+22%（速度依存）。林：敵軍複数（2〜3名）に計略ダメージ92%（知略依存）。火：敵軍1〜2名に兵刃ダメージ156%。山：自軍複数（2〜3名）の兵刃被ダメージ22%低下（統率依存）。大将技：旗効果の発動対象数が増加する確率が25%上昇する。",
+   "owner": "武田信玄",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "武田信玄",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "fuurinkazan",
+   "url": "senpo/fuurinkazan.html"
+  },
+  {
+   "name": "風流武者",
+   "reading": "ふうりゅうむしゃ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜回復・強化",
+   "effect": "受動・発動率100%：初めて能動／突撃戦法を発動した時、80%（知略依存）で自軍複数（2名）を回復（回復率132%、知略依存）。2回目の発動時は80%（知略依存）で2ターン、自軍複数（2名）の計略与ダメージ+30%（知略依存、最大2回重ねがけ）。奇数ターンに回数リセット。",
+   "owner": "三好実休",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "三好実休",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "fuuryuumusha",
+   "url": "senpo/fuuryuumusha.html"
+  },
+  {
+   "name": "騙し討ち",
+   "reading": "だましうち",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜制御・弱体",
+   "effect": "指揮・発動率100%：初ターンに敵軍複数（2名）を回復（回復率96%、知略依存）し、2ターンの間、対象の兵刃ダメージ32%低下（知略依存）。2ターン目以降は毎ターン70%（知略依存）で、1ターンの間、敵軍単体に乱兵（ダメージ率124%、武勇・知略の高い方に依存、防御無視）を付与。",
+   "owner": "吉岡妙林",
+   "season": "S5",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "吉岡妙林",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "damashiuchi",
+   "url": "senpo/damashiuchi.html"
+  },
+  {
+   "name": "鬼十河",
+   "reading": "おにそごう",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃・制御（威圧）",
+   "effect": "突撃・発動率35%。通常攻撃後、攻撃対象に兵刃ダメージ188%を与え、さらに1ターン持続する威圧を付与する。",
+   "owner": "十河一存",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "十河一存",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "onisogou",
+   "url": "senpo/onisogou.html"
+  },
+  {
+   "name": "鬼小島",
+   "reading": "おにこじま",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "突撃｜兵刃",
+   "effect": "突撃・発動率55%。通常攻撃後、対象に兵刃ダメージ304%を与える。発動するたびに発動率が5%減少し、最大4回まで下がる。",
+   "owner": "小島弥太郎",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "小島弥太郎",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "onikojima",
+   "url": "senpo/onikojima.html"
+  },
+  {
+   "name": "鬼美濃",
+   "reading": "おにみの",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "受動｜回復・浄化",
+   "effect": "受動・発動率100%。ダメージを受けた際、35%の確率で自身の弱体化効果を浄化し、兵力を回復する（112%、統率依存）。",
+   "owner": "馬場信春",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "馬場信春",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "onimino",
+   "url": "senpo/onimino.html"
+  },
+  {
+   "name": "鬼義重",
+   "reading": "おによししげ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜兵刃・弱体（統率低下）",
+   "effect": "能動・発動率35%。敵2名の統率を1ターン65減少させ（武勇依存）、あわせて兵刃ダメージ214%を与える。大将技：同じ武将が累計で2回以上選択された場合、さらに15%の確率（武勇依存）で1ターンの間、威圧状態を付与。",
+   "owner": "佐竹義重",
+   "season": "S4",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "佐竹義重",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "oniyoshishige",
+   "url": "senpo/oniyoshishige.html"
+  },
+  {
+   "name": "鬼若子",
+   "reading": "おにわこ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜強化（連撃）",
+   "effect": "指揮・発動率100%。4ターン目まで自軍全体が連撃40%を獲得し、統率が18増加する（統率依存）。大将技：連撃の確率は戦法装備者の統率に依存。",
+   "owner": "長宗我部元親",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "長宗我部元親",
+     "relation": "固有戦法"
+    }
+   ],
+   "search_aliases": [
+    "おにわかこ",
+    "おにわこご"
+   ],
+   "slug": "oniwakako",
+   "url": "senpo/oniwakako.html"
+  },
+  {
+   "name": "闇討ち",
+   "reading": "やみうち",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃",
+   "effect": "能動・発動率45%・準備1ターン。敵大将に兵刃332%。",
+   "owner": "遠藤直経",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "yamiuchi",
+   "url": "senpo/yamiuchi.html"
+  },
+  {
+   "name": "一上一下",
+   "reading": "いちじょういっか",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "受動｜強化（発動率）",
+   "effect": "受動・発動率100%。戦闘中、自身の能動戦法の発動率が12%上昇。",
+   "owner": "安藤守就",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "ichijouikka",
+   "url": "senpo/ichijouikka.html"
+  },
+  {
+   "name": "一触即発",
+   "reading": "いっしょくそくはつ",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "突撃｜制御（無策）",
+   "effect": "突撃・発動率40%。通常攻撃後、1ターンの間、対象の統率を140低下させ、無策を付与する。",
+   "owner": "武田義信",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "isshokusokuhatsu",
+   "url": "senpo/isshokusokuhatsu.html"
+  },
+  {
+   "name": "一刀両断",
+   "reading": "いっとうりょうだん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "突撃｜兵刃",
+   "effect": "突撃・発動率30%。通常攻撃後、対象に兵刃316%。",
+   "owner": "池田恒興",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "ittouryoudan",
+   "url": "senpo/ittouryoudan.html"
+  },
+  {
+   "name": "一念乱志",
+   "reading": "いちねんらんし",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "受動｜兵刃",
+   "effect": "受動・発動率100%。3ターン目以降、70%で敵単体に兵刃178%を与え、35%で武勇最高の友軍単体も同じ対象に兵刃178%。自身の発動率は毎ターン5%低下。",
+   "owner": "九戸政実",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "ichinenranshi",
+   "url": "senpo/ichinenranshi.html"
+  },
+  {
+   "name": "一六勝負",
+   "reading": "いちろくしょうぶ",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜計略・回復",
+   "effect": "能動・発動率40%。ランダムに、敵単体へ計略240%（知略依存）か、自軍単体を回復240%（知略依存）のいずれかを行う。",
+   "owner": "横山喜内",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "ichirokushoubu",
+   "url": "senpo/ichirokushoubu.html"
+  },
+  {
+   "name": "援護射撃",
+   "reading": "えんごしゃげき",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜防御・兵刃",
+   "effect": "能動・発動率40%。1ターンの間、友軍単体に回避30%を付与。対象が初めてダメージを受けた際、攻撃者に兵刃162%（武勇・統率依存）。",
+   "owner": "水原親憲",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "engoshageki",
+   "url": "senpo/engoshageki.html"
+  },
+  {
+   "name": "回山倒海",
+   "reading": "かいざんとうかい",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "突撃｜兵刃・継続",
+   "effect": "突撃・発動率35%。通常攻撃後、敵単体に兵刃104%を与え、2ターンの間、潰走94%（武勇依存、毎ターン持続ダメージ）を付与する。",
+   "owner": "甘粕景継",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "kaizantoukai",
+   "url": "senpo/kaizantoukai.html"
+  },
+  {
+   "name": "岐阜侍従",
+   "reading": "ぎふじじゅう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃・計略",
+   "effect": "能動・発動率35%。敵単体に兵刃148%と計略148%（知略依存）。自身の武勇・知略ともに対象より高い場合、ダメージ率が170%に上昇。",
+   "owner": "池田輝政",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "gifujijuu",
+   "url": "senpo/gifujijuu.html"
+  },
+  {
+   "name": "鬼玄蕃",
+   "reading": "おにげんば",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃・離反",
+   "effect": "能動・発動率30%。次に受けるダメージが30%上昇する代わりに、2ターンの間、離反18%を獲得。敵2〜3名に兵刃118%。",
+   "owner": "佐久間盛政",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "onigenba",
+   "url": "senpo/onigenba.html"
+  },
+  {
+   "name": "休養",
+   "reading": "きゅうよう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "受動｜回復",
+   "effect": "受動・発動率100%。戦闘中、毎ターン自身を回復100%。",
+   "owner": "吉川広家・岩城親隆",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "kyuuyou",
+   "url": "senpo/kyuuyou.html"
+  },
+  {
+   "name": "弓調馬服",
+   "reading": "きゅうちょうばふく",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜弱体",
+   "effect": "能動・発動率45%。2ターンの間、敵単体の武勇・知略の高い方を100低下。20%（武勇依存）で両方を低下。",
+   "owner": "山内一豊",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "kyuuchoubafuku",
+   "url": "senpo/kyuuchoubafuku.html"
+  },
+  {
+   "name": "警戒周到",
+   "reading": "けいかいしゅうとう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜防御",
+   "effect": "指揮・発動率100%。4ターン目まで、自軍2名の被ダメージが22%低下。",
+   "owner": "三枝昌貞",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "keikaishuutou",
+   "url": "senpo/keikaishuutou.html"
+  },
+  {
+   "name": "攻守兼備",
+   "reading": "こうしゅけんび",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃・防御",
+   "effect": "能動・発動率40%。敵単体に184%（武勇・知略の高い方依存）。1ターンの間、毎ターン最初に受ける異なるタイプの被ダメージが40%低下。",
+   "owner": "脇坂安治",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "koushukenbi",
+   "url": "senpo/koushukenbi.html"
+  },
+  {
+   "name": "甲州流軍学",
+   "reading": "こうしゅうりゅうぐんがく",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜計略・防御",
+   "effect": "能動・発動率35%。敵単体に計略186%（知略依存）。1ターンの間、友軍単体に鉄壁1回分を付与。",
+   "owner": "小幡景憲",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "koushuuryuugungaku",
+   "url": "senpo/koushuuryuugungaku.html"
+  },
+  {
+   "name": "参謀の助言",
+   "reading": "さんぼうのじょげん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜強化",
+   "effect": "指揮・発動率100%。戦闘中、自軍全体の武勇・知略が28上昇。",
+   "owner": "小山田茂誠",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "sanbounojogen",
+   "url": "senpo/sanbounojogen.html"
+  },
+  {
+   "name": "秋水一色",
+   "reading": "しゅうすいいっしょく",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜計略・強化",
+   "effect": "能動・発動率35%・準備1ターン。2ターンの間、自身と友軍単体の計略与ダメージが20%上昇。その後、敵2名に計略148%（知略依存）。",
+   "owner": "栗山善助",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "shuusuiisshoku",
+   "url": "senpo/shuusuiisshoku.html"
+  },
+  {
+   "name": "生死一顧",
+   "reading": "せいしいっこ",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜計略・挑発",
+   "effect": "能動・発動率50%。敵全体に計略56%（知略依存）を与え、1ターンの間、挑発を付与する。",
+   "owner": "鬼庭左月斎",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "seishiikko",
+   "url": "senpo/seishiikko.html"
+  },
+  {
+   "name": "先陣の勇",
+   "reading": "せんじんのゆう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃・制御",
+   "effect": "能動・発動率35%。敵単体に兵刃154%を与え、35%（速度差依存）で1ターンの間、威圧を付与。2ターンの間、自身の速度が20上昇。",
+   "owner": "下方貞清",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "senjinnoyuu",
+   "url": "senpo/senjinnoyuu.html"
+  },
+  {
+   "name": "先制先登",
+   "reading": "せんせいせんとう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃・強化",
+   "effect": "能動・発動率35%。敵2名に兵刃122%を与え、1ターンの間、先攻を獲得する。",
+   "owner": "坂井政尚",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "senseisentou",
+   "url": "senpo/senseisentou.html"
+  },
+  {
+   "name": "全力戦闘",
+   "reading": "ぜんりょくせんとう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "受動｜連撃",
+   "effect": "受動・発動率100%。5ターン目以降、戦闘終了まで自身が連撃70%を獲得する。",
+   "owner": "斎藤利三",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "zenryokusentou",
+   "url": "senpo/zenryokusentou.html"
+  },
+  {
+   "name": "槍の鈴",
+   "reading": "やりのすず",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "突撃｜兵刃・回復",
+   "effect": "突撃・発動率35%。通常攻撃後、敵単体に兵刃232%。3ターン目以降、追加で自身を回復54%（武勇依存）。",
+   "owner": "国司元相",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "yarinosuzu",
+   "url": "senpo/yarinosuzu.html"
+  },
+  {
+   "name": "槍弾正",
+   "reading": "やりだんじょう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃・制御",
+   "effect": "能動・発動率35%。敵単体に兵刃172%を与え、1ターンの間、無策を付与する。",
+   "owner": "保科正俊",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "yaridanjou",
+   "url": "senpo/yaridanjou.html"
+  },
+  {
+   "name": "奪気",
+   "reading": "だっき",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜弱体・強化",
+   "effect": "能動・発動率45%。敵2名の強化2つ解除。3ターンの間、自身の知略が28上昇。",
+   "owner": "仙石権兵衛",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "dakki",
+   "url": "senpo/dakki.html"
+  },
+  {
+   "name": "忠勤励行",
+   "reading": "ちゅうきんれいこう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃・強化",
+   "effect": "能動・発動率35%・準備1ターン。2ターンの間、自軍2名の兵刃与ダメージが15%上昇。その後、敵単体に兵刃296%。",
+   "owner": "大久保忠世",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "chuukinreikou",
+   "url": "senpo/chuukinreikou.html"
+  },
+  {
+   "name": "敵陣攪乱",
+   "reading": "てきじんかくらん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜計略・制御",
+   "effect": "能動・発動率35%。敵単体に計略146%（知略依存）を与え、1ターンの間、混乱を付与する。",
+   "owner": "新発田重家",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "tekijinkakuran",
+   "url": "senpo/tekijinkakuran.html"
+  },
+  {
+   "name": "鉄砲猛撃",
+   "reading": "てっぽうもうげき",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜計略・弱体",
+   "effect": "能動・発動率35%。敵2名に計略102%（知略依存）。2ターンの間、対象の与ダメージ12%低下。",
+   "owner": "鈴木重朝",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "teppoumougeki",
+   "url": "senpo/teppoumougeki.html"
+  },
+  {
+   "name": "殿軍奮戦",
+   "reading": "でんぐんふんせん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜挑発・弱体",
+   "effect": "能動・発動率55%。2ターンの間、敵単体に挑発または牽制を付与。対象が既に挑発・牽制のいずれかを持つ場合、2ターンの間、与ダメージが25%低下。両方を持つ場合は45%低下。",
+   "owner": "氏家卜全",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "dengunfunsen",
+   "url": "senpo/dengunfunsen.html"
+  },
+  {
+   "name": "百錬成鋼",
+   "reading": "ひゃくれんせいこう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "受動｜強化",
+   "effect": "受動・発動率100%。戦闘中、自身の武勇・知略・統率・速度が35上昇。",
+   "owner": "鳥居元忠",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "hyakurenseikou",
+   "url": "senpo/hyakurenseikou.html"
+  },
+  {
+   "name": "不意打ち",
+   "reading": "ふいうち",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜制御",
+   "effect": "能動・発動率45%・準備1ターン。敵2名に1〜2ターンの間（65%で2ターン）、無策または封撃をランダムに付与する。",
+   "owner": "池田せん",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "fuiuchi",
+   "url": "senpo/fuiuchi.html"
+  },
+  {
+   "name": "腹中鱗甲",
+   "reading": "ふくちゅうりんこう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "受動｜反撃",
+   "effect": "受動・発動率100%。戦闘中、反撃52%を獲得する。副将時は反撃62%。",
+   "owner": "結城秀康",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "fukuchuurinkou",
+   "url": "senpo/fukuchuurinkou.html"
+  },
+  {
+   "name": "奮戦",
+   "reading": "ふんせん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜連撃",
+   "effect": "能動・発動率35%。1ターンの間、自身が連撃を獲得するが、与ダメージが15%低下する。",
+   "owner": "太田牛一・福留親政",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "funsen",
+   "url": "senpo/funsen.html"
+  },
+  {
+   "name": "矢石飛交",
+   "reading": "しせきひこう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃",
+   "effect": "能動・発動率40%。敵単体に兵刃84%をランダムに2〜4回与える。",
+   "owner": "小山田信茂",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "search_aliases": [
+    "しせきひこう"
+   ],
+   "slug": "shisekihikou",
+   "url": "senpo/shisekihikou.html"
+  },
+  {
+   "name": "有備無患",
+   "reading": "ゆうびむかん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜回復",
+   "effect": "能動・発動率45%。自軍2名を回復108%（知略依存）。",
+   "owner": "蜂須賀家政",
+   "season": "S1",
+   "exchange": "",
+   "related_busho": [
+    {
+     "name": "蜂須賀小六",
+     "relation": "伝授元"
+    }
+   ],
+   "slug": "yuubimukan",
+   "url": "senpo/yuubimukan.html"
+  },
+  {
+   "name": "融通自在",
+   "reading": "ゆうずうじざい",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜強化（発動率）",
+   "effect": "能動・発動率45%。2ターンの間、友軍単体の能動戦法の発動率が12%上昇（最大2回重ねがけ可能）。",
+   "owner": "福原貞俊",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "yuuzuujizai",
+   "url": "senpo/yuuzuujizai.html"
+  },
+  {
+   "name": "妖怪退治",
+   "reading": "ようかいたいじ",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃・弱体",
+   "effect": "能動・発動率35%。敵単体の強化効果を1つ解除し、その後、兵刃256%を与える。",
+   "owner": "多田三八郎",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "youkaitaiji",
+   "url": "senpo/youkaitaiji.html"
+  },
+  {
+   "name": "祓除",
+   "reading": "ふつじょ",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜浄化・強化",
+   "effect": "能動・発動率45%。2ターンの間、自軍2名の武勇・知略・速度が24上昇し、弱体効果を2つ浄化する。",
+   "owner": "毛利輝元",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "search_aliases": [
+    "ばつじょ"
+   ],
+   "slug": "futsujo",
+   "url": "senpo/futsujo.html"
+  },
+  {
+   "name": "驍勇善戦",
+   "reading": "ぎょうゆうぜんせん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "能動｜兵刃・会心",
+   "effect": "能動・発動率35%・準備1ターン。2ターンの間、自身が会心40%を獲得し、敵単体に兵刃312%を与える。",
+   "owner": "磯野員昌",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "gyouyuuzensen",
+   "url": "senpo/gyouyuuzensen.html"
+  },
+  {
+   "name": "捨て身の義",
+   "reading": "すてみのぎ",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜強化・防御｜固有のみ",
+   "effect": "指揮・発動率100%。戦闘中、自身の統率が40上昇し、友軍複数の武勇・知略が20上昇。自身の兵力が20%低下するたびに、元の60%の効果で再発動（重ねがけ可能）。",
+   "owner": "鳥居元忠",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "suteminogi",
+   "url": "senpo/suteminogi.html"
+  },
+  {
+   "name": "懐柔",
+   "reading": "かいじゅう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜回復｜固有のみ",
+   "effect": "指揮・発動率100%。2ターン目から3ターンの間、自軍2〜3名に休養88%（知略依存、毎ターン回復）を付与する。",
+   "owner": "岩城親隆",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "kaijuu",
+   "url": "senpo/kaijuu.html"
+  },
+  {
+   "name": "後方支援",
+   "reading": "こうほうしえん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜強化｜固有のみ",
+   "effect": "指揮・発動率100%。戦闘中、自身の能動戦法の発動率が10%低下するが、友軍2名の与ダメージが18%上昇。この上昇効果は毎ターン40%で2%減少する。",
+   "owner": "毛利輝元",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "kouhoushien",
+   "url": "senpo/kouhoushien.html"
+  },
+  {
+   "name": "覇王の右筆",
+   "reading": "はおうのゆうひつ",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜兵刃｜固有のみ",
+   "effect": "指揮・発動率100%。友軍2名が通常攻撃した後、40%でその対象に兵刃126%を与える。",
+   "owner": "太田牛一",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "search_aliases": [
+    "はおうのうひつ"
+   ],
+   "slug": "haounouhitsu",
+   "url": "senpo/haounouhitsu.html"
+  },
+  {
+   "name": "荒切",
+   "reading": "あらきり",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "突撃｜連撃｜固有のみ",
+   "effect": "突撃・発動率35%。通常攻撃後、1ターンの間、連撃を獲得する。",
+   "owner": "福留親政",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "arakiri",
+   "url": "senpo/arakiri.html"
+  },
+  {
+   "name": "魚目混珠",
+   "reading": "ぎょもくこんしゅ",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "受動｜回復｜固有のみ",
+   "effect": "受動・発動率100%。戦闘中、自身は通常攻撃できず与ダメージが50%低下するが、毎ターン自身を回復212%する。",
+   "owner": "吉川広家",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "gyomokukonshu",
+   "url": "senpo/gyomokukonshu.html"
+  },
+  {
+   "name": "鈴鳴り",
+   "reading": "すずなり",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "受動｜兵刃｜固有のみ",
+   "effect": "受動・発動率100%。毎ターン66%で敵単体に兵刃210%。自軍の兵力が50%以下かつ敵軍より低い場合、発動率は元の50%に低下。",
+   "owner": "仙石権兵衛",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "suzunari",
+   "url": "senpo/suzunari.html"
+  },
+  {
+   "name": "岡山口奮迅",
+   "reading": "おかやまぐちふんじん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜防御・回避",
+   "effect": "指揮・発動率100%。3ターン目まで、自軍2〜3名に回避30%を付与する。",
+   "owner": "守備軍",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "okayamaguchifunjin",
+   "url": "senpo/okayamaguchifunjin.html"
+  },
+  {
+   "name": "薫兜赴義",
+   "reading": "くんとうふぎ",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜強化・洞察",
+   "effect": "指揮・発動率100%。3ターン目まで自軍が洞察を獲得。毎ターン自身の行動前に70%で、1ターンの間、連撃または乱舞50%を獲得する。",
+   "owner": "守備軍",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "kuntoufugi",
+   "url": "senpo/kuntoufugi.html"
+  },
+  {
+   "name": "五龍城忠弓",
+   "reading": "ごりゅうじょうちゅうきゅう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜制御・継続",
+   "effect": "指揮・発動率100%。2・4・6ターン目に敵単体へ、2ターンの間、回復不可と潰走60%（武勇依存、毎ターン持続ダメージ）を付与する。",
+   "owner": "守備軍",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "goryuujouchuukyuu",
+   "url": "senpo/goryuujouchuukyuu.html"
+  },
+  {
+   "name": "梅雪縦横",
+   "reading": "ばいせつじゅうおう",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜制御・継続",
+   "effect": "指揮・発動率100%。3・5ターン目に敵単体へ1ターンの間、混乱を付与。4ターン目に敵2〜3名へ2ターンの間、水攻め60%（知略依存、毎ターン持続ダメージ）を付与する。",
+   "owner": "守備軍",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "baisetsujuuou",
+   "url": "senpo/baisetsujuuou.html"
+  },
+  {
+   "name": "一鉄之守",
+   "reading": "いってつのまもり",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "指揮｜強化・必中",
+   "effect": "指揮・発動率100%。戦闘開始から3ターンの間、自軍2〜3名の武勇が40上昇し、必中を獲得する。",
+   "owner": "守備軍",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "ittetsunomamori",
+   "url": "senpo/ittetsunomamori.html"
+  },
+  {
+   "name": "犬山離弦",
+   "reading": "いぬやまりげん",
+   "categories": [
+    "A戦法"
+   ],
+   "classification": "受動｜制御（無策）",
+   "effect": "受動・発動率100%。ダメージを受けた際、30%でランダムな敵単体に1ターンの間、無策を付与する。",
+   "owner": "守備軍",
+   "season": "",
+   "exchange": "",
+   "related_busho": [],
+   "slug": "inuyamarigen",
+   "url": "senpo/inuyamarigen.html"
+  },
+  {
+   "name": "公方之太刀",
+   "reading": "くぼうのたち",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "指揮｜制御（実装前）",
+   "effect": "指揮・発動率100%。戦闘開始時、敵軍全体にそれぞれ剣圧3スタックを付与。対象が通常攻撃を行う時、45%で剣圧1スタックを消費し対象に兵刃ダメージ125%、33%で今回の通常攻撃を阻止。いずれかの敵軍武将の剣圧がすべて消費されるたび、自身の通常攻撃ダメージ+15%。大将技：敵軍全体の剣圧がすべて消費された時、2ターンの間、敵軍全体の与ダメージ-10%。",
+   "owner": "足利義輝",
+   "season": "",
+   "exchange": "",
+   "pre_release": true,
+   "related_busho": [
+    {
+     "name": "足利義輝",
+     "relation": "固有戦法"
+    }
+   ],
+   "slug": "kubounotachi",
+   "url": "senpo/kubounotachi.html"
+  },
+  {
+   "name": "天下静謐",
+   "reading": "てんかせいひつ",
+   "categories": [
+    "固有・伝授戦法"
+   ],
+   "classification": "能動｜回復（実装前）",
+   "effect": "能動・発動率40%（Lv10）。自軍複数2名の兵力を回復（回復率118%、武勇依存）。1ターンの間、対象のうち兵力が少ない1名の被ダメージ-16%（統率依存）。",
+   "owner": "足利義輝",
+   "season": "",
+   "exchange": "",
+   "pre_release": true,
+   "related_busho": [
+    {
+     "name": "足利義輝",
+     "relation": "伝授戦法"
+    }
+   ],
+   "slug": "tenkaseihitsu",
+   "url": "senpo/tenkaseihitsu.html"
+  }
+ ]
+}

@@ -512,7 +512,7 @@
   var p=(rate/100)*(prep||cooldown||rateDecay
    ?Math.min(1,expAct/Math.max(0.01,(rate/100)*turns)):1);
   /* 発動率補助 */
-  var auxM=eff.match(/発動確率\s*(\d+(?:\.\d+)?)%\s*(?:上昇|増加)/)||eff.match(/発動率\s*(\d+(?:\.\d+)?)%\s*(?:上昇|増加)/);
+  var auxM=eff.match(/発動(?:確率|率)(?:が|を)?\s*\+?(\d+(?:\.\d+)?)%\s*(?:上昇|増加)?/)||eff.match(/発動(?:確率|率)\s*\+(\d+(?:\.\d+)?)%/);
   if(auxM)out.aux+=parseFloat(auxM[1]);
   if(name==='一行三昧')out.aux=Math.max(out.aux,14);
   if(name==='甲斐弓騎兵')out.aux=Math.max(out.aux,8);

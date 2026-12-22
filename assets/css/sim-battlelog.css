@@ -59,3 +59,7 @@
 #sim-battlelog .bl-log-row,#sim-battlelog .bl-log-eff,#sim-battlelog .bl-event-row{flex-wrap:wrap;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 #sim-battlelog .bl-log-act,#sim-battlelog .bl-state-eff,#sim-battlelog .bl-eff-delta,#sim-battlelog .bl-eff-sub,#sim-battlelog .bl-eff-timing{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 #sim-battlelog .bl-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* 回復量の緑表記（2026-12-23 J指示）: 「回復量（回復後兵力）」の数値部分まで緑。
+   武将名・「兵力を回復」の文は対象側の色（自軍青・相手軍赤）。 */
+#sim-battlelog .bl-heal-num{color:var(--log-heal,#4ade80);font-weight:900}

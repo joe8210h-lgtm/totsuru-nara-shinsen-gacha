@@ -815,25 +815,31 @@
        兵損「[対象]は兵力を563（19437）損失」（括弧内は残兵）
        回復「[対象]733（8857）兵力を回復」（括弧内は回復後の兵力） */
     var who='<span class="bl-eff-who bl-'+(e.side==='自軍'?'own':'enemy')+'">['+esc(e.name)+']</span>';
-    /* 色分け（実ゲーム画像準拠）: 効果名・戦法名は付与側、兵損・回復の
-       数値・括弧内の残兵数は対象側（自軍青・相手軍赤）。 */
+    /* 色分け（実ゲーム画像準拠）: 効果名・戦法名は付与側、兵損の数値・
+       括弧内の残兵数は対象側（自軍青・相手軍赤）。
+       回復は「回復量（回復後兵力）」の数値部分まで緑（2026-12-23 J指示）。
+       武将名と「兵力を回復」の文は対象側の色のまま。 */
     var grantCls=(e.grantSide||x.side)==='自軍'?'bl-own':'bl-enemy';
     var targetCls=e.side==='自軍'?'bl-own':'bl-enemy';
     var remainHtml=typeof e.remain==='number'
      ?'（'+fmt(e.remain)+'）':'';
+    var healRemainHtml=typeof e.remain==='number'
+     ?'（<span class="bl-heal-num">'+fmt(e.remain)+'</span>）':'';
     if(e.kind==='buff'||e.kind==='debuff')
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +(e.tactic?'「'+esc(e.tactic)+'」による':'')
       +'「'+esc(e.text||(e.kind==='buff'?'強化付与':'弱体付与'))+'」効果を発動</span></div>';
     if(e.kind==='healFull')
-     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">0'
-      +remainHtml+'兵力を回復</span><span class="bl-eff-sub">兵力最大のため回復0</span></div>';
+     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
+      +'<span class="bl-heal-num">0</span>'
+      +healRemainHtml+'兵力を回復</span><span class="bl-eff-sub">兵力最大のため回復0</span></div>';
     if(e.kind==='loss')
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">は兵力を'
       +fmt(e.delta)+remainHtml+'損失</span></div>';
     return '<div class="bl-log-eff">'+who
-     +'<span class="bl-eff-delta '+targetCls+'">'+fmt(e.delta)
-     +remainHtml+'兵力を回復</span>'
+     +'<span class="bl-eff-delta '+targetCls+'">'
+     +'<span class="bl-heal-num">'+fmt(e.delta)+'</span>'
+     +healRemainHtml+'兵力を回復</span>'
      +'<span class="bl-eff-timing">ターン内回復（被ダメージ後）</span>'
      +'</div>';
    }).join('');
@@ -1437,7 +1443,7 @@
     +'<div class="bl-note">総合評価・総期待値は編成比較用の計算スコアです。相手編成を選ぶとシミュレーション勝率と対戦結果を表示します。</div></div>';
   }
   log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
-   +'<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
+   +'<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-heal-num">回復量は緑</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の逐次シミュレーション代表1戦（平均残兵に最も近い1戦）のログです。勝率・残兵は全試行の平均で、実戦の発動・対象は確率で変わります。割合の内訳は判定詳細へ。</div>';
   bindLogTabs(log);
  }

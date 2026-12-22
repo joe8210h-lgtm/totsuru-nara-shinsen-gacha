@@ -100,6 +100,11 @@
     能動は通常攻撃前、突撃は通常攻撃後。条件・周期発動の指揮等は
     静的効果と分け、能動と同じ行動前フェーズに置く。 */
  function linePhase(x){
+  if(x&&typeof x._phase==='number')return x._phase;
+  if(x&&x.prepEffect)return -1; /* 継続ダメージは準備期間（行動前） */
+  if(x&&x.extraLine==='counter')return 25; /* 反撃は通常攻撃の直前 */
+  if(x&&x.extraLine==='gun')return 45; /* 斉射は行動後 */
+  if(x&&x.extraLine==='guard')return 46; /* 守禦は斉射の後・回復前 */
   if(!x||x.what==='通常攻撃')return 30;
   var type=tacType(x.cls);
   if(/兵種|陣形/.test(type))return 0;
@@ -222,10 +227,14 @@
     var sides=[
      {label:'自軍',lines:ownTurns[t],mine:own,foe:enemy,foeLabel:'相手軍',
       taken:rt.takenEnemy,healed:rt.healedOwn,
+      counterTaken:rt.counterTakenEnemy||[],dotTaken:rt.dotTakenEnemy||[],
+      gunTaken:rt.gunTakenEnemy||[],gunHealed:rt.gunHealedOwn||[],
       divertedTotal:(rt.divertedOwn||[]).reduce(function(a,v){return a+v;},0),
       foeDivertedTotal:(rt.divertedEnemy||[]).reduce(function(a,v){return a+v;},0)},
      {label:'相手軍',lines:enemyTurns[t],mine:enemy,foe:own,foeLabel:'自軍',
       taken:rt.takenOwn,healed:rt.healedEnemy,
+      counterTaken:rt.counterTakenOwn||[],dotTaken:rt.dotTakenOwn||[],
+      gunTaken:rt.gunTakenOwn||[],gunHealed:rt.gunHealedEnemy||[],
       divertedTotal:(rt.divertedEnemy||[]).reduce(function(a,v){return a+v;},0),
       foeDivertedTotal:(rt.divertedOwn||[]).reduce(function(a,v){return a+v;},0)}];
     /* 発動サンプリング: 能動・突撃は発動率で発動ターンだけ大きく出す。
@@ -270,9 +279,17 @@
      sd._divLines=divLines;
      var foeDivLines=(sd.label==='自軍'?enemyTurns[t]:ownTurns[t])
       .filter(function(x){return x.diverted&&!x.dead;});
-     var takenTotal=sd.taken.reduce(function(a,v){return a+v;},0)
+     var takenGross=sd.taken.reduce(function(a,v){return a+v;},0)
       -(foeDivLines.length?Math.min(sd.foeDivertedTotal,
         sd.taken.reduce(function(a,v){return a+v;},0)):0);
+     /* 反撃（剣圧）・継続ダメージ（準備期間）・斉射は発生源とタイミングが
+        決まっているため、汎用配分から分離して専用行で表示する。
+        分離しないと義輝ブロック等へ即時ダメージとして誤帰属する。 */
+     var extraTaken=Math.min(takenGross,
+      sd.counterTaken.concat(sd.dotTaken,sd.gunTaken)
+       .reduce(function(a,v){return a+(v||0);},0));
+     sd._extraTaken=extraTaken;
+     var takenTotal=Math.max(0,takenGross-extraTaken);
      if(divLines.length&&sd.divertedTotal>0){
       var divAlloc=allocInt(sd.divertedTotal,divLines.map(function(x){return Math.max(1,x.fire||1);}));
       divLines.forEach(function(x,di){
@@ -313,7 +330,11 @@
       x._dmgTargets=pickTargets(sd.foe,x.tgFire||1,sd.label+'|'+x.name+'|'+x.what+'|'+t,
        x.tgPick,(sd.label==='自軍'?data.enemy:data.own).map(function(m){return m.stats||{};}));
      });
-     var healedTotal=sd.healed.reduce(function(a,v){return a+v;},0);
+     var healedGross=sd.healed.reduce(function(a,v){return a+v;},0);
+     var gunHealTotal=Math.min(healedGross,
+      sd.gunHealed.reduce(function(a,v){return a+(v||0);},0));
+     sd._gunHealTotal=gunHealTotal;
+     var healedTotal=Math.max(0,healedGross-gunHealTotal);
      var healLines=sd.lines.filter(function(x){return x.heal>0;});
      if(healedTotal>0&&!healLines.length&&sd.mine.length){
       /* 回復行が無い側へ回復総量が来る場合（守禦Lv5等の軍学能力）。
@@ -342,7 +363,52 @@
       x._healTotal=lineHeal[li];
      });
      sd._healLines=healLines;
-     sd._healedTotal=healedTotal;
+     sd._healedTotal=healedGross;
+    });
+    /* 専用行の生成と兵力反映。継続ダメージは準備期間（行動前）、
+       反撃は攻撃者の行動時、斉射・守禦は行動後（回復前）に置く。 */
+    function extraLine(sideLabel,name,what,cls,speed,extra){
+     var line={side:sideLabel,name:name,what:what,cls:cls||'',fire:0,heal:0,
+      rate:100,tgFire:1,tgHeal:1,speed:speed,effects:[],dmgTroops:0,
+      healTroops:0,seq:seq++,extraLine:extra};
+     return line;
+    }
+    sides.forEach(function(sd){
+     var foeTurns=sd.label==='自軍'?enemyTurns[t]:ownTurns[t];
+     function applyTaken(arr,what,cls,speed,extra,inFoeBlock){
+      (arr||[]).forEach(function(v,i){
+       var m=sd.foe[i];if(!m||!(v>0))return;
+       var delta=Math.min(v,m.remain);if(delta<1)return;
+       m.remain-=delta;m.taken+=delta;
+       var line=extraLine(inFoeBlock?sd.foeLabel:sd.label,
+        inFoeBlock?m.name:(sd.mine[0]||m).name,what,cls,speed,extra);
+       line.dmgSide=sd.label;line.dmgTroops=delta;line._extraApplied=true;
+       if(extra==='dot')line.prepEffect=true;
+       line.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,
+        delta:delta,remain:m.remain});
+       (inFoeBlock?foeTurns:sd.lines).push(line);
+       var credit=extra==='counter'
+        ?sd.mine.filter(function(y){return y.name==='足利義輝';})[0]
+        :sd.mine[0];
+       if(credit)credit.kills+=delta;
+      });
+     }
+     applyTaken(sd.dotTaken,'継続ダメージ','',999,'dot',true);
+     applyTaken(sd.counterTaken,'剣圧（反撃）','指揮',500,'counter',true);
+     sd._applyGun=function(){
+      applyTaken(sd.gunTaken,'斉射（軍学）','兵種',1,'gun',false);
+      var total=0;
+      var line=extraLine(sd.label,(sd.mine[0]||{}).name||'','守禦（軍学）','兵種',0,'guard');
+      (sd.gunHealed||[]).forEach(function(v,i){
+       var m=sd.mine[i];if(!m||!(v>0)||m.remain<=0)return;
+       var delta=Math.min(v,START_TROOPS-m.remain);if(delta<1)return;
+       m.remain+=delta;total+=delta;
+       line.effects.push({kind:'heal',side:sd.label,name:m.name,
+        delta:delta,remain:m.remain});
+      });
+      if(total>0){line.healTroops=total;line._extraApplied=true;
+       sd.lines.push(line);if(sd.mine[0])sd.mine[0].rescue+=total;}
+     };
     });
     var ordered=ownTurns[t].concat(enemyTurns[t]).slice()
      .sort(function(a,b){return (b.speed||0)-(a.speed||0)||a.seq-b.seq;});
@@ -350,8 +416,11 @@
        大将潰走の時点で戦闘終了。以降の行動行は表示しない。 */
     var routedMid=false;
     ordered.forEach(function(x){
-     if(routedMid){x.afterEnd=true;return;}
+     if(routedMid&&!x._extraApplied){x.afterEnd=true;return;}
      var sd0=x.side==='自軍'?sides[0]:sides[1];
+     if(x._extraApplied){
+      if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
+      return;}
      if(x.diverted&&x._divTotal>0){
       /* 混乱で味方へ逸れた通常攻撃の兵損。計算側（_battle.js）で
          自軍被ダメ総量へ入っている分を、ここで味方損失として表示する。 */
@@ -408,6 +477,9 @@
      if(actor)actor.kills+=x.dmgTroops;
      if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
     });
+    /* 斉射・守禦は両軍の行動後。斉射で大将が潰走したら回復しない。 */
+    sides.forEach(function(sd){if(sd._applyGun)sd._applyGun();});
+    if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
     /* 回復相: 欠員の大きい対象から人数分へ配分。兵力最大なら回復0表示。
        潰走後は回復も行わず、兵力0の武将は回復対象にしない（復活させない）。 */
     ordered.forEach(function(x){
@@ -639,7 +711,14 @@
     for(var t3=0;t3<8;t3++){
      if(seq[t3]==='prep'){turns[t3].push({side:side,name:p.name,what:tc.name,cls:tc.cls||'',fire:0,heal:0,rate:tc.rate||0,tgFire:tc.tgFire||1,tgHeal:tc.tgHeal||1,speed:(p.stats||{})['速度']||0,prepPhase:true});continue;}
      if(!w[t3]&&seq[t3]!=='cooldown')continue;
-     var f=(tc===permRen?0:(tc.fire||0)*fireScale*w[t3]/sum),h=(tc.heal||0)*healScale*w[t3]/sum;
+     /* 剣圧（公方之太刀）は付与のみで即時ダメージが無いため、
+        義輝ブロックへ兵損配分を付けない。反撃は敵の通常攻撃時の
+        イベント行で表示する（2026-12-23 J指摘）。 */
+     /* 指揮・受動・兵種・陣形の常時効果は開始前適用のため、その行へ
+        兵損を付けると戦法ダメージに見える。継続ダメージ（dot）を持つ
+        もの以外は兵損配分を付けず、総量は能動・通常攻撃側へ寄せる。 */
+     var f=(tc===permRen||tc.counterOnly
+      ||(isStaticTac(tc.cls)&&!(tc.dot>0))?0:(tc.fire||0)*fireScale*w[t3]/sum),h=(tc.heal||0)*healScale*w[t3]/sum;
      var specs=tc.effectSpec||tc.supportSpec||[];
      var specNow=specs.some(function(sp){
       if(t3<(sp.minTurn||0))return false;
@@ -651,9 +730,16 @@
       if(sp.staticSupport&&t3>(sp.minTurn||0))return false;
       return true;});
      /* 能動・突撃は寄与推定が小さくても毎ターン行を出し、発動／不発を記載する。
-        行が無いと合戦結果の発動回数からも消えて不具合に見える。 */
-     if(f>5||h>5||(tc.ctrl||0)>5||(tc.support||0)>5||(tc.def||0)>5||specNow||isActiveTac(tc.cls))
-      turns[t3].push({side:side,name:p.name,what:tc.name,cls:tc.cls||'',fire:f,heal:h,ctrl:tc.ctrl||0,def:tc.def||0,support:tc.support||0,effectSpec:specs,supportSpec:specs,rate:tc.rate||0,tgFire:tc.tgFire||1,tgHeal:tc.tgHeal||1,tgPick:tc.tgPick||'',tgHealSelf:tc.tgHealSelf||0,tgHealExcludeSelf:tc.tgHealExcludeSelf||0,conditional:!!tc.conditional,speed:(p.stats||{})['速度']||0,actBoost:actBoost,
+        行が無いと合戦結果の発動回数からも消えて不具合に見える。
+        指揮・受動・兵種・陣形の常時効果は開始前に適用済みのため、
+        毎ターンの兵損・回復が無い支援のみの戦法は初回ターンだけ出す
+        （毎ターン発動しているように見える表示の是正）。剣圧付与も
+        ターン1だけ出す。 */
+     var staticOnly=isStaticTac(tc.cls)&&f<=5&&h<=5&&(tc.ctrl||0)<=5;
+     if(tc.counterOnly?true
+      :staticOnly?(t3===0||specNow)
+      :(f>5||h>5||(tc.ctrl||0)>5||(tc.support||0)>5||(tc.def||0)>5||specNow||isActiveTac(tc.cls)))
+      turns[t3].push({side:side,name:p.name,what:tc.name,cls:tc.cls||'',fire:f,heal:h,ctrl:tc.ctrl||0,def:tc.def||0,support:tc.support||0,effectSpec:specs,supportSpec:specs,rate:tc.rate||0,tgFire:tc.tgFire||1,tgHeal:tc.tgHeal||1,tgPick:tc.tgPick||'',tgHealSelf:tc.tgHealSelf||0,tgHealExcludeSelf:tc.tgHealExcludeSelf||0,conditional:!!tc.conditional,counterOnly:!!tc.counterOnly,speed:(p.stats||{})['速度']||0,actBoost:actBoost,
        cooldownPhase:seq[t3]==='cooldown',
        inactive:seq[t3]!=='on'});
     }
@@ -675,13 +761,15 @@
  }
  function chipOf(x){
   var type=(x.cls||'').split('｜')[0].replace(/（.*?）/g,'');
-  return '<span class="bl-chip bl-kind-'+kindOf(x)+'">'+(type?'<i>'+esc(type)+'</i>':'')+esc(x.what)+'</span>';
+  /* 戦法名・分類は発動側の色（自軍青・相手軍赤）。実ゲーム画像準拠。 */
+  var sideCls=(x.dmgSide||x.side)==='自軍'?'bl-chip-own':'bl-chip-enemy';
+  return '<span class="bl-chip '+sideCls+'">'+(type?'<i>'+esc(type)+'</i>':'')+esc(x.what)+'</span>';
  }
  function warlordBlock(name,side,lines,turnIndex){
   var src=imgOf(name);
   var img=src?'<img src="'+esc(src)+'" data-b64="'+esc(src)+'.b64" alt="'+esc(name)+'" width="30" height="30" loading="lazy" decoding="async">':'';
-  var snap=(lines[0]&&lines[0]._snap)||null;
-  var speed=Math.max.apply(null,lines.map(function(x){return x.speed||0;}).concat([0]));
+  var snap=(lines.filter(function(x){return x._snap;})[0]||{})._snap||null;
+  var speed=Math.max.apply(null,lines.filter(function(x){return !x.extraLine;}).map(function(x){return x.speed||0;}).concat([0]));
   var seenDead=false;
   var rows=lines.map(function(x){
    if(x.dead&&x.stateEffect)return '';
@@ -700,37 +788,67 @@
      :x.blockedBy?x.blockedBy+'で不発'
      :(x.cooldownPhase?'再発動不可で不発':'確率により不発');
     actCls='bl-act-off';}
+   else if(x.extraLine){
+    act=x.extraLine==='counter'?'反撃（剣圧を消費）'
+     :x.extraLine==='dot'?'準備期間の継続ダメージ'
+     :x.extraLine==='gun'?'斉射（行動後）':'守禦（行動後・回復）';
+    actCls='bl-act-on '+(x.dmgSide==='自軍'||side==='own'?'bl-own':'bl-enemy');}
+   else if(x.counterOnly){
+    /* 公方之太刀は開始時に剣圧を付与するだけで即時ダメージは無い。
+       2ターン目以降は付与済みであることと消費条件を明示する。 */
+    act=turnIndex===0?'剣圧を付与（相手全体に3スタック）'
+     :'剣圧付与済み（残スタックは相手の通常攻撃で消費）';
+    actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    else if(isStaticTac(x.cls)){
     /* 回復を含む常時戦法は、回復が戦闘開始前発動と読めないようラベルを分ける。
        付与（統率上昇・回生付与等）は開始前、回復数値はターン内被ダメージ後。 */
     var hasHeal=(x.heal||0)>0||(x.effects||[]).some(function(e){return e.kind==='heal'||e.kind==='healFull';});
-    act=(x.conditional?'条件発動（常時）':hasHeal?'常時効果（回復はターン内）':(turnIndex===0?'戦闘開始前に適用済み':'常時効果（適用中）'));
-    actCls='bl-act-on bl-kind-buff';}
-   else{act='発動'+(x.rate&&x.rate<100?'　発動確率「'+Number(x.rate).toFixed(2)+'%」':'');actCls='bl-act-on bl-kind-'+kindOf(x);}
+    act=(x.conditional?'条件を満たす間、効果が適用中'
+     :hasHeal?'常時効果が適用中（回復は被ダメージ後）'
+     :(turnIndex===0?'常時効果を適用済み（戦闘開始前）':'常時効果が適用中'));
+    actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
+   else{act='発動'+(x.rate&&x.rate<100?'　発動確率「'+Number(x.rate).toFixed(2)+'%」':'');actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    var eff=(x.dead?[]:(x.effects||[])).map(function(e){
     /* 実ゲーム文型（NPC攻城ログ動画で確認）:
        バフ・デバフ「[対象]「戦法」による「効果」効果を発動」
        兵損「[対象]は兵力を563（19437）損失」（括弧内は残兵）
        回復「[対象]733（8857）兵力を回復」（括弧内は回復後の兵力） */
     var who='<span class="bl-eff-who bl-'+(e.side==='自軍'?'own':'enemy')+'">['+esc(e.name)+']</span>';
+    /* 色分け（実ゲーム画像準拠）: 効果名・戦法名は付与側、兵損・回復の
+       数値は対象側（自軍青・相手軍赤）、括弧内の残兵数は黒。 */
+    var grantCls=(e.grantSide||x.side)==='自軍'?'bl-own':'bl-enemy';
+    var targetCls=e.side==='自軍'?'bl-own':'bl-enemy';
+    var remainHtml=typeof e.remain==='number'
+     ?'（<span class="bl-remain-black">'+fmt(e.remain)+'</span>）':'';
     if(e.kind==='buff'||e.kind==='debuff')
-     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta bl-eff-'+e.kind+'">'
+     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +(e.tactic?'「'+esc(e.tactic)+'」による':'')
       +'「'+esc(e.text||(e.kind==='buff'?'強化付与':'弱体付与'))+'」効果を発動</span></div>';
     if(e.kind==='healFull')
-     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta bl-eff-heal">0（'
-      +fmt(e.remain)+'）兵力を回復</span><span class="bl-eff-sub">兵力最大のため回復0</span></div>';
+     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">0'
+      +remainHtml+'兵力を回復</span><span class="bl-eff-sub">兵力最大のため回復0</span></div>';
     if(e.kind==='loss')
-     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta bl-eff-loss">は兵力を'
-      +fmt(e.delta)+(typeof e.remain==='number'?'（'+fmt(e.remain)+'）':'')+'損失</span></div>';
+     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">は兵力を'
+      +fmt(e.delta)+remainHtml+'損失</span></div>';
     return '<div class="bl-log-eff">'+who
-     +'<span class="bl-eff-delta bl-eff-heal">'+fmt(e.delta)
-     +(typeof e.remain==='number'?'（'+fmt(e.remain)+'）':'')+'兵力を回復</span>'
+     +'<span class="bl-eff-delta '+targetCls+'">'+fmt(e.delta)
+     +remainHtml+'兵力を回復</span>'
      +'<span class="bl-eff-timing">ターン内回復（被ダメージ後）</span>'
      +'</div>';
    }).join('');
-   if(x.stateEffect)return '<div class="bl-log-row"><span class="bl-prep-label">準備期間</span><span class="bl-state-eff">'+esc(x.stateEffect)+'</span></div>';
-   return '<div class="bl-log-row">'+(x.what==='通常攻撃'?'':chipOf(x))
+   if(x.stateEffect){
+    var parts=x.stateParts&&x.stateParts.length?x.stateParts
+     :[{text:x.stateEffect,grantSide:x.side}];
+    var partsHtml=parts.map(function(pt){
+     var gCls=pt.grantSide==='自軍'?'bl-own':'bl-enemy';
+     var txt=esc(pt.text).replace(/\[([^\]]+)\]/g,function(m,nm){
+      return '<span class="'+(side==='own'?'bl-own':'bl-enemy')+'">['+nm+']</span>';});
+     return '<span class="bl-state-eff '+gCls+'">'+txt+'</span>';
+    }).join('<span class="bl-state-sep">／</span>');
+    return '<div class="bl-log-row"><span class="bl-prep-label">準備期間</span>'+partsHtml+'</div>';}
+   if(x.eventText)return '<div class="bl-log-row bl-event-row">'+x.eventText+'</div>';
+   return '<div class="bl-log-row">'+(x.prepEffect?'<span class="bl-prep-label">準備期間</span>':'')
+    +(x.what==='通常攻撃'?'':chipOf(x))
     +'<span class="bl-log-act '+actCls+'">'+act+'</span></div>'+eff;
   }).join('');
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img
@@ -741,29 +859,57 @@
  }
  function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex,events){
   var all=lines.concat(enemyLines).filter(function(x){return !x.afterEnd;});
-  var tf=all.filter(function(x){return x.side==='自軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
-  var ef=all.filter(function(x){return x.side==='相手軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
+  var tf=all.filter(function(x){return (x.dmgSide||x.side)==='自軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
+  var ef=all.filter(function(x){return (x.dmgSide||x.side)==='相手軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
   var groups={},order=[];
   all.forEach(function(x){
    var k=x.side+'|'+x.name;
    if(!groups[k]){groups[k]={name:x.name,side:x.side==='自軍'?'own':'enemy',lines:[],total:0};order.push(groups[k]);}
    groups[k].lines.push(x);groups[k].total+=x.fire+x.heal;
   });
+  /* 剣圧イベントはターン冒頭へまとめず、起きた武将のブロックへ付ける。
+     付与は義輝ブロック、反撃・阻止・洞察・消失は対象（攻撃者）ブロック、
+     枯渇ボーナス・大将技は義輝ブロック、与ダメージ低下は対象ブロック。
+     色: 武将名と兵損数値は対象側、戦法名・効果名は付与側。 */
+  var sideMap={};
+  all.forEach(function(x){sideMap[x.name]=x.side==='自軍'?'own':'enemy';
+   (x.effects||[]).forEach(function(e){if(e.name&&!sideMap[e.name])sideMap[e.name]=e.side==='自軍'?'own':'enemy';});});
+  (events||[]).forEach(function(e,ei){
+   var m=e.match(/^\[([^\]]+)\]/);if(!m)return;
+   var target=m[1],targetSide=sideMap[target];
+   var isGrant=/剣圧3スタック付与|「公方之太刀」による「剣圧」/.test(e);
+   var isYoshiSelf=target==='足利義輝';
+   var grantSide=isYoshiSelf?targetSide:(targetSide==='own'?'enemy':'own');
+   var blockName=isGrant||isYoshiSelf?'足利義輝':target;
+   var blockSide=isGrant||isYoshiSelf?grantSide:targetSide;
+   if(!blockSide)return;
+   var key=(blockSide==='own'?'自軍':'相手軍')+'|'+blockName;
+   if(!groups[key]){
+    groups[key]={name:blockName,side:blockSide,lines:[],total:0};
+    order.push(groups[key]);}
+   var text=e.replace(/（約\d+兵の損失、残(\d+)）/,'（残$1スタック）');
+   var html=esc(text)
+    .replace(/\[([^\]]+)\]/g,function(mm,nm){
+     var sd=sideMap[nm]||targetSide;
+     return '<span class="bl-'+sd+'">['+nm+']</span>';})
+    .replace(/「(公方之太刀|剣圧|与ダメージ低下)」/g,
+     '<span class="bl-'+grantSide+'">「$1」</span>')
+    .replace(/(剣圧3スタック付与|通常攻撃ダメージ\d+%上昇|与ダメージ\d+\.\d+%低下)/g,
+     '<span class="bl-'+grantSide+'">$1</span>');
+   var phase=isGrant?11:/通常攻撃を阻止|封撃が無効|兵刃ダメージ125%|効果が消失/.test(e)?24
+    :isYoshiSelf?31:33;
+   groups[key].lines.push({side:blockSide==='own'?'自軍':'相手軍',name:blockName,
+    what:'剣圧イベント',cls:'',fire:0,heal:0,speed:0,eventText:html,
+    _phase:phase,seq:1000+ei,effects:[]});
+  });
   order.sort(function(a,b){return Math.max.apply(null,b.lines.map(function(x){return x.speed||0;}))-Math.max.apply(null,a.lines.map(function(x){return x.speed||0;}));});
   order.forEach(function(g){g.lines.sort(function(a,b){
    return linePhase(a)-linePhase(b)||(a.seq||0)-(b.seq||0);});});
   var prepNote=(turnIndex===0&&all.some(function(x){return isStaticTac(x.cls);}))
    ?'<div class="bl-note bl-prep-note">指揮・受動・兵種・陣形の常時効果は、ターン1の行動前に同時適用済みです。表示順は発動順ではなく、与ダメージ上昇などのバフは加算されます。回復数値はターン内の被ダメージ後に発生します。</div>':'';
-  var sideMap={};
-  all.forEach(function(x){sideMap[x.name]=x.side==='自軍'?'own':'enemy';
-   (x.effs||[]).forEach(function(e){if(e.name&&!sideMap[e.name])sideMap[e.name]=e.side==='自軍'?'own':'enemy';});});
-  var eventHtml=(events&&events.length)?events.map(function(e){
-   var html=esc(e).replace(/\[([^\]]+)\]/g,function(m,name){
-    var side=sideMap[name];return side?'<span class="bl-'+side+'">['+name+']</span>':m;});
-   return '<div class="bl-note bl-yoshi-event">'+html+'</div>';}).join(''):'';
   return '<div class="bl-turn-sum"><span class="bl-own">自軍</span>与ダメ <b class="bl-num-fire">約'+fmt(tf)+'兵</b>'
    +(hasEnemy?'　<span class="bl-enemy">相手軍</span>与ダメ <b class="bl-num-fire">約'+fmt(ef)+'兵</b>':'')
-   +'</div>'+prepNote+eventHtml
+   +'</div>'+prepNote
    +(order.length?order.map(function(g){return warlordBlock(g.name,g.side,g.lines,turnIndex);}).join('')
      :'<div class="bl-note">このターンの発動はありません。</div>')
    +(remain&&remain.ended?'<div class="bl-note bl-end-note">大将潰走のため、この時点で戦闘終了。</div>':'');
@@ -779,7 +925,7 @@
   function permanent(list,sideCls){
    return (list||[]).map(function(p){
     var ts=(p.tacs||[]).filter(function(t){return isStaticTac(t.cls);})
-     .map(function(t){return '<span class="bl-doc-tacname">「'+esc(t.name)+'」</span>';});
+     .map(function(t){return '<span class="bl-doc-tacname '+sideCls+'">「'+esc(t.name)+'」</span>';});
     return ts.length?'<span class="bl-doc-unit"><span class="bl-doc-warlord '+sideCls+'">'+esc(p.name)+'</span>'+ts.join('')+'</span>':'';
    }).filter(Boolean).join('<span class="bl-doc-sep">／</span>');
   }
@@ -1061,7 +1207,7 @@
         if(!rows.some(function(b){
          return b.kind===kind&&b.side===pcfg.label&&b.name===n
           &&b.text.replace(/^通常攻撃不可/,'封撃').replace(/^能動発動阻止/,'無策')===canonText;})){
-         var row={kind:kind,side:pcfg.label,name:n,text:text,tactic:x.what};
+         var row={kind:kind,side:pcfg.label,name:n,text:text,tactic:x.what,grantSide:ownLabel};
          rows.push(row);
          /* デバフ付与後の効果は次ターンから発動する行として対象武将へ出す。
             常時効果は付与行自体が継続表示のため対象外。 */
@@ -1084,10 +1230,10 @@
           var durBuff=durB?parseInt(durB[1],10):1;
           var buffText=text.replace(/付与.*$/,'')+'継続中';
           for(var db=1;db<=durBuff;db++){
-           if(t+db<8)pendingState.push({turn:t+db,side:pcfg.label,name:n,text:buffText,state:'',kind:'buff',grantTurn:t,grantLine:x,item:buffText.replace(/継続中$/,'')});
+           if(t+db<8)pendingState.push({turn:t+db,side:pcfg.label,name:n,text:buffText,state:'',kind:'buff',grantTurn:t,grantLine:x,grantSide:ownLabel,item:buffText.replace(/継続中$/,'')});
           }
           /* 実ゲーム文型「[対象]「効果」効果が消失」を持続終了の翌ターンへ */
-          if(t+durBuff+1<8)pendingState.push({turn:t+durBuff+1,side:pcfg.label,name:n,
+          if(t+durBuff+1<8)pendingState.push({turn:t+durBuff+1,side:pcfg.label,name:n,grantSide:ownLabel,
            text:'['+n+']「'+buffText.replace(/継続中$/,'').replace(/（.*?）/g,'')+'」効果が消失',
            state:'',kind:'buff',grantTurn:t,grantLine:x,item:buffText.replace(/継続中$/,'')});
          }
@@ -1100,10 +1246,10 @@
           var effText=stateName?STATE_EFFECT_TEXT[stateName]
            :text.replace(/付与.*$/,'')+'継続中';
           for(var dd=1;dd<=dur;dd++){
-           if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText,state:stateName||'',kind:'debuff',grantTurn:t,grantLine:x,
+           if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText,state:stateName||'',kind:'debuff',grantTurn:t,grantLine:x,grantSide:ownLabel,
             item:stateName||text.replace(/付与.*$/,'').replace(/（.*?）/g,'')});
           }
-          if(t+dur+1<8)pendingState.push({turn:t+dur+1,side:pcfg.label,name:n,
+          if(t+dur+1<8)pendingState.push({turn:t+dur+1,side:pcfg.label,name:n,grantSide:ownLabel,
            text:'['+n+']「'+(stateName||text.replace(/付与.*$/,'').replace(/（.*?）/g,''))+'」効果が消失',
            state:'',kind:'debuff',grantTurn:t,grantLine:x,
            item:stateName||text.replace(/付与.*$/,'').replace(/（.*?）/g,'')});
@@ -1200,9 +1346,11 @@
   var stateGroups={},stateOrder=[];
   pendingState.forEach(function(p){
    var key=p.turn+'|'+p.side+'|'+p.name;
-   if(!stateGroups[key]){stateGroups[key]={turn:p.turn,side:p.side,name:p.name,texts:[]};
+   if(!stateGroups[key]){stateGroups[key]={turn:p.turn,side:p.side,name:p.name,texts:[],parts:[]};
     stateOrder.push(stateGroups[key]);}
-   if(stateGroups[key].texts.indexOf(p.text)<0)stateGroups[key].texts.push(p.text);
+   if(stateGroups[key].texts.indexOf(p.text)<0){
+    stateGroups[key].texts.push(p.text);
+    stateGroups[key].parts.push({text:p.text,grantSide:p.grantSide||p.side});}
   });
   stateOrder.forEach(function(g){
    var turns=g.side==='自軍'?ownTurns:enemyTurns;
@@ -1210,7 +1358,7 @@
    var mem=(members||[]).filter(function(m){return m.name===g.name;})[0];
    turns[g.turn].push({side:g.side,name:g.name,what:'状態効果',cls:'',fire:0,heal:0,
     rate:100,tgFire:1,tgHeal:1,speed:mem&&mem.stats?mem.stats['速度']||0:0,
-    stateEffect:g.texts.join('／'),effects:[]});
+    stateEffect:g.texts.join('／'),stateParts:g.parts,effects:[]});
   });
  }
  var lastSig='';
@@ -1273,7 +1421,7 @@
     +'<div class="bl-note">総合評価・総期待値は編成比較用の計算スコアです。相手編成を選ぶとシミュレーション勝率と対戦結果を表示します。</div></div>';
   }
   log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
-   +'<div class="bl-legend"><span class="bl-own">■自軍</span><span class="bl-enemy">■相手軍</span><span class="bl-eff-loss">−損失</span><span class="bl-eff-heal">+回復</span><span class="bl-kind-ctrl-txt">制御</span><span class="bl-kind-buff-txt">強化</span><span class="bl-kind-debuff-txt">弱体・制御</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
+   +'<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-remain-black">残兵数は黒</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の逐次シミュレーション代表1戦（平均残兵に最も近い1戦）のログです。勝率・残兵は全試行の平均で、実戦の発動・対象は確率で変わります。割合の内訳は判定詳細へ。</div>';
   bindLogTabs(log);
  }

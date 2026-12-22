@@ -38,3 +38,16 @@
    効果行は文全体が1文のため、太字の数値強調は兵損・回復側へ寄せる。 */
 .bl-prep-label{flex:0 0 auto;padding:0 7px;border-radius:4px;background:rgba(148,163,184,.22);color:#cbd5e1;font-size:11px;font-weight:800;white-space:nowrap}
 .bl-eff-delta.bl-eff-buff,.bl-eff-delta.bl-eff-debuff{font-weight:700;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+/* 色分け統一（2026-12-23 J指示・実ゲーム画像準拠）:
+   自軍の武将名・戦法・効果・兵損は青、相手軍は赤。
+   効果名は付与側、兵損・回復数値は対象側、残兵数は黒。 */
+.bl-chip.bl-chip-own{border-color:rgba(56,189,248,.7);background:rgba(56,189,248,.12);color:var(--log-own)}
+.bl-chip.bl-chip-own i{background:#0284c7;color:#e0f2fe}
+.bl-chip.bl-chip-enemy{border-color:rgba(248,113,113,.7);background:rgba(248,113,113,.12);color:var(--log-enemy)}
+.bl-chip.bl-chip-enemy i{background:#b91c1c;color:#fee2e2}
+.bl-remain-black{color:#000;background:#e8e2d0;border-radius:4px;padding:0 4px;font-weight:900}
+.bl-state-eff.bl-own{color:var(--log-own)}
+.bl-state-eff.bl-enemy{color:var(--log-enemy)}
+.bl-doc-tacname.bl-own{color:var(--log-own)}
+.bl-doc-tacname.bl-enemy{color:var(--log-enemy)}
+.bl-event-row{font-weight:700}

@@ -452,6 +452,18 @@
    return out;
   }
   if(!eff)return out;
+  /* 公方之太刀は戦闘開始時に剣圧を付与するだけで即時ダメージは無い。
+     反撃125%は敵の通常攻撃時に剣圧消費で発生するため、寄与は
+     期待反撃分（約900%・対象は通常攻撃者1名）として持ち、
+     ログ配分では counterOnly として義輝ブロックへ兵損行を出さない
+     （2026-12-23 J指摘。従来は125%×8ターン×敵3名で膨らみ、
+     1ターン目の即時ダメージとして表示されていた）。 */
+  if(name==='公方之太刀'){
+   out.rate=100;out.prep=0;out.cooldown=0;out.rateDecay=0;out.rateDecayMax=0;
+   out.fire=900;out.ctrl=2.2;out.tgFire=1;out.counterOnly=1;
+   out.supportSpec=[];out.effectSpec=[];
+   return out;
+  }
   var rateM=effBase.match(/発動率\s*(\d+(?:\.\d+)?)%/)||effBase.match(/発動確率\s*(\d+(?:\.\d+)?)%/);
   var rate=rateM?parseFloat(rateM[1]):(/指揮|受動|兵種|陣形/.test(cls)?100:/突撃/.test(cls)?30:35);
   var prepM=effBase.match(/準備\s*(\d+)\s*ターン/);
@@ -565,6 +577,13 @@
     var pctHeal=/回復(?:率)?\s*$|回復（\s*$|休養\s*$|救援\s*$/.test(pre)
      ||(/回復/.test(pre)&&!/兵刃|計略/.test(pre));
     var pctDmg=/(?:兵刃|計略)(?:ダメージ)?\s*$|ダメージ（\s*$|各\s*$/.test(pre);
+    /* 与ダメージ+15%等のバフ%は直接ダメージではない。火力寄与へ
+       入れると指揮・受動の開始前適用行に兵損が付き、発動タイミングが
+       食い違う（公方之太刀と同種、2026-12-23点検）。支援寄与は
+       文単位で計上済みのため、ここでは火力へ入れない。 */
+    var pctBuff=/(?:与ダメージ|与ダメ|通常攻撃ダメージ|ダメージ率|被ダメージ|被ダメ)[^%]{0,4}[+＋\-−]$/.test(pre)
+     ||/(?:武勇|知略|統率|速度|会心|奇策)[^%]{0,6}(?:上昇|増加)$/.test(pre);
+    if(pctBuff&&!pctDmg)return;
     if(pctHeal&&isHeal){out.heal+=p*span*v*tgHealC;return;}
     if(pctDmg&&isDmg){
      if(isDot){out.dot+=p*span*v*tgFireC*Math.max(1,dur/2);}
@@ -869,10 +888,10 @@
     window.__simBattleData={
      own:per.map(function(p){return {name:p.x.s.name,totsu:p.x.s.totsu||0,heishu:st.heishu||'',role:p.role,
       stats:p.x.b.stats,speed:p.speed,v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:p.tacs.map(function(t){return {kind:t.kind,name:t.name,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional};})};}),
+      tacs:p.tacs.map(function(t){return {kind:t.kind,name:t.name,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly};})};}),
      enemy:enemyPer?enemyPer.map(function(p){return {name:p.name,totsu:p.totsu,heishu:p.heishu,stats:p.stats,
       v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:p.tacs.map(function(t){return {kind:t.kind,name:t.name,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional};})};}):null
+      tacs:p.tacs.map(function(t){return {kind:t.kind,name:t.name,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly};})};}):null
     };
    }catch(e){}
    panel.innerHTML='<h3>武将別期待値（計算上の寄与目安）</h3>'

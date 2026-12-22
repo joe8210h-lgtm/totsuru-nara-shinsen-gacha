@@ -40,12 +40,11 @@
 .bl-eff-delta.bl-eff-buff,.bl-eff-delta.bl-eff-debuff{font-weight:700;font-size:13px;white-space:normal;overflow-wrap:anywhere}
 /* 色分け統一（2026-12-23 J指示・実ゲーム画像準拠）:
    自軍の武将名・戦法・効果・兵損は青、相手軍は赤。
-   効果名は付与側、兵損・回復数値は対象側、残兵数は黒。 */
+   効果名は付与側、兵損・回復数値は対象側、残兵数は対象側の色。 */
 .bl-chip.bl-chip-own{border-color:rgba(56,189,248,.7);background:rgba(56,189,248,.12);color:var(--log-own)}
 .bl-chip.bl-chip-own i{background:#0284c7;color:#e0f2fe}
 .bl-chip.bl-chip-enemy{border-color:rgba(248,113,113,.7);background:rgba(248,113,113,.12);color:var(--log-enemy)}
 .bl-chip.bl-chip-enemy i{background:#b91c1c;color:#fee2e2}
-.bl-remain-black{color:#000;font-weight:900}
 .bl-state-eff.bl-own{color:var(--log-own)}
 .bl-state-eff.bl-enemy{color:var(--log-enemy)}
 .bl-doc-tacname.bl-own{color:var(--log-own)}
@@ -60,4 +59,3 @@
 #sim-battlelog .bl-log-row,#sim-battlelog .bl-log-eff,#sim-battlelog .bl-event-row{flex-wrap:wrap;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 #sim-battlelog .bl-log-act,#sim-battlelog .bl-state-eff,#sim-battlelog .bl-eff-delta,#sim-battlelog .bl-eff-sub,#sim-battlelog .bl-eff-timing{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 #sim-battlelog .bl-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.bl-remain-black{color:#000;background:radial-gradient(ellipse at center,rgba(232,226,208,.88) 0,rgba(232,226,208,.55) 55%,rgba(232,226,208,0) 78%);border:none;border-radius:0;padding:0;font-weight:900}

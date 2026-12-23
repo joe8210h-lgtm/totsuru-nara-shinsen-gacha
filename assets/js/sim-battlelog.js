@@ -1337,6 +1337,8 @@
  function annotateEffects(data,ownTurns,enemyTurns){
   annotateEffects._resistUsed={};
   var cumulativeSelections={}; /* 鬼義重: 対象ごとの累計選択回数 */
+  var activationCounts={}; /* 専横専断: 戦法ごとの発動回数（3回目ごと判定） */
+  var onceShown={}; /* 伊賀忍者: 密報全消費後の疲弊など1回限りの付与 */
   var pendingState=[]; /* 付与→次ターン以降の効果行（実ゲームログ文法） */
   var purifyEvents=[]; /* 浄化・洞察は両軍の付与が出揃ってから処理する */
   [[data.own,data.enemy,ownTurns,'自軍','相手軍'],
@@ -1355,7 +1357,13 @@
       var active=p.turn===t
        ||(p.grantTurn===t&&p.grantSide===ownLabel&&p.grantLine
         &&lines.indexOf(p.grantLine)>=0&&lines.indexOf(p.grantLine)<lineIdx);
-      if(active)activeStates[p.side+'|'+p.name+'|'+p.item]=true;
+      if(active){
+       activeStates[p.side+'|'+p.name+'|'+p.item]=true;
+       /* 継続状態の項目名は「消沈46%」のように率を含む場合があるため、
+          状態名だけでも引けるようにする（上州の黄斑の消沈中判定） */
+       activeStates[p.side+'|'+p.name+'|'
+        +String(p.item).replace(/\d+%$/,'')]=true;
+      }
      });
      var activationSelections=[];
      if(x.prepPhase||x.inactive||x.afterEnd||!specs.length)return;
@@ -1366,12 +1374,37 @@
         挑発・牽制分岐。寄与推定側でも成立率0.5で割引済み。 */
      var branchHash=hash01(ownLabel+'|branch|'+x.name+'|'+x.what+'|'+t);
      if(x.what==='陣前無我'&&branchHash<0.5)x.heal=0;
+     /* 発動回数（不発・準備中の行は数えない）と、specの分岐グループ
+        （上州の黄斑の消沈2分岐・天下御免の対象別3分岐）は発動ごとに
+        1分岐だけを選ぶ。両分岐の同時確定表示を防ぐ汎用処理で、
+        分布・EV総量には触れない（2026-12-24フルスキャン是正）。 */
+     var actKey=ownLabel+'|'+x.name+'|'+x.what;
+     activationCounts[actKey]=(activationCounts[actKey]||0)+1;
+     var activationNo=activationCounts[actKey];
+     var chosenBranch={};
+     specs.forEach(function(sp,si){
+      if(!sp.branchGroup||chosenBranch[sp.branchGroup]!=null)return;
+      var group=specs.map(function(s2,i2){return {sp:s2,si:i2};})
+       .filter(function(o){return o.sp.branchGroup===sp.branchGroup;});
+      var totalW=group.reduce(function(a,o){
+       return a+(o.sp.branchWeight||1);},0);
+      var roll=hash01(ownLabel+'|branchGroup|'+x.name+'|'+x.what
+       +'|'+sp.branchGroup+'|'+t)*totalW;
+      chosenBranch[sp.branchGroup]=group[group.length-1].si;
+      for(var gi=0;gi<group.length;gi++){
+       roll-=(group[gi].sp.branchWeight||1);
+       if(roll<0){chosenBranch[sp.branchGroup]=group[gi].si;break;}
+      }
+     });
      specs.forEach(function(sp,si){
       if(x.what==='陣前無我'&&branchHash>=0.5&&/挑発付与|牽制付与/.test(sp.label))return;
       if(x.what==='機に乗ず'){
        if(branchHash<0.5&&/挑発付与|牽制付与/.test(sp.label))return;
        if(branchHash>=0.5&&/回避/.test(sp.label))return;
       }
+      if(sp.branchGroup&&chosenBranch[sp.branchGroup]!==si)return;
+      if(sp.activationEvery&&activationNo%sp.activationEvery!==0)return;
+      if(sp.onceOnly&&onceShown[actKey+'|'+sp.label])return;
       if(t<(sp.minTurn||0))return;
       if(typeof sp.maxTurn==='number'&&t>sp.maxTurn)return;
       if(sp.staticSupport&&t>(sp.minTurn||0))return;
@@ -1407,7 +1440,9 @@
         return [x.name].concat(pickFrom(allies,sp.ally||1));
        }
        if(sp.pick==='leader')return poolNames.length?[poolNames[0]]:[];
-       if(sp.pick==='subs')return poolNames.slice(1);
+       /* 副将対象はcount名だけ選ぶ（天下御免の統率吸収は副将1名。
+          従来はcountを無視して副将2名全員へ付いていた） */
+       if(sp.pick==='subs')return pickFrom(pool.slice(1),sp.count||2);
        if(sp.pick==='slower'&&isOwnPool){
         var actor=members[actorIdx]||{};
         var slower=pool.filter(function(m){
@@ -1462,6 +1497,14 @@
           if(targets.indexOf(sel.name)<0)targets.push(sel.name);
          });
         }
+       }else if(sp.requiresTargetState){
+        /* 既に状態中の対象だけへ付与する（上州の黄斑の消沈中対象への
+           疲弊、天下御免の混乱中対象へのメイン属性吸収）。状態中の
+           対象がいなければ付与行を作らない。 */
+        var statePool=pcfg.pool.filter(function(m){
+         return activeStates[pcfg.label+'|'+m.name+'|'+sp.requiresTargetState];});
+        targets=statePool.length
+         ?targetsIn(statePool,pcfg.isOwn):[];
        }else targets=pcfg.selfOnly?[x.name]:targetsIn(pcfg.pool,pcfg.isOwn);
        targets.forEach(function(n){
         var selection=null;
@@ -1528,8 +1571,10 @@
          return b.kind===kind&&b.side===pcfg.label&&b.name===n
           &&b.text.replace(/^通常攻撃不可/,'封撃').replace(/^能動発動阻止/,'無策')===canonText;})){
          if(selection)selection.successful=true;
+         if(sp.onceOnly)onceShown[actKey+'|'+sp.label]=true;
         }else{
          if(selection)selection.successful=true;
+         if(sp.onceOnly)onceShown[actKey+'|'+sp.label]=true;
          var row={kind:kind,side:pcfg.label,name:n,text:text,tactic:x.what,grantSide:ownLabel};
          rows.push(row);
          /* デバフ付与後の効果は次ターンから発動する行として対象武将へ出す。

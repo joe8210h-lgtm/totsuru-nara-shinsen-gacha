@@ -1062,7 +1062,7 @@ function unlockedTraits(b,totsu){
 
 /* ===== 評価はサーバーAPIで計算（係数・重み・探索ロジックはクライアントに置かない） ===== */
 (function(){var s=document.createElement('style');s.textContent='.sim-alloc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.sim-alloc-in{width:100%;box-sizing:border-box;min-width:0}';document.head.appendChild(s);})();
-var EXPECTED_CALC_VERSION='v586';
+var EXPECTED_CALC_VERSION='v587';
 var CALC_UPDATED_LABEL='計算式 2026-12-24更新';
 var API_BASE=(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app')?'':'https://totsuru-nara-shinsen-gacha.vercel.app';
 /* ===== 編成の匿名集計（個人を特定しない。保存名・自由入力は送らない） =====
@@ -2443,11 +2443,12 @@ document.getElementById('sim-save-name').value=tpl.label;var pn=document.getElem
 var ENEMY_DEFAULT={0:5,1:4,2:4,4:0,5:2,6:2,7:0,8:0,9:5,10:0,11:9,12:5,13:11,27:0,28:2,29:6};
 setEnemyMode('template');if(enemySel&&ENEMY_DEFAULT[tpNum]!==undefined){enemySel.value=String(ENEMY_DEFAULT[tpNum]);render();}var simEl2=document.getElementById('simulator');if(simEl2)window.scrollTo(0,0);}
 else{
-var bp=new URLSearchParams(location.search).get('busho');
-if(bp&&byName[bp]){setState({season:'',heishu:'',slots:[{name:bp,totsu:0,lv:50},{},{}]});
-var simEl=document.getElementById('simulator');if(simEl)simEl.scrollIntoView();
-var nextIn=document.getElementById('sim-busho-input-1');if(nextIn&&window.matchMedia('(hover:hover)').matches)nextIn.focus({preventScroll:true});}
-else if(!autosaveRestore())setState({season:'S2+',heishu:'',slots:[{},{},{}]});}}
+/* ?busho= 等の外部遷移パラメータでは編成を変更しない（2026-12-24 J指示:
+   ティア表検索・武将詳細ページから来てもその武将をセットしない）。
+   明示選択はシミュ画面内・共有リンク(?s=)・テンプレ(?tpl=)のみで、
+   それ以外は自動保存の復元を優先する。 */
+try{var u=new URL(location.href);if(u.searchParams.has('busho')||u.searchParams.has('q')){u.searchParams.delete('busho');u.searchParams.delete('q');history.replaceState(null,'',u.pathname+u.search+u.hash);}}catch(e){}
+if(!autosaveRestore())setState({season:'S2+',heishu:'',slots:[{},{},{}]});}}
 }catch(e){if(m)shareRestoreFailed=true;render();}
 autosaveReady=true;
 if(!autosaveCleared&&!shareRestoreFailed)autosaveSave();

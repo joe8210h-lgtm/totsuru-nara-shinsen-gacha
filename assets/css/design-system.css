@@ -748,3 +748,19 @@ body.pro-ui .longlife-card.is-selected .longlife-top{grid-template-columns:minma
 @media(min-width:761px){.hensei-top-btn{bottom:24px}}
 
 /*nav-tab-unification-20261219 tier-legend-contrast-20261219 スマホ読み込み・カクつき修正*/
+
+/* 白い横長残像対策（2026-12-23 J報告: ティア表→戦法一覧の遷移時。
+   新武将カード等の横長セクションに contain:layout paint を付けると
+   合成レイヤーが残り、遷移中に未描画タイルが白帯として見える。
+   カード追加時は前回カード寸法を基準にし、contain/filter/backdrop/
+   固定背景を持ち込まない。地色と入力欄は初回描画から濃紺に固定する） */
+@view-transition{navigation:none}
+html,body,main{background-color:#071426!important}
+body{background-attachment:scroll!important}
+body::before{background-attachment:scroll!important;will-change:auto!important}
+section:has(>.sk-grid){contain:none!important;overflow:hidden;background-color:#0a1c3e!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.sk-card{background-color:#071426!important;box-shadow:none!important;filter:none!important}
+input,select,textarea,button{color-scheme:dark}
+#senpo-search{background-color:#0c1c3d!important;color:#f4f8ff!important}
+.senpo-card,.tile{background-color:#0c1c3d}
+.tile .timg{background-color:#0d1f3c!important}

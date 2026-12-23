@@ -194,7 +194,12 @@ function syncUrl(){
  history.replaceState(null,'',u.pathname+u.search+u.hash);
 }
 function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncUrl,300);}
-input.addEventListener('input',function(){apply();queueSync();});
+/* IME変換中は絞り込みとURL同期を止める: 変換途中のinputでレイアウトが動き、
+   replaceStateが走るとスマホで変換が壊れて入力できない症状になるため確定後に実行 */
+var composing=false;
+input.addEventListener('compositionstart',function(){composing=true;});
+input.addEventListener('compositionend',function(){composing=false;apply();queueSync();});
+input.addEventListener('input',function(e){if(composing||e.isComposing)return;apply();queueSync();});
 clear.addEventListener('click',function(){input.value='';apply();syncUrl();input.focus();});
 function restoreFromUrl(){
  var q=new URLSearchParams(location.search).get('q')||'';
@@ -204,4 +209,12 @@ addEventListener('popstate',restoreFromUrl);
 restoreFromUrl();
 addEventListener('keydown',function(e){if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();input.focus();input.scrollIntoView({block:'center'});}});
 })();
-</script><script src="assets/js/update-history.js?v=202612211500" defer></script></body></html>
+</script><script src="assets/js/update-history.js?v=202612211500" defer></script><style id="tier-search-mobile-fix">
+/* ティア表検索欄: スマホで入力しやすく（2026-12-24 緊急修正）
+   font-size16px未満はiOSでフォーカス時自動ズームし入力が崩れる。高さもタップ領域を確保。
+   design-system.cssより後に置いて上書きする */
+@media(max-width:760px){
+  html body .tier-topbar .tier-search input{min-height:42px!important;height:42px!important;padding:8px 12px!important;font-size:16px!important}
+  html body .tier-topbar .tier-search button{min-width:42px!important;height:42px!important;min-height:42px!important}
+}
+</style></body></html>

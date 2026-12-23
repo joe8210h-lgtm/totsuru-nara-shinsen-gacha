@@ -345,7 +345,11 @@ sections.forEach(function(s){
   loadData().then(render);
  });
 });
-input.addEventListener('input',function(){resetExpanded();ensureRender();renderSuggest();});
+/* IME変換中は再描画を止め、確定後に実行（スマホで変換が壊れる防止） */
+var composing=false;
+input.addEventListener('compositionstart',function(){composing=true;});
+input.addEventListener('compositionend',function(){composing=false;resetExpanded();ensureRender();renderSuggest();});
+input.addEventListener('input',function(e){if(composing||e.isComposing)return;resetExpanded();ensureRender();renderSuggest();});
 input.addEventListener('focus',function(){loadData().then(renderSuggest);});
 document.addEventListener('click',function(ev){
  if(!ev.target.closest||!ev.target.closest('.senpo-head'))sug.hidden=true;

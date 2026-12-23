@@ -142,6 +142,47 @@
   return {state:pool[idx],text:pool[idx]+suffix};
  }
  /* RANDOM_EFFECT_END */
+ /* DOT_SOURCE_START */
+ /* 準備期間の継続ダメージは汎用名で出さず、対象に継続中の状態名
+    （潰走・水攻め・一揆等）で発生源を示す（2026-12-23 J指示）。
+    継続状態行が無い代表過程では、付与側の継続戦法から状態名を引く。
+    計算側の継続分総量・分布は変えず、表示名だけを決める。 */
+ var DOT_SOURCE_STATE={'梟雄の計':'中毒・火傷','嚢沙之計':'水攻め',
+  '紅蓮の炎':'火傷','水攻干計':'水攻め','積水成淵':'水攻め',
+  '旋乾転坤':'恐慌','大智不智':'消沈','時は今':'時は今',
+  '破天の轟':'火傷','一切皆空':'一揆','上州の黄斑':'消沈',
+  '梅雪縦横':'水攻め','武者の覚え':'潰走','攻めの三左':'潰走',
+  '満ちゆく月':'潰走','回山倒海':'潰走','五龍城忠弓':'潰走'};
+ function dotSourceLabel(attackerMembers,targetName,foeLines){
+  var states=[];
+  (foeLines||[]).forEach(function(x){
+   if(!x||!x.stateEffect||x.name!==targetName)return;
+   var parts=x.stateParts&&x.stateParts.length?x.stateParts:[{text:x.stateEffect}];
+   parts.forEach(function(pt){
+    var text=String(pt.text||'');
+    if(/効果が消失/.test(text))return;
+    var m=text.match(/(潰走|水攻め|火傷|中毒|恐慌|消沈|一揆|破壊|乱兵)/);
+    if(m&&states.indexOf(m[1])<0)states.push(m[1]);
+   });
+  });
+  if(states.length)return states.join('・')+'による継続ダメージ';
+  var sources=[];
+  (attackerMembers||[]).forEach(function(m){
+   (m.tacs||[]).forEach(function(tc){
+    var src=DOT_SOURCE_STATE[tc.name];
+    if(!src&&(tc.dot||0)>10){
+     var labels=(tc.effectSpec||tc.supportSpec||[]).map(function(sp){return sp.label||'';});
+     var found=['潰走','水攻め','火傷','中毒','恐慌','消沈','一揆','破壊','乱兵']
+      .filter(function(st){return labels.some(function(l){return l.indexOf(st)===0;});});
+     src=found.length?found.join('・'):tc.name;
+    }
+    if(src&&sources.indexOf(src)<0)sources.push(src);
+   });
+  });
+  if(sources.length)return sources.join('・')+'による継続ダメージ';
+  return '付与済み継続状態による継続ダメージ';
+ }
+ /* DOT_SOURCE_END */
  /* 兵力数値表示: 開始兵力はLv50・1人10,000（部隊30,000）想定。
     期待値%から兵力への換算係数はモデルに無いため推定換算とし画面に明記する。
     分布がある場合は兵損中央値（抽象値×6を兵力換算）へ最終残兵が合うよう
@@ -411,7 +452,11 @@
        fireLines[fi].inactive=false;
        fireShares=fireLines.map(function(x,i){return i===fi?x.fire:0;});
       }else if(sd.mine.length){
-       var syn2={side:sd.label,name:sd.mine[0].name,what:'継続ダメージ等',cls:'',fire:1,heal:0,
+       var synDot=dotSourceLabel(sd.label==='自軍'?data.own:data.enemy,'',
+        sd.label==='自軍'?enemyTurns[t]:ownTurns[t]);
+       var syn2={side:sd.label,name:sd.mine[0].name,
+        what:synDot.indexOf('付与済み')===0?'戦法・通常攻撃ダメージ等':synDot+'等',
+        cls:'',fire:1,heal:0,
         rate:100,tgFire:3,tgHeal:1,speed:0,effects:[],dmgTroops:0,healTroops:0,seq:seq++};
        sd.lines.push(syn2);fireLines.push(syn2);
        fireShares=fireLines.map(function(x){return x===syn2?1:0;});
@@ -480,7 +525,8 @@
        var delta=Math.min(v,m.remain);if(delta<1)return;
        m.remain-=delta;m.taken+=delta;
        var line=extraLine(inFoeBlock?sd.foeLabel:sd.label,
-        inFoeBlock?m.name:(sd.mine[0]||m).name,what,cls,speed,extra);
+        inFoeBlock?m.name:(sd.mine[0]||m).name,
+        typeof what==='function'?what(m,i):what,cls,speed,extra);
        line.dmgSide=sd.label;line.dmgTroops=delta;line._extraApplied=true;
        if(extra==='dot')line.prepEffect=true;
        line.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,
@@ -492,7 +538,9 @@
        if(credit)credit.kills+=delta;
       });
      }
-     applyTaken(sd.dotTaken,'継続ダメージ','',999,'dot',true);
+     applyTaken(sd.dotTaken,function(m){
+      return dotSourceLabel(sd.label==='自軍'?data.own:data.enemy,m.name,foeTurns);
+     },'',999,'dot',true);
      applyTaken(sd.counterTaken,'剣圧（反撃）','指揮',500,'counter',true);
      sd._applyGun=function(){
       applyTaken(sd.gunTaken,'斉射（軍学）','兵種',1,'gun',false);
@@ -918,7 +966,7 @@
     actCls='bl-act-off';}
    else if(x.extraLine){
     act=x.extraLine==='counter'?'反撃（剣圧を消費）'
-     :x.extraLine==='dot'?'準備期間の継続ダメージ'
+     :x.extraLine==='dot'?'準備期間の'+x.what
      :x.extraLine==='gun'?'斉射（行動後）':'守禦（行動後・回復）';
     actCls='bl-act-on '+((x.dmgSide||(side==='own'?'自軍':'相手軍'))==='自軍'?'bl-own':'bl-enemy');}
    else if(x.counterOnly){
@@ -1285,8 +1333,10 @@
   '威圧':'威圧の効果：行動できない','疲弊':'疲弊の効果：与ダメージが50%の確率で無効になる',
   '挑発':'挑発の効果：通常攻撃の対象が挑発者へ集中する','牽制':'牽制の効果が継続中',
   '撹乱':'撹乱の効果が継続中','萎縮':'萎縮の効果が継続中'};
+ /* ANNOTATE_EFFECTS_START */
  function annotateEffects(data,ownTurns,enemyTurns){
   annotateEffects._resistUsed={};
+  var cumulativeSelections={}; /* 鬼義重: 対象ごとの累計選択回数 */
   var pendingState=[]; /* 付与→次ターン以降の効果行（実ゲームログ文法） */
   var purifyEvents=[]; /* 浄化・洞察は両軍の付与が出揃ってから処理する */
   [[data.own,data.enemy,ownTurns,'自軍','相手軍'],
@@ -1295,8 +1345,19 @@
    var names=members.map(function(m){return m.name;});
    var assignedStates={}; /* 未付与優先用: side|対象名 -> {状態:失効ターン} */
    turns.forEach(function(lines,t){
-    lines.forEach(function(x){
+    lines.forEach(function(x,lineIdx){
      var specs=x.effectSpec||x.supportSpec||[];
+     /* 条件付き大将技の判定材料は、この行が付与する前の継続状態。
+        同ターンでも先行行が付与した状態は含め、後続行の付与は含めない。 */
+     var activeStates={};
+     pendingState.forEach(function(p){
+      if(p.kind!=='debuff'||!p.item||/効果が消失/.test(p.text||''))return;
+      var active=p.turn===t
+       ||(p.grantTurn===t&&p.grantSide===ownLabel&&p.grantLine
+        &&lines.indexOf(p.grantLine)>=0&&lines.indexOf(p.grantLine)<lineIdx);
+      if(active)activeStates[p.side+'|'+p.name+'|'+p.item]=true;
+     });
+     var activationSelections=[];
      if(x.prepPhase||x.inactive||x.afterEnd||!specs.length)return;
      var actorIdx=(typeof x.slotIdx==='number'&&names[x.slotIdx]===x.name)?x.slotIdx:names.indexOf(x.name);
      var rows=[];
@@ -1375,8 +1436,53 @@
       }
       pools.forEach(function(pcfg){
        if(!pcfg.pool.length)return;
-       var targets=pcfg.selfOnly?[x.name]:targetsIn(pcfg.pool,pcfg.isOwn);
+       var targets;
+       if(sp.sameTargetsAs){
+        /* 条件付き大将技は対象を再抽選せず、同じ発動で選ばれた対象へ連動する。 */
+        var linked=activationSelections.filter(function(sel){
+         return sel.side===pcfg.label&&sel.label.indexOf(sp.sameTargetsAs)===0;});
+        if(sp.repeatOtherIfActiveState){
+         var originals=linked.filter(function(sel){
+          return activeStates[sel.side+'|'+sel.name+'|'+sp.repeatOtherIfActiveState];});
+         if(!originals.length)targets=[];
+         else{
+          var excluded={};
+          originals.forEach(function(sel){excluded[sel.name]=true;});
+          var others=pcfg.pool.filter(function(m){return !excluded[m.name];});
+          targets=others.length?pickFrom(others,1):[];
+         }
+        }else{
+         targets=[];
+         linked.forEach(function(sel){
+          if(sp.minCumulativeSelections
+           &&!(sel.successful&&sel.cumulative>=sp.minCumulativeSelections))return;
+          if(sp.requiresActiveState
+           &&!activeStates[sel.side+'|'+sel.name+'|'+sp.requiresActiveState])return;
+          if(!sp.minCumulativeSelections&&!sp.requiresActiveState&&!sel.successful)return;
+          if(targets.indexOf(sel.name)<0)targets.push(sel.name);
+         });
+        }
+       }else targets=pcfg.selfOnly?[x.name]:targetsIn(pcfg.pool,pcfg.isOwn);
        targets.forEach(function(n){
+        var selection=null;
+        if(sp.countSelections||sp.recordSelections){
+         var selKey=ownLabel+'|'+x.name+'|'+x.what+'|'+pcfg.label+'|'+n;
+         if(sp.countSelections)
+          cumulativeSelections[selKey]=(cumulativeSelections[selKey]||0)+1;
+         selection={label:sp.label,side:pcfg.label,name:n,successful:false,
+          cumulative:cumulativeSelections[selKey]||0};
+         activationSelections.push(selection);
+        }
+        /* 綱紀粛正: 既に威圧中なら威圧付与ではなく疲弊付与へ置き換える。
+           置換先が確率・特性で止まっても、元の威圧付与行は戻さない。 */
+        if(sp.replacesLabel){
+         rows=rows.filter(function(b){
+          return !(b.side===pcfg.label&&b.name===n&&b.tactic===x.what
+           &&b.text.indexOf(sp.replacesLabel)===0);});
+         pendingState=pendingState.filter(function(p){
+          return !(p.grantLine===x&&p.side===pcfg.label&&p.name===n
+           &&p.item===sp.requiresActiveState);});
+        }
         /* 確率付与は対象ごとに決定的抽選。不発なら付与行も状態も作らない
            （確定表示・確定制御停止の是正、2026-12-21監査C3）。 */
         if(sp.chance&&sp.chance<100
@@ -1418,9 +1524,12 @@
           }
          }
         }
-        if(!rows.some(function(b){
+        if(rows.some(function(b){
          return b.kind===kind&&b.side===pcfg.label&&b.name===n
           &&b.text.replace(/^通常攻撃不可/,'封撃').replace(/^能動発動阻止/,'無策')===canonText;})){
+         if(selection)selection.successful=true;
+        }else{
+         if(selection)selection.successful=true;
          var row={kind:kind,side:pcfg.label,name:n,text:text,tactic:x.what,grantSide:ownLabel};
          rows.push(row);
          /* デバフ付与後の効果は次ターンから発動する行として対象武将へ出す。
@@ -1600,6 +1709,7 @@
     stateEffect:g.texts.join('／'),stateParts:g.parts,effects:[]});
   });
  }
+ /* ANNOTATE_EFFECTS_END */
  var lastSig='';
  function render(){
   organize();

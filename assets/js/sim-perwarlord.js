@@ -459,6 +459,50 @@
    if(/初ターン/.test(leaderText))lSpec.maxTurn=0;
    specs.push(lSpec);
   }
+  /* 大将技の条件付き制御は、条件・対象連動をspecへ明示する。
+     効果文の汎用抽出だけでは「累計2回以上選択」「威圧中なら代わりに」
+     「混乱付与対象へ肩代わり」「既に状態中なら別対象へ再発動」を表せず、
+     ログで無条件・別対象の付与になっていた（2026-12-23 J指摘）。
+     ここは表示用specのみで、寄与推定・EV・分布には触れない。 */
+  if(name==='鬼義重'){
+   specs.forEach(function(sp){
+    if(sp.label.indexOf('統率65低下')===0)sp.countSelections=1;
+    if(sp.leaderOnly&&sp.label.indexOf('威圧付与')===0){
+     sp.label='威圧付与（付与率15%）（1ターン）';sp.chance=15;
+     sp.sameTargetsAs='統率65低下';sp.minCumulativeSelections=2;
+    }
+   });
+  }else if(name==='綱紀粛正'){
+   specs.forEach(function(sp){
+    if(sp.label.indexOf('威圧付与')===0)sp.recordSelections=1;
+    if(sp.leaderOnly&&sp.label.indexOf('疲弊付与')===0){
+     sp.sameTargetsAs='威圧付与';sp.requiresActiveState='威圧';
+     sp.replacesLabel='威圧付与';
+    }
+   });
+  }else if(name==='表裏比興'){
+   specs.forEach(function(sp){
+    if(sp.label.indexOf('混乱付与')===0)sp.recordSelections=1;
+    if(sp.leaderOnly&&sp.label.indexOf('被ダメージ')===0
+     &&sp.label.indexOf('肩代わり')>=0)sp.sameTargetsAs='混乱付与';
+   });
+  }else if(name==='疾風迅雷'){
+   specs=specs.filter(function(sp){
+    return !(sp.leaderOnly&&sp.label.indexOf('大将技：対象が既に状態中')===0);});
+   specs.forEach(function(sp){
+    if(sp.label.indexOf('麻痺付与')===0)sp.recordSelections=1;
+   });
+   specs.push({label:'麻痺付与（付与率16%）（1ターン）',kind:'debuff',
+    targetSide:'enemy',count:1,chance:16,leaderOnly:1,
+    sameTargetsAs:'麻痺付与',repeatOtherIfActiveState:'麻痺'});
+  }else if(name==='上州の黄斑'){
+   /* 大将技は疲弊付与ではなく付与確率+5%の修飾。汎用抽出の
+      「疲弊5%付与」を消し、大将技文の表示だけに留める。 */
+   specs=specs.filter(function(sp){
+    return !(sp.leaderOnly&&sp.label==='疲弊5%付与');});
+   specs.push({label:'大将技：疲弊状態付与の基本確率が5%上昇',kind:'buff',
+    targetSide:'own',leaderOnly:1,selfOnly:1,staticSupport:1});
+  }
   return specs;
  }
  function supportSpecOf(name,eff,cls,isLeader){

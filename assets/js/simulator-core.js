@@ -1062,8 +1062,8 @@ function unlockedTraits(b,totsu){
 
 /* ===== 評価はサーバーAPIで計算（係数・重み・探索ロジックはクライアントに置かない） ===== */
 (function(){var s=document.createElement('style');s.textContent='.sim-alloc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.sim-alloc-in{width:100%;box-sizing:border-box;min-width:0}';document.head.appendChild(s);})();
-var EXPECTED_CALC_VERSION='v584';
-var CALC_UPDATED_LABEL='計算式 2026-12-22更新';
+var EXPECTED_CALC_VERSION='v585';
+var CALC_UPDATED_LABEL='計算式 2026-12-24更新';
 var API_BASE=(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app')?'':'https://totsuru-nara-shinsen-gacha.vercel.app';
 /* ===== 編成の匿名集計（個人を特定しない。保存名・自由入力は送らない） =====
    3名そろった編成を評価したとき（built）と、保存したとき（saved）に、

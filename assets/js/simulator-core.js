@@ -1459,7 +1459,7 @@ function render(){
               ?'<span class="mu-note">引分要因: 回復量が多い</span><br>':'')
             +'自軍兵損 P10 '+m.lossP10.toLocaleString()+'／P25 '+m.lossP25.toLocaleString()+'／中央値 '+m.lossMedian.toLocaleString()
             +(m.enemyLossMedian!==undefined?'<br>相手軍兵損（推定・残兵の裏返し） P10 '+m.enemyLossP10.toLocaleString()+'／P25 '+m.enemyLossP25.toLocaleString()+'／中央値 '+m.enemyLossMedian.toLocaleString():'')
-            +'<br><span class="mu-note">区間は試行回数による誤差の目安（Wilson区間）です。実戦の勝敗は兵力比に大きく左右されます。この数値は同兵力を想定した編成同士の相対比較で、兵力差・士気・地形などは含みません。実戦勝率としてそのまま使わないでください。</span>'
+            +'<br><span class="mu-note">区間は試行誤差の目安です。同兵力想定の相対比較で、実戦勝率ではありません。</span>'
             +(m.note?'<br><span class="mu-note">'+escHtml(m.note)+'</span>':'')
             +'<br><span class="mu-note">'+CALC_UPDATED_LABEL+'（'+escHtml(out.calcVersion||EXPECTED_CALC_VERSION)+'）</span>';
         }

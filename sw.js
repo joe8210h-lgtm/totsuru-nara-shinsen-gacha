@@ -6,11 +6,11 @@
    - 共有リンク(?s=)遷移・計算API(/api/)・版数なしデータJSON: ネットワーク優先。
      過去リンクを踏んだ時点で最新計算になる前提を守る。
    - 版数なし画像/フォント: キャッシュ優先＋裏で再検証（stale-while-revalidate）。 */
-const CACHE = 'totsuru-v736';
+const CACHE = 'totsuru-v737';
 const STATIC = 'totsuru-static-v2';
 const SHELL = [
   './manifest.webmanifest', './icon.svg', './analytics.js?v=202612221710', './assets/js/update-history.js?v=202612211500',
-  './assets/js/simulator-core.js?v=6e8b0549', './assets/js/sim-next.js?v=202612211615',
+  './assets/js/simulator-core.js?v=f0c80b77', './assets/js/sim-next.js?v=202612211615',
   './assets/weak-points.css?v=202612182000',
   './assets/css/core.css?v=202612182000', './assets/css/design-system.css?v=202612231106', './assets/css/detail.css?v=202612182000',
   /* タイトル画像は各ページの実URL(?v=680)と一致させる。版数なしURLで先読みすると

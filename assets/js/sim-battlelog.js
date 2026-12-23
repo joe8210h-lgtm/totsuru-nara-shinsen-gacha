@@ -1638,11 +1638,19 @@
    :troops.enemy.reduce(function(a,m){return a+m.remain;},0);
   var teamStart=START_TROOPS*3;
   if(d){
+   /* 誤差±小表示（2026-12-23表示改善）: Wilson区間（95%）の半幅。
+      判定詳細側（simulator-core.js）の区間表示と同一計算。係数・試行回数は変更しない */
+   var blErr=function(pct){
+     var n=Number(d.trials)||0;if(!n||d.estimated)return '';
+     var pr=Math.max(0,Math.min(1,(+pct||0)/100)),z=1.96;
+     var den=1+z*z/n,half=z*Math.sqrt(pr*(1-pr)/n+z*z/(4*n*n))/den;
+     return '<span class="bl-wdl-err">±'+(half*100).toFixed(1)+'%</span>';
+   };
    banner.innerHTML='<div class="bl-banner">'
     +'<div class="bl-wdl-cards">'
-    +'<div class="bl-wdl-card bl-card-win"><span class="bl-wdl-label">シミュレーション勝率</span><b>'+Number(d.win).toFixed(1)+'%</b></div>'
-    +'<div class="bl-wdl-card bl-card-draw"><span class="bl-wdl-label">引分率</span><b>'+Number(d.draw).toFixed(1)+'%</b></div>'
-    +'<div class="bl-wdl-card bl-card-lose"><span class="bl-wdl-label">敗率</span><b>'+Number(d.lose).toFixed(1)+'%</b></div></div>'
+    +'<div class="bl-wdl-card bl-card-win"><span class="bl-wdl-label">シミュレーション勝率</span><b>'+Number(d.win).toFixed(1)+'%</b>'+blErr(d.win)+'</div>'
+    +'<div class="bl-wdl-card bl-card-draw"><span class="bl-wdl-label">引分率</span><b>'+Number(d.draw).toFixed(1)+'%</b>'+blErr(d.draw)+'</div>'
+    +'<div class="bl-wdl-card bl-card-lose"><span class="bl-wdl-label">敗率</span><b>'+Number(d.lose).toFixed(1)+'%</b>'+blErr(d.lose)+'</div></div>'
     +'<div class="bl-wdl-bar"><i class="bl-win" style="width:'+Number(d.win).toFixed(1)+'%"></i>'
     +'<i class="bl-draw" style="width:'+Number(d.draw).toFixed(1)+'%"></i>'
     +'<i class="bl-lose" style="width:'+Number(d.lose).toFixed(1)+'%"></i></div>'
@@ -1653,7 +1661,7 @@
       ?'<div class="bl-draw-reason">引分要因: 回復量が多い</div>':'')
     +'<div class="bl-remain-row bl-remain-own"><span class="bl-army-chip bl-chip-own">自軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(ownRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-taken"><i style="width:'+(100*ownRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*ownRemain/teamStart).toFixed(0)+'%</span></div>'
     +(data.enemy?'<div class="bl-remain-row bl-remain-enemy"><span class="bl-army-chip bl-chip-enemy">相手軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(enemyRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-enemy-bar"><i style="width:'+(100*enemyRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*enemyRemain/teamStart).toFixed(0)+'%</span></div>':'')
-    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定'+(d.trials?'・'+fmt(d.trials)+'回試行':'')+'。兵力差・士気・地形・装備は含みません。設定した兵学・属性振りは両軍とも反映します。兵科Lv5を標準とし、施設・軍学は標準との差分のみ反映します。同兵力想定の試行結果です。実戦の勝率ではありません。詳細は判定詳細へ。</div></div>';
+    +'<div class="bl-note">Lv50・開始兵力1人10,000想定'+(d.trials?'・'+fmt(d.trials)+'回試行':'')+'。同兵力想定の相対比較です。実戦の勝率ではありません。詳細は判定詳細へ。</div></div>';
   }else{
    banner.innerHTML='<div class="bl-banner"><div class="bl-total">総合評価 '+Number(out.total).toFixed(2)+'</div>'
     +'<div class="bl-totev">総期待値 '+fmt(totEv)+'pt</div>'

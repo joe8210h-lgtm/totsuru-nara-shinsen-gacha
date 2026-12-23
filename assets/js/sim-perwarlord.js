@@ -34,7 +34,14 @@
    .replace(/（[^）]*依存[^）]*）/g,'').replace(/（知略依存。[^）]*）/g,'');
  }
  function effectChance(sent){
-  var m=sent.match(/(\d+(?:\.\d+)?)%の確率で/)||sent.match(/(?:^|、)(\d+(?:\.\d+)?)%で/);
+  /* 付与確率の抽出（2026-12-23フルスキャン是正）: 「50%の確率で」
+     「さらに50%で」「毎ターン36%で」「36%（武勇依存）で」
+     「受けた際36%で」「奇数ターンは40%で」等の内部確率を拾う。
+     冒頭の発動率N%そのものは付与確率ではないため拾わない。 */
+  var t=String(sent||'').replace(/発動(?:率|確率)\s*\d+(?:\.\d+)?%[。：:]/g,'');
+  var m=t.match(/(\d+(?:\.\d+)?)%の確率で/)
+   ||t.match(/(\d+(?:\.\d+)?)%（[^）]*依存）で/)
+   ||t.match(/(?:^|、|さらに|毎ターン|行動前|行動時|際|時|後|場合、?|なければ|なら|以降は?|ターンは|ターン目以降は?|ごとに|前に|単体に|名に)\s*(\d+(?:\.\d+)?)%で/);
   return m?parseFloat(m[1]):0;
  }
  function effectDur(sent,sentence){
@@ -54,10 +61,16 @@
  function effectLabelsOf(rawSent,sentence){
   var sent=effectClean(rawSent);
   var labels=[];
-  function add(label,kind){kind=kind||'buff';
-   if(!labels.some(function(l){return l.label===label&&l.kind===kind;}))
-    labels.push({label:label,kind:kind});}
   var chance=effectChance(sent);
+  /* 文頭確率（梟雄の計「55%で2ターンの間、中毒・火傷を付与」）は
+     後続文節の付与確率として引き継ぐ */
+  if(!chance&&sentence){var hm=String(sentence).match(/^(\d+(?:\.\d+)?)%で/);
+   if(hm)chance=parseFloat(hm[1]);}
+  function add(label,kind){kind=kind||'buff';
+   if(!labels.some(function(l){return l.label===label&&l.kind===kind;})){
+    var o={label:label,kind:kind};
+    if(chance&&chance<100)o.chance=chance;
+    labels.push(o);}}
   var chanceTxt=chance?'（付与率'+chance+'%）':'';
   var m;
   /* --- 味方バフ（状態付与） --- */
@@ -95,7 +108,7 @@
   if(/休養/.test(sent)&&(/付与|獲得/.test(sent)||/(?:自軍|友軍)[^、]*休養/.test(sent))){
    m=sent.match(/休養\s*(\d+(?:\.\d+)?)%/)||sent.match(/回復(?:率)?\s*(\d+(?:\.\d+)?)%/)||(sentence||'').match(/回復(?:率)?\s*(\d+(?:\.\d+)?)%/);
    add('休養'+(m?'回復'+m[1]+'%':'')+'付与');}
-  if(/溜めを獲得|「溜め」を獲得|溜めを得て/.test(sent))add('溜め獲得');
+  if(/溜めを\d*スタック獲得|溜めを獲得|「溜め」を獲得|溜めを得て|溜め.*獲得/.test(sent))add('溜め獲得');
   if(/傭兵/.test(sent)&&/獲得|付与/.test(sent)){
    m=sent.match(/臨時兵力\s*(\d+(?:\.\d+)?)%/);add('傭兵'+(m?'臨時兵力'+m[1]+'%':'')+'付与');}
   if(/離反/.test(sent)&&(/付与|獲得/.test(sent)||/離反\s*\d/.test(sent)||/\d+(?:\.\d+)?%の離反/.test(sent))&&!/敵/.test(sent)){
@@ -143,7 +156,7 @@
   if(fm&&!/発動率100%/.test(sent)&&(fm[2]||/^[+-]/.test(fm[1]))&&!/発動確率\d+(?:\.\d+)?%減少/.test(sent)){
    var fv=parseFloat(fm[1]),fdown=fv<0||/低下|減少/.test(fm[2]||'');
    add('発動率'+Math.abs(fv)+'%'+(fdown?'低下':'上昇'),fdown?'debuff':'buff');}
-  var am=sent.match(/(武勇|知略|統率|速度|全能力|全属性|メイン属性|能力)((?:[・と](?:武勇|知略|統率|速度))*)[^、]{0,10}?([+-]?\d+(?:\.\d+)?)(%)?\s*(?:の)?(上昇|増加|低下|減少|下げ|上げ)/)
+  var am=sent.match(/(武勇|知略|統率|速度|全能力|全属性|メイン属性|能力)((?:[・と](?:武勇|知略|統率|速度))*)[^、]{0,10}?([+-]?\d+(?:\.\d+)?)(%)?\s*(?:の)?(上昇|増加|低下|減少|下げ|上げ|追加)/)
    ||sent.match(/(武勇|知略|統率|速度|全能力|全属性|メイン属性|能力)((?:[・と](?:武勇|知略|統率|速度))*)\s*([+-]\d+(?:\.\d+)?)(%)?/)
    ||sent.match(/(武勇|知略|統率|速度|メイン属性|全属性)((?:[・と](?:武勇|知略|統率|速度))*)\s*(\d+(?:\.\d+)?)(%)?[^、]{0,14}?(?:獲得|吸収)/);
   var eachPre=/(統率|武勇|知略|速度)[^、]*各\d+(?:\.\d+)?下げ/.test(sent);
@@ -168,10 +181,11 @@
   if(/通常攻撃の対象となる確率が大幅に低下/.test(sent))add('被対象確率低下','buff');
   if(/準備を1ターンスキップ/.test(sent))add('準備1ターンスキップ','buff');
   var dotStates=['火傷','水攻め','中毒','恐慌','潰走','消沈','疲弊','破壊','乱兵'];
-  var alt=/いずれか|うち[^、]*1種|ランダムな1状態|未付与を優先して1種|(?:無策|封撃|混乱|威圧|疲弊)か(?:無策|封撃|混乱|威圧|疲弊)/.test(sent);
+  var alt=/いずれか|うち[^、]*1種|ランダムな1状態|未付与を優先して1種|(?:挑発|牽制|無策|封撃|混乱|威圧|疲弊|麻痺)(?:または|か)(?:挑発|牽制|無策|封撃|混乱|威圧|疲弊|麻痺)/.test(sent);
   var foundCtrl=ctrlStates.filter(function(s){return sent.indexOf(s)>=0;});
   var foundDot=dotStates.filter(function(s){return sent.indexOf(s)>=0;});
-  if(alt&&(foundCtrl.length+foundDot.length)>1&&!/耐性/.test(sent)){
+  if(alt&&(foundCtrl.length+foundDot.length)>1&&!/耐性/.test(sent)
+   &&!(/既に|を持つ場合|中なら|中の場合/.test(sent)&&!/付与/.test(sent))){
    add(foundCtrl.concat(foundDot).join('・')+'のうち1種付与'+chanceTxt,'debuff');
   }else{
    function isCondition(s){
@@ -188,6 +202,7 @@
     foundCtrl=[];foundDot=[];
    }
    foundCtrl.forEach(function(s){
+    if(/既に|を持つ場合/.test(sent)&&!/付与/.test(sent))return;
     if(s==='挑発'&&/挑発なし/.test(sent))return;
     if(/耐性/.test(sent))return;
     if(isCondition(s))return;
@@ -219,9 +234,10 @@
   return out;
  }
  function effectPickOf(sent){
+  if(/統率か知略最高|統率・知略最高/.test(sent))return '統率・知略';
   var m=sent.match(/(武勇|知略|統率|速度)(?:が最も高い|が最高|最高|最大|の最も高い)/);
   if(m)return m[1];
-  if(/兵力(?:最小|最少|損失が最も多い|が最も少ない)/.test(sent))return 'lowTroops';
+  if(/兵力(?:最小|最少|損失が最も多い|が最も少ない|が少ない)/.test(sent))return 'lowTroops';
   if(/自身より後に行動/.test(sent))return 'slower';
   return '';
  }
@@ -230,6 +246,8 @@
   if(/自身と[^、]*友軍(?:単体|1名)/.test(sent))return {self:1,ally:1,pick:pick};
   if(/自軍大将|大将の固有|配置順が一番目/.test(sent))return {count:1,pick:'leader'};
   if(/(?:自軍|友軍|味方)全体|自軍3名/.test(sent))return {count:3,pick:pick};
+  if(/自軍が(?:洞察|連撃|乱舞|鉄壁|回避|必中)/.test(sent))return {count:3,pick:pick};
+  if(/対象のうち[^、]*1名/.test(sent))return {count:1,pick:pick||'lowTroops'};
   if(/自軍副将|副将は|副将の/.test(sent))return {count:2,pick:'subs'};
   var range=sent.match(/(自軍|友軍|味方)(?:複数)?[（(]?(\d+)[〜～~](\d+)名/);
   if(range)return {min:parseInt(range[2],10),max:parseInt(range[3],10),
@@ -244,7 +262,10 @@
   return null;
  }
  function enemyTargetOf(sent){
-  var pick=effectPickOf(sent);
+  /* 能力最高が友軍を修飾する文（懐刀の謀臣: 統率か知略最高の友軍が
+     敵2〜3名を牽制）で敵対象へpickを付けない（対象逆転の是正） */
+  var pickM=sent.match(/(武勇|知略|統率|速度)(?:最高|最大|が最も高い)(?:の)?敵/);
+  var pick=pickM?pickM[1]:(/兵力最小の敵/.test(sent)?'lowTroops':'');
   if(/敵大将/.test(sent))return {count:1,pick:'leader'};
   if(/敵(?:軍)?全体|敵部隊全体/.test(sent))return {count:3,pick:pick};
   var range=sent.match(/敵(?:軍)?(?:複数)?[（(]?(\d+)[〜～~](\d+)名/);
@@ -261,6 +282,12 @@
   return null;
  }
  function effectSpecOf(name,eff,cls,isLeader){
+  if(name==='雷神斬り')return [
+   {selfOnly:1,kind:'buff',targetSide:'own',label:'溜め獲得（毎ターン1スタック）'},
+   {selfOnly:1,kind:'buff',targetSide:'own',label:'会心50%付与（1ターン）',turnList:[1,3,5,7]},
+   {selfOnly:1,kind:'buff',targetSide:'own',label:'武勇120上昇（1ターン）',turnList:[1,3,5,7]},
+   {selfOnly:1,kind:'buff',targetSide:'own',label:'会心25%付与（溜め超過分）',turnList:[1,3,5,7]},
+   {selfOnly:1,kind:'buff',targetSide:'own',label:'武勇60上昇（溜め超過分）',turnList:[1,3,5,7]}];
   if(name==='湖水渡り')return [{self:1,ally:1,kind:'buff',targetSide:'own',
    label:'奇策65%付与（2ターン）'}];
   if(name==='会盟の陣')return [
@@ -275,7 +302,8 @@
   var specs=[];
   var lastAlly=null,lastEnemy=null;
   eff.split('。').forEach(function(sentence){
-   lastAlly=null;
+   /* 括弧内の「。」で文が割れても対象文脈（知者楽水の自軍2名）を
+      次文節の与ダメージ低下へ引き継ぐため、文ごとにリセットしない */
    var sentenceDur='';
    var leaderOnly=/^大将技/.test(sentence);
    var mt=sentence.match(/(\d+)\s*(?:ターン目以降|ターン目から|ターン目開始時|T目から)/);
@@ -303,6 +331,8 @@
     if(enemy)lastEnemy=enemy;
     var labels=effectLabelsOf(sent,sentence);
     if(noProvoke)labels=labels.filter(function(l){return l.label.indexOf('挑発')<0;});
+    if(isLeader&&/大将技：[^。]*混乱状態にならない/.test(eff))
+     labels=labels.filter(function(l){return l.label.indexOf('混乱')<0;});
     if(!labels.length)return;
     /* 文節単位の周期・特定ターン（帰蝶の舞は1文に奇数/偶数が並ぶ） */
     var cTurnList=turnList,cParity=parity;
@@ -339,6 +369,7 @@
       if(periodicM)spec.periodic=parseInt(periodicM[1],10);
       var chM=label.match(/付与率(\d+(?:\.\d+)?)%/);
       if(chM)spec.chance=parseFloat(chM[1]);
+      else if(lab.chance)spec.chance=lab.chance;
       var stM=sentence.match(/最大(\d+)回(?:まで)?重ね/);
       if(stM&&spec.label.indexOf('重ね')<0)spec.label+='（最大'+stM[1]+'回重ね）';
       if(minTurn)spec.minTurn=minTurn;
@@ -354,6 +385,7 @@
       if((/自身/.test(sent)||(/自身/.test(sentence)&&!/敵/.test(sentence)))&&!/敵/.test(sent))push({selfOnly:1},'own');
       else if(enemy||/敵|攻撃者/.test(sent))push(enemy||lastEnemy||{count:1},'enemy');
       else if(ally)push(ally,'own');
+      else if(lastAlly&&!/敵/.test(sent))push(lastAlly,'own');
       else if(selfOnly)push({selfOnly:1},'own');
       else if(/対象/.test(sent))push(lastEnemy||{count:1},'enemy');
       else if(lastEnemy&&!/自身|友軍|自軍/.test(sent))push(lastEnemy,'enemy');
@@ -369,6 +401,27 @@
     });
    });
   });
+  /* 大将技文がラベル抽出に乗らない41件＋知者楽水でも、大将配置時に
+     大将技行が出るよう文面そのものをleaderOnly specとして補う
+     （計算反映済みの効果の表示是正、2026-12-23フルスキャン） */
+  var leaderIdx=eff.indexOf('大将技：');
+  if(leaderIdx>=0&&!specs.some(function(sp){return sp.leaderOnly;})){
+   var leaderText=eff.slice(leaderIdx+4).replace(/。$/,'');
+   var lAlly=allyTargetOf(leaderText),lEnemy=enemyTargetOf(leaderText);
+   var lSpec={label:'大将技：'+leaderText,kind:'buff',targetSide:'own',leaderOnly:1};
+   if(/敵軍全体|敵全体/.test(leaderText)&&!/自軍全体/.test(leaderText)){
+    lSpec.kind='debuff';lSpec.targetSide='enemy';lSpec.count=3;
+   }else if(lAlly){Object.keys(lAlly).forEach(function(k){lSpec[k]=lAlly[k];});}
+   else if(lEnemy&&/敵/.test(leaderText)){
+    lSpec.kind='debuff';lSpec.targetSide='enemy';
+    Object.keys(lEnemy).forEach(function(k){lSpec[k]=lEnemy[k];});
+   }else lSpec.selfOnly=1;
+   if(permanent)lSpec.staticSupport=1;
+   var lMax=leaderText.match(/(\d+)\s*ターン目(?:終了)?まで/);
+   if(lMax)lSpec.maxTurn=parseInt(lMax[1],10)-1;
+   if(/初ターン/.test(leaderText))lSpec.maxTurn=0;
+   specs.push(lSpec);
+  }
   return specs;
  }
  function supportSpecOf(name,eff,cls,isLeader){
@@ -511,8 +564,11 @@
   var expAct=expectedActivations(rate,prep,cooldown,rateDecay,rateDecayMax);
   var p=(rate/100)*(prep||cooldown||rateDecay
    ?Math.min(1,expAct/Math.max(0.01,(rate/100)*turns)):1);
-  /* 発動率補助 */
-  var auxM=eff.match(/発動(?:確率|率)(?:が|を)?\s*\+?(\d+(?:\.\d+)?)%\s*(?:上昇|増加)?/)||eff.match(/発動(?:確率|率)\s*\+(\d+(?:\.\d+)?)%/);
+  /* 発動率補助（2026-12-23フルスキャン是正）: 冒頭の「発動率N%。」は
+     戦法自体の発動率であり補助ではない（誤読237件）。「発動率/確率が
+     N%上昇・増加」「発動率+N%」だけを拾う。 */
+  var auxM=eff.match(/発動(?:確率|率)(?:が|を)?\s*\+?(\d+(?:\.\d+)?)%\s*(?:上昇|増加)/)
+   ||eff.match(/発動(?:確率|率)\s*\+(\d+(?:\.\d+)?)%/);
   if(auxM)out.aux+=parseFloat(auxM[1]);
   if(name==='一行三昧')out.aux=Math.max(out.aux,14);
   if(name==='甲斐弓騎兵')out.aux=Math.max(out.aux,8);
@@ -524,8 +580,16 @@
    if(spec.self&&spec.ally)return 1+spec.ally;
    return 1;
   }
-  eff.split('。').forEach(function(fullSent){splitClauses(fullSent).forEach(function(sent){
+  eff.split('。').forEach(function(fullSent){
+   /* 文頭の内部確率（疾風迅雷45%で…麻痺50%・回復96%等）は後続文節へも掛かる */
+   var sentChance=effectChance(splitClauses(fullSent)[0]||'');
+   splitClauses(fullSent).forEach(function(sent){
    if(!sent)return;
+   var clauseChance=effectChance(sent);
+   var chanceF=(clauseChance?clauseChance:(sentChance||100))/100;
+   if(chanceF>1)chanceF=1;
+   /* 条件成立時のみ（既に麻痺中なら回復等）は成立率を保守的に半分で見る */
+   if(/既に[^、]*中なら|中なら/.test(sent))chanceF*=0.5;
    var tgFireC=Math.max(tgCount(enemyTargetOf(sent)),tgCount(enemyTargetOf(fullSent)));
    var tgHealC=Math.max(tgCount(allyTargetOf(sent)),tgCount(allyTargetOf(fullSent)));
    var tg=Math.max(tgFireC,tgHealC);
@@ -541,31 +605,53 @@
    while((pctM=pctRe.exec(sent))!==null){
     var after=sent.slice(pctM.index+pctM[0].length,pctM.index+pctM[0].length+8);
     var before=sent.slice(Math.max(0,pctM.index-8),pctM.index);
-    if(/^の確率/.test(after)||/確率で$/.test(before)||/被ダメージ時$/.test(before)||(/^で/.test(after)&&sent.slice(pctM.index+pctM[0].length).indexOf('%')>=0))continue;
+    if(/^の確率/.test(after)||/確率で$/.test(before)||/被ダメージ時$/.test(before))continue;
+    /* 内部確率そのもの（44%で強化・70%で兵刃等）は効果量ではない */
+    if(/^で/.test(after)&&!/(?:兵刃|計略|ダメージ|回復)$/.test(before))continue;
+    if(/^（[^）]*依存）で/.test(sent.slice(pctM.index+pctM[0].length)))continue;
+    /* 閾値・自己損失・元のN%は火力/回復ではない（新生70%下回る・僧兵兵力損失） */
+    if(/^(を下回|以下|以上|未満|に低下)/.test(after))continue;
+    if(/兵力損失$/.test(before)||/元の$/.test(before))continue;
     /* 発動率そのものの%だけ除く。回復100%（休養）や計略100%
        （百万一心）のように発動率と同値の効果量は除かない。 */
     if(/発動(?:率|確率)\s*$/.test(sent.slice(Math.max(0,pctM.index-6),pctM.index)))continue;
     pcts.push({v:parseFloat(pctM[1]),at:pctM.index});
    }
-   var isDot=/中毒|火傷|水攻め|恐慌|消沈|潰走|継続/.test(sent);
-   var isHeal=(/回復|救援|治療/.test(sent)&&!/回復不可|回復量の\d+%を蓄積|回復時|回復するたび/.test(sent))
-    ||/(離反|心攻)\s*\d/.test(sent);
-   var isCtrl=/麻痺|混乱|無策|封撃|威圧|挑発|牽制|疲弊|萎縮|回復不可|破壊|撹乱|乱兵|封印|沈黙/.test(sent)
+   var isDot=/中毒|火傷|水攻め|恐慌|消沈|潰走|一揆状態|継続ダメージ/.test(sent)&&!/兵力損失/.test(sent);
+   /* 敵回復（騙し討ち）は自軍回復ではない。離反・心攻の転換は
+      後段の名前別換算で計上するためここでは回復文にしない。 */
+   var isHeal=(/回復|救援|治療/.test(sent)&&!/回復不可|回復量の\d+%を蓄積|回復時|回復するたび|被回復/.test(sent)
+    &&!/敵[^、]*を回復/.test(sent));
+   /* 条件文の制御語（雷神斬り「威圧状態でない場合」・既に麻痺中なら等）は
+      付与ではないため除いて判定する。百万一心の能動阻止も制御に含める。 */
+   var ctrlSent=sent.replace(/(麻痺|混乱|無策|封撃|威圧|疲弊)(状態でない場合|状態|中なら|中の場合|中)/g,'')
+    .replace(/既に[^、]*?(麻痺|混乱|無策|封撃|威圧|疲弊)/g,'');
+   if(isLeader&&/大将技：[^。]*混乱状態にならない/.test(eff))
+    ctrlSent=ctrlSent.replace(/混乱/g,'');
+   var isCtrl=(/麻痺|混乱|無策|封撃|威圧|挑発|牽制|疲弊|萎縮|回復不可|破壊|撹乱|乱兵|封印|沈黙/.test(ctrlSent)
+    ||/発動を阻止|能動阻止/.test(sent))
     &&!/耐性/.test(sent);
-   var isDef=/被ダメージ.{0,6}(低下|減少|-)|被ダメ.{0,4}-|与ダメージ.{0,8}(低下|減少|-)|与ダメ.{0,4}-|鉄壁|統率.{0,8}(上昇|増加)|回避/.test(sent);
+   var isDef=/被ダメージ.{0,16}(低下|減少|-)|被ダメ.{0,4}-|鉄壁|回避/.test(sent);
    var isBuff=/与ダメージ.{0,6}(上昇|増加|\+)|与ダメ.{0,4}\+|会心|奇策/.test(sent);
-   var isDmg=(/ダメージ|兵刃|計略/.test(sent)
+   var isDmg=(/(?:兵刃|計略)(?:ダメージ)?\s*\d|ダメージ\s*\d|ダメージ率\s*\d/.test(sent)
     ||(isDot&&/付与|毎ターン|敵/.test(sent)&&!/耐性|浄化|解除|免疫/.test(sent))
-    ||/敵[^。]{0,12}\d+(?:\.\d+)?%/.test(sent)
-    ||/毎ターン\s*\d+(?:\.\d+)?%/.test(sent))
-    &&!/被ダメージ|被ダメ|与ダメージ.{0,8}(低下|減少|-)|与ダメ.{0,4}-/.test(sent);
+    ||/敵[^、]{0,12}\d+(?:\.\d+)?%（[^）]*依存）/.test(sent)
+    ||(/敵/.test(sent)&&/\d+(?:\.\d+)?%[^、]{0,8}(与える|追加|発生)/.test(sent)))
+    &&!/兵力損失/.test(sent);
    var renM=sent.match(/連撃\s*(\d+(?:\.\d+)?)%/);
-   if(renM)out.support+=p*span*parseFloat(renM[1])*tg;
-   var isSupport=/与ダメージ.{0,6}(上昇|増加|\+)|与ダメ.{0,4}\+|会心|奇策|洞察|浄化|耐性|先攻|肩代|強化効果を\d+個解除/.test(sent);
-   var isDebuff=/与ダメージ.{0,6}(低下|減少|-)|与ダメ.{0,4}-|統率.{0,6}低下|全属性\d+減少|被回復効果\d+%低下|破壊|消沈|疲弊|損害\d+%低下|傭兵/.test(sent);
+   if(renM)out.support+=p*span*chanceF*parseFloat(renM[1])*tg;
+   var ranM=sent.match(/乱舞\s*(\d+(?:\.\d+)?)%/);
+   if(ranM)out.support+=p*span*chanceF*parseFloat(ranM[1])*tg;
+   /* 支援寄与への換算（2026-12-23フルスキャン是正）: 能力増減・連撃・
+      乱舞・反撃・解除・必中・援護・準備スキップ等も支援として数え、
+      支援系19件がゼロ寄与にならないようにする。 */
+   var isSupport=/与ダメージ.{0,14}(上昇|増加|\+)|与ダメ.{0,4}\+|会心|奇策|洞察|浄化|耐性|先攻|肩代|強化(?:効果)?\d+[個つ]解除|連撃|乱舞|反撃|必中|援護|準備を1ターンスキップ|被回復[^、]*(上昇|増加)|離反|心攻/.test(sent)
+    ||/(武勇|知略|統率|速度|全属性|メイン属性)[^、]{0,14}(上昇|増加)/.test(sent)
+    ||/(武勇|知略|統率|速度)(・(武勇|知略|統率|速度))?\+\d+/.test(sent);
+   var isDebuff=/与ダメージ.{0,14}(低下|減少|-)|与ダメ.{0,4}-|(武勇|知略|統率|速度|全属性)[^、]{0,14}(低下|減少)|高い方を\d+低下|被回復[^、]*(低下|減少)|破壊|消沈|疲弊|傭兵|被ダメージ.{0,14}上昇/.test(sent);
    if(isSupport||isDebuff){
     var sv=pcts.map(function(o){return o.v;}).filter(function(v){return v<=80;})[0];
-    out.support+=p*span*(sv||25)*tg*0.6;
+    out.support+=p*span*chanceF*(sv||25)*tg*0.6;
    }
    if(isDmg)out.tgFire=Math.max(out.tgFire,tgFireC);
    if(isHeal)out.tgHeal=Math.max(out.tgHeal,tgHealC);
@@ -581,29 +667,57 @@
        入れると指揮・受動の開始前適用行に兵損が付き、発動タイミングが
        食い違う（公方之太刀と同種、2026-12-23点検）。支援寄与は
        文単位で計上済みのため、ここでは火力へ入れない。 */
-    var pctBuff=/(?:与ダメージ|与ダメ|通常攻撃ダメージ|ダメージ率|被ダメージ|被ダメ)[^%]{0,4}[+＋\-−]$/.test(pre)
-     ||/(?:武勇|知略|統率|速度|会心|奇策)[^%]{0,6}(?:上昇|増加)$/.test(pre);
-    if(pctBuff&&!pctDmg)return;
-    if(pctHeal&&isHeal){out.heal+=p*span*v*tgHealC;return;}
-    if(pctDmg&&isDmg){
-     if(isDot){out.dot+=p*span*v*tgFireC*Math.max(1,dur/2);}
-     out.fire+=p*span*v*tgFireC*(isDot?Math.max(1,dur/2):1);return;
+    var afterPct=sent.slice(o.at+String(v).length+1,o.at+String(v).length+9);
+    /* 純バフ%（与/被ダメージ増減・会心/奇策/連撃/乱舞/反撃/離反/心攻の
+       獲得・被回復上昇・発動率増減）は直接ダメージ/回復ではない。
+       支援寄与は文単位で計上済みのため火力・回復へ入れない
+       （静的戦法のバフ%火力化18件の是正）。被ダメージ低下だけ防御へ。 */
+    var pctBuff=/(?:与ダメージ|与ダメ|通常攻撃ダメージ|ダメージ率|被ダメージ|被ダメ|発動率|発動確率|被回復)/.test(pre)
+     ||/(?:会心|奇策|連撃|乱舞|反撃|離反|心攻)\s*$/.test(pre)
+     ||/(?:武勇|知略|統率|速度)[^%]{0,6}(?:上昇|増加)$/.test(pre)
+     ||(/^(上昇|増加|低下|減少)/.test(afterPct)&&!pctDmg&&!pctHeal);
+    if(pctBuff&&(!pctDmg||/^(上昇|増加|低下|減少)/.test(afterPct))){
+     if(/被ダメージ|被ダメ/.test(pre)&&(/低下|減少|-/.test(afterPct)||/-$/.test(pre)))
+      out.def+=p*chanceF*Math.min(8,dur*2)*v*tg;
+     return;
     }
-    if(isDot&&isDmg&&!isHeal){out.dot+=p*span*v*tgFireC*Math.max(1,dur/2);out.fire+=p*span*v*tgFireC*Math.max(1,dur/2);}
-    else if(isHeal&&!isDmg){out.heal+=p*span*v*tgHealC;}
-    else if(isDef&&!isDmg){out.def+=p*Math.min(8,dur*2)*v*tg;}
-    else if(isBuff&&v<=60&&!isDmg){out.fire+=p*8*v*6;}
-    else if(isDmg){out.fire+=p*span*v*tgFireC;}
-    else if(isHeal){out.heal+=p*span*v*tgHealC;}
-    else if(isDef){out.def+=p*Math.min(8,dur*2)*v*tg;}
+    if(pctHeal&&isHeal){out.heal+=p*span*chanceF*v*tgHealC;return;}
+    if(pctDmg&&isDmg){
+     /* 条件達成後の1回分（七十二の計「7回与えた後」等）は8ターン分にしない */
+     var condSpan=/回与えた後|回発動した後|達成後/.test(fullSent)?Math.min(span,1):span;
+     if(isDot){out.dot+=p*condSpan*chanceF*v*tgFireC*Math.max(1,dur/2);}
+     out.fire+=p*condSpan*chanceF*v*tgFireC*(isDot?Math.max(1,dur/2):1);return;
+    }
+    if(isDot&&isDmg&&!isHeal){out.dot+=p*span*chanceF*v*tgFireC*Math.max(1,dur/2);out.fire+=p*span*chanceF*v*tgFireC*Math.max(1,dur/2);}
+    else if(isHeal&&!isDmg){out.heal+=p*span*chanceF*v*tgHealC;}
+    else if(isDef&&!isDmg){out.def+=p*chanceF*Math.min(8,dur*2)*v*tg;}
+    else if(isDmg){out.fire+=p*span*chanceF*v*tgFireC;}
+    else if(isHeal){out.heal+=p*span*chanceF*v*tgHealC;}
+    else if(isDef){out.def+=p*chanceF*Math.min(8,dur*2)*v*tg;}
    });
    if(isCtrl){
-    var cp=pcts.map(function(o){return o.v;}).filter(function(v){return v<=100;})[0];
-    out.ctrl+=p*span*tgFireC*((cp&&cp<80)?cp/100:0.6);
+    var cp=clauseChance||pcts.map(function(o){return o.v;}).filter(function(v){return v<=100;})[0];
+    var ctrlF=(cp&&cp<80)?cp/100:0.6;
+    /* 文頭確率と文節確率が別（疾風迅雷45%→麻痺50%）なら両方掛ける */
+    if(sentChance&&clauseChance&&sentChance!==clauseChance)ctrlF*=sentChance/100;
+    else if(sentChance&&!clauseChance&&sentChance<100&&p>=1)ctrlF*=sentChance/100;
+    out.ctrl+=p*span*tgFireC*ctrlF;
    }
-   if(isHeal&&!pcts.length&&!/対象|確率/.test(sent))out.heal+=p*span*60*tgHealC;
-   if(isDef&&!pcts.length)out.def+=p*120*tg;
+   if(isHeal&&!pcts.length&&!/対象|確率/.test(sent))out.heal+=p*span*chanceF*60*tgHealC;
+   if(isDef&&!pcts.length)out.def+=p*chanceF*120*tg;
   });});
+  /* 回復転換・反撃火力の換算（2026-12-23フルスキャン是正）。
+     離反・心攻は与ダメージ比例の回復、一切皆空は与ダメージの25%転換、
+     同気連枝は被弾ダメージの28%回復。反撃は被通常攻撃頻度を保守的に
+     見て期待値へ換算する。いずれも寄与配分のみで総量は正規化される。 */
+  if(name==='信義貫徹')out.heal+=out.fire*0.15+(isLeader?60:0);
+  if(name==='尼御台')out.heal+=(24+24)*4*0.6;
+  if(name==='末世の道者')out.heal+=14*8*0.6;
+  if(name==='一切皆空')out.heal+=out.fire*0.25;
+  if(name==='同気連枝')out.heal+=28*8*0.5*0.8*1.5;
+  if(name==='大太刀力士隊')out.fire+=100*0.3*8*1.5;
+  if(name==='腹中鱗甲')out.fire+=(isLeader?52:62)*8*0.5;
+  if(name==='薫兜赴義')out.fire+=0.7*(0.5*100+0.5*50)*8;
   if(out.fire>0&&out.tgFire<=1){
    var wholeTg=tgCount(enemyTargetOf(effBase));
    if(wholeTg>1&&!/敵(?:軍)?単体|敵単体/.test(effBase))out.tgFire=wholeTg;

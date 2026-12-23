@@ -123,8 +123,8 @@
     計算は不変。対象ごとに独立に、編成・ターン・対象名のハッシュで
     再現性のある1種へ絞る。未付与優先・既付与再付与なしの戦法では
     excludeStates（対象に持続中の状態）を候補から除く。
-    地黄八幡（封撃・無策が両方か1種か未確定）は集合ラベル自体が
-    生成されないため現行表示のまま残る。 */
+    地黄八幡は封撃・無策の両方付与で抽選ではないため、集合ラベルは
+    生成されず個別ラベルのまま表示する。 */
  function resolveRandomEffectLabel(label,seedStr,excludeStates,tacticName){
   var m=String(label||'').match(/^(.+?)のうち1種(付与|発動)(.*)$/);
   var suffix;
@@ -220,6 +220,21 @@
      });
     });
     var rt=rep.turns[t];
+    /* 剣圧阻止（2026-12-23フルスキャン是正）: 阻止された通常攻撃・
+       突撃行は配分前に不発として actShare を0にし、兵損は他行へ
+       再配分する（表示兵損合計=計算総量を保つ）。 */
+    var preventedNames={};
+    (rt&&rt.events||[]).forEach(function(e){
+     var pm=String(e).match(/^\[([^\]]+)\]「剣圧」効果により通常攻撃を阻止/);
+     if(pm)preventedNames[pm[1]]=true;});
+    if(Object.keys(preventedNames).length){
+     ownTurns[t].concat(enemyTurns[t]).forEach(function(x){
+      if(preventedNames[x.name]&&(x.what==='通常攻撃'||/突撃/.test(tacType(x.cls)))){
+       x.inactive=true;x.blockedBy='剣圧封撃';x.diverted=false;
+       x.effects=(x.effects||[]).filter(function(e){return e.kind!=='buff'&&e.kind!=='debuff';});
+      }
+     });
+    }
     if(ended||!rt){
      ownTurns[t].concat(enemyTurns[t]).forEach(function(x){x.afterEnd=true;});
      endTurn(t,true);continue;
@@ -242,6 +257,7 @@
     function actShare(x,kind){
      var base=kind==='fire'?x.fire:x.heal;
      if(base<=0||x.dead)return 0;
+     if(x.blockedBy)return 0; /* 剣圧阻止・制御不発行へ兵損/回復を付けない */
      /* 混乱で味方へ逸れた通常攻撃は相手軍への兵損に含めない。
         逸れ分はサーバー側で自軍被ダメ総量へ入っており、ここで相手軍へ
         配分すると二重計上と誤帰属になる。 */
@@ -253,7 +269,7 @@
         小さく表示される（総量は代表過程へ正規化されるため不変）。 */
      return x.inactive?0:base*100/rate*(x.actBoost||1);
     }
-    function pickTargets(members,count,seedStr,pick,foeStats){
+    function pickTargets(members,count,seedStr,pick,foeStats,provokeIdx){
      var idx=members.map(function(m,i){return i;})
       .filter(function(i){return members[i].remain>0;});
      if(!idx.length)idx=[0];
@@ -266,6 +282,8 @@
      }
      var scored=idx.map(function(i){
       var w=(i===0?0.35:1)*members[i].weight;
+      /* 罵詈雑言の挑発（計算と同じ重み2.5・3ターン目まで・副将配置のみ） */
+      if(provokeIdx===i&&t<3)w*=2.5;
       return {i:i,score:Math.pow(hash01(seedStr+'|'+i)+0.001,1/Math.max(w,1))};
      }).sort(function(a,b){return b.score-a.score;});
      return scored.slice(0,Math.max(1,Math.min(count,idx.length)))
@@ -327,8 +345,12 @@
      var lineDmg=allocInt(takenTotal,fireShares);
      fireLines.forEach(function(x,li){
       x._dmgTotal=lineDmg[li];
+      var foeMembers=(sd.label==='自軍'?data.enemy:data.own)||[];
+      var provokeIdx=-1;
+      if(x.what==='通常攻撃')foeMembers.forEach(function(m,mi){
+       if(mi>0&&(m.tacs||[]).some(function(tc){return tc.name==='罵詈雑言';}))provokeIdx=mi;});
       x._dmgTargets=pickTargets(sd.foe,x.tgFire||1,sd.label+'|'+x.name+'|'+x.what+'|'+t,
-       x.tgPick,(sd.label==='自軍'?data.enemy:data.own).map(function(m){return m.stats||{};}));
+       x.tgPick,foeMembers.map(function(m){return m.stats||{};}),provokeIdx);
      });
      var healedGross=sd.healed.reduce(function(a,v){return a+v;},0);
      var gunHealTotal=Math.min(healedGross,
@@ -397,16 +419,23 @@
      applyTaken(sd.counterTaken,'剣圧（反撃）','指揮',500,'counter',true);
      sd._applyGun=function(){
       applyTaken(sd.gunTaken,'斉射（軍学）','兵種',1,'gun',false);
-      var total=0;
+      var total=0,requested=0;
       var line=extraLine(sd.label,(sd.mine[0]||{}).name||'','守禦（軍学）','兵種',0,'guard');
+      line.dmgSide=sd.label; /* 守禦行の色は付与側で決める */
       (sd.gunHealed||[]).forEach(function(v,i){
-       var m=sd.mine[i];if(!m||!(v>0)||m.remain<=0)return;
+       var m=sd.mine[i];if(!m||!(v>0))return;
+       requested+=v;
+       if(m.remain<=0)return;
        var delta=Math.min(v,START_TROOPS-m.remain);if(delta<1)return;
        m.remain+=delta;total+=delta;
        line.effects.push({kind:'heal',side:sd.label,name:m.name,
         delta:delta,remain:m.remain});
       });
-      if(total>0){line.healTroops=total;line._extraApplied=true;
+      /* 回復キャップ余りは合成行（守禦行）へ寄せて総量を保持する */
+      var capLeft=Math.max(0,requested-total);
+      if(capLeft>0&&sd.mine[0])line.effects.push({kind:'healFull',side:sd.label,
+       name:sd.mine[0].name,delta:capLeft,remain:sd.mine[0].remain});
+      if(total+capLeft>0){line.healTroops=total+capLeft;line._extraApplied=true;
        sd.lines.push(line);if(sd.mine[0])sd.mine[0].rescue+=total;}
      };
     });
@@ -513,6 +542,14 @@
        });
        left-=progressed;
        if(!progressed)break;
+      }
+      if(left>0){
+       /* 回復キャップ余り・対象数超過分は合成行（回復超過分）へ寄せ、
+          表示回復総量が計算総量と一致するよう保持する
+          （2026-12-23フルスキャン是正） */
+       x.effects.push({kind:'healFull',side:sd.label,name:x.name,
+        delta:left,remain:actor?actor.remain:START_TROOPS});
+       x.healTroops+=left;
       }
      }
      if(actor)actor.rescue+=x.healTroops;
@@ -793,7 +830,7 @@
     act=x.extraLine==='counter'?'反撃（剣圧を消費）'
      :x.extraLine==='dot'?'準備期間の継続ダメージ'
      :x.extraLine==='gun'?'斉射（行動後）':'守禦（行動後・回復）';
-    actCls='bl-act-on '+(x.dmgSide==='自軍'||side==='own'?'bl-own':'bl-enemy');}
+    actCls='bl-act-on '+((x.dmgSide||(side==='own'?'自軍':'相手軍'))==='自軍'?'bl-own':'bl-enemy');}
    else if(x.counterOnly){
     /* 公方之太刀は開始時に剣圧を付与するだけで即時ダメージは無い。
        2ターン目以降は付与済みであることと消費条件を明示する。 */
@@ -829,10 +866,13 @@
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +(e.tactic?'「'+esc(e.tactic)+'」による':'')
       +'「'+esc(e.text||(e.kind==='buff'?'強化付与':'弱体付与'))+'」効果を発動</span></div>';
-    if(e.kind==='healFull')
+    if(e.kind==='healFull'){
+     if(e.delta>0)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
+      +'<span class="bl-heal-num">'+fmt(e.delta)+'</span>'
+      +healRemainHtml+'兵力を回復（超過分）</span></div>';
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
       +'<span class="bl-heal-num">0</span>'
-      +healRemainHtml+'兵力を回復</span><span class="bl-eff-sub">兵力最大のため回復0</span></div>';
+      +healRemainHtml+'兵力を回復</span><span class="bl-eff-sub">兵力最大のため回復0</span></div>';}
     if(e.kind==='loss')
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">は兵力を'
       +fmt(e.delta)+remainHtml+'損失</span></div>';
@@ -865,6 +905,19 @@
    +'</div>'+rows+'</div>';
  }
  function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex,events){
+  /* 剣圧付与の三重表示を集約（2026-12-23フルスキャン是正）:
+     対象ごとの発動行＋スタック付与行＋相手全体行を1行へまとめる。
+     サーバーイベント自体は変えない。 */
+  if(events&&events.some(function(e){return /剣圧3スタック付与/.test(e);})){
+   var grantAggDone=false;
+   events=events.filter(function(e){
+    if(/剣圧3スタック付与|剣圧を付与（相手全体に3スタック）/.test(e))return false;
+    if(/「公方之太刀」による「剣圧」効果を発動/.test(e)){
+     if(grantAggDone)return false;grantAggDone=true;}
+    return true;}).map(function(e){
+    return /「公方之太刀」による「剣圧」効果を発動/.test(e)
+     ?'[足利義輝]「公方之太刀」による「剣圧」効果を発動（相手全体に3スタック付与）':e;});
+  }
   var all=lines.concat(enemyLines).filter(function(x){return !x.afterEnd;});
   var tf=all.filter(function(x){return (x.dmgSide||x.side)==='自軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
   var ef=all.filter(function(x){return (x.dmgSide||x.side)==='相手軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0);},0);
@@ -914,7 +967,7 @@
      return '<span class="bl-'+sd+'">['+nm+']</span>';})
     .replace(/「(公方之太刀|剣圧|与ダメージ低下)」/g,
      '<span class="bl-'+grantSide+'">「$1」</span>')
-    .replace(/(剣圧3スタック付与|通常攻撃ダメージ\d+%上昇|与ダメージ\d+\.\d+%低下)/g,
+    .replace(/(剣圧3スタック付与|通常攻撃ダメージ(?:\d+%上昇|\+\d+%)|与ダメージ\d+\.\d+%低下)/g,
      '<span class="bl-'+grantSide+'">$1</span>');
    var phase=isGrant?11:/通常攻撃ダメージ|武門棟梁|剣豪将軍|与ダメージ10\.00%低下/.test(e)?12
     :/通常攻撃を阻止|封撃が無効|兵刃ダメージ125%|効果が消失/.test(e)?24
@@ -1344,7 +1397,8 @@
       }else if(x.blockedBy){
        x.blockedBy='';x.inactive=false;changed=true;
       }
-      var div=!!(st['混乱']&&x.what==='通常攻撃');
+      /* 制御下（封撃・麻痺・威圧）の行へ混乱逸れ兵損を付けない */
+      var div=!!(st['混乱']&&x.what==='通常攻撃'&&!by);
       if(div!==!!x.diverted){x.diverted=div;changed=true;}
      });
     });

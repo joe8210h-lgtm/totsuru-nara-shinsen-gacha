@@ -164,7 +164,11 @@
    ||sent.match(/通常(?:攻撃|ダメージ)\s*([+-]\d+(?:\.\d+)?)%/);
   if(dm&&(dm[2]||/^[+-]/.test(dm[1]))){
    var dv=parseFloat(dm[1]),down=dv<0||/低下|減少/.test(dm[2]||'');
-   add('与ダメージ'+Math.abs(dv)+'%'+(down?'低下':'上昇'),down?'debuff':'buff');}
+   /* 計略・兵刃限定の与ダメージは限定を落とさない（風流武者「計略与
+      ダメージ+30%」が全与ダメージ表示になっていた、2026-12-25是正） */
+   var kindM=sent.match(/(固有以外の能動戦法|固有能動戦法|能動戦法|突撃戦法|通常攻撃|計略|兵刃)(?:与)?ダメージ[^、]{0,14}?[+-]?\d/)
+    ||sent.match(/(通常攻撃|能動戦法|突撃戦法)[^、]{0,8}?[+-]\d/);
+   add((kindM?kindM[1]:'')+'与ダメージ'+Math.abs(dv)+'%'+(down?'低下':'上昇'),down?'debuff':'buff');}
   var tm2=sent.match(/被ダメージ[^、]{0,14}?([+-]?\d+(?:\.\d+)?)%\s*(上昇|増加|低下|減少|下げ)?/)
    ||sent.match(/被ダメ\s*([+-]\d+(?:\.\d+)?)%/)
    ||sent.match(/受ける[^、]*ダメ\s*([+-]\d+(?:\.\d+)?)%/)
@@ -172,14 +176,16 @@
   if(tm2&&!/肩代/.test(sent)&&(tm2[2]||/^[+-]/.test(tm2[1]))){
    var tv=parseFloat(tm2[1]),tup=tv>0&&!/低下|減少|下げ/.test(tm2[2]||'');
    if(tv<0)tup=false;
-   add('被ダメージ'+Math.abs(tv)+'%'+(tup?'上昇':'低下'),tup?'debuff':'buff');}
+   var tkM=sent.match(/(通常攻撃・突撃|能動戦法|突撃戦法|計略|兵刃|戦法)(?:による)?被ダメージ[^、]{0,14}?[+-]?\d/);
+   add((tkM?tkM[1]:'')+'被ダメージ'+Math.abs(tv)+'%'+(tup?'上昇':'低下'),tup?'debuff':'buff');}
   var recvM=sent.match(/受ける[^、]*ダメージを\s*(\d+(?:\.\d+)?)%上昇/);
   if(recvM)add('被ダメージ'+recvM[1]+'%上昇','debuff');
   var fm=sent.match(/(?:発動率|発動確率|能動率)[^、]{0,12}?([+-]?\d+(?:\.\d+)?)%\s*(上昇|増加|低下|減少)?/)
    ||sent.match(/(?:発動率|発動確率)\s*([+-]\d+(?:\.\d+)?)%/);
   if(fm&&!/発動率100%/.test(sent)&&(fm[2]||/^[+-]/.test(fm[1]))&&!/発動確率\d+(?:\.\d+)?%減少/.test(sent)){
    var fv=parseFloat(fm[1]),fdown=fv<0||/低下|減少/.test(fm[2]||'');
-   add('発動率'+Math.abs(fv)+'%'+(fdown?'低下':'上昇'),fdown?'debuff':'buff');}
+   var fkM=sent.match(/(固有以外の能動戦法|固有準備能動戦法|固有能動戦法|能動戦法|突撃戦法|固有戦法|準備戦法)(?:の)?(?:発動率|発動確率)/);
+   add((fkM?fkM[1]:'')+'発動率'+Math.abs(fv)+'%'+(fdown?'低下':'上昇'),fdown?'debuff':'buff');}
   var am=sent.match(/(武勇|知略|統率|速度|全能力|全属性|メイン属性|能力)((?:[・と](?:武勇|知略|統率|速度))*)[^、]{0,10}?([+-]?\d+(?:\.\d+)?)(%)?\s*(?:の)?(上昇|増加|低下|減少|下げ|上げ|追加)/)
    ||sent.match(/(武勇|知略|統率|速度|全能力|全属性|メイン属性|能力)((?:[・と](?:武勇|知略|統率|速度))*)\s*([+-]\d+(?:\.\d+)?)(%)?/)
    ||sent.match(/(武勇|知略|統率|速度|メイン属性|全属性)((?:[・と](?:武勇|知略|統率|速度))*)\s*(\d+(?:\.\d+)?)(%)?[^、]{0,14}?(?:獲得|吸収)/);
@@ -391,7 +397,7 @@
       &&(/敵[^。]*肩代わり/.test(sentence)||/対象に[^、]*肩代わりさせる/.test(sent));
      if(shoulderEnemy)kind='debuff';
      var dur=clauseDur||sentenceDur;
-     var label=lab.label+(dur&&lab.label.indexOf('（')<0&&lab.label.indexOf('ターン')<0?dur:'');
+     var label=lab.label+(dur&&lab.label.indexOf('ターン')<0?dur:'');
      var pickM=sent.match(/(武勇|知略|統率|速度)(?:最大|最高|が最も高い)/);
      if(pickM&&/^与ダメージ/.test(label))
       label=(/兵刃/.test(sent)?'兵刃':/計略/.test(sent)?'計略':'')+label+'（'+pickM[1]+'最大）';

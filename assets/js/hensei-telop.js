@@ -25,7 +25,9 @@
         var badge = document.createElement('span');
         badge.className = 'longlife-new';
         badge.textContent = 'NEW';
-        card.appendChild(badge);
+        var nameEl0 = card.querySelector('.longlife-name');
+        if (nameEl0) nameEl0.appendChild(badge);
+        else card.appendChild(badge);
       }
     });
     if (telop) {
@@ -35,7 +37,7 @@
         return {
           card: card,
           date: card.getAttribute('data-added'),
-          name: nameEl ? nameEl.textContent.replace(/\s*›\s*$/, '') : '',
+          name: nameEl ? nameEl.textContent.replace(/\s*›\s*NEW$/, '').replace(/\s*›\s*$/, '') : '',
           score: scoreEl ? parseFloat(scoreEl.textContent) : 0
         };
       }).sort(function (a, b) {
@@ -44,10 +46,54 @@
       if (!items.length) {
         telop.hidden = true;
       } else {
+        /* スマホは部隊名を1件ずつ並べず、追加日ごとの集約カードで表示（2026-12-24 J指示）。
+           最新日は「新追加 N部隊」、前回分は共通名があれば「剣豪将軍×2 編成」形式。 */
+        var allItems = recent.map(function (card) {
+          var n = card.querySelector('.longlife-name');
+          var sc = card.querySelector('.longlife-score');
+          return { card: card, date: card.getAttribute('data-added'),
+            name: n ? n.textContent.replace(/\s*›\s*NEW$/, '').replace(/\s*›\s*$/, '') : '',
+            score: sc ? parseFloat(sc.textContent) : 0 };
+        }).sort(function (a, b) { return b.date.localeCompare(a.date) || b.score - a.score; });
+        var groups = [];
+        allItems.forEach(function (it) {
+          var g = groups.filter(function (x) { return x.date === it.date; })[0];
+          if (!g) { g = { date: it.date, items: [] }; groups.push(g); }
+          g.items.push(it);
+        });
+        groups.slice(0, 2).forEach(function (g, gi) {
+          var label;
+          if (gi === 0) {
+            label = '新追加 ' + g.items.length + '部隊';
+          } else {
+            var names = g.items.map(function (x) { return x.name; });
+            var prefix = names[0] || '';
+            names.forEach(function (n) {
+              while (prefix && n.indexOf(prefix) !== 0) prefix = prefix.slice(0, -1);
+            });
+            label = prefix ? prefix + '×' + g.items.length + ' 編成'
+                           : g.items.length + '部隊追加';
+          }
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hensei-telop-item hensei-telop-summary';
+          var dEl = document.createElement('span');
+          dEl.className = 'hensei-telop-date'; dEl.textContent = g.date;
+          var nEl = document.createElement('span');
+          nEl.className = 'hensei-telop-name'; nEl.textContent = label;
+          btn.appendChild(dEl); btn.appendChild(nEl);
+          btn.addEventListener('click', function () {
+            var first = g.items[0].card;
+            if (window.__henseiExpandCard) window.__henseiExpandCard(first);
+            first.scrollIntoView({ behavior: 'auto', block: 'center' });
+            if (window.__henseiSelect) window.__henseiSelect([first]);
+          });
+          telop.appendChild(btn);
+        });
         items.forEach(function (it) {
           var btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'hensei-telop-item';
+          btn.className = 'hensei-telop-item hensei-telop-detail';
           var dateEl = document.createElement('span');
           dateEl.className = 'hensei-telop-date';
           dateEl.textContent = it.date;

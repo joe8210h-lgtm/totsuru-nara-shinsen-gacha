@@ -82,6 +82,11 @@
           var nEl = document.createElement('span');
           nEl.className = 'hensei-telop-name'; nEl.textContent = label;
           btn.appendChild(dEl); btn.appendChild(nEl);
+          if (gi === 0) {
+            var newEl = document.createElement('span');
+            newEl.className = 'hensei-telop-new'; newEl.textContent = 'NEW';
+            btn.appendChild(newEl);
+          }
           btn.addEventListener('click', function () {
             var first = g.items[0].card;
             if (window.__henseiExpandCard) window.__henseiExpandCard(first);
@@ -93,7 +98,7 @@
         items.forEach(function (it) {
           var btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'hensei-telop-item hensei-telop-detail';
+          btn.className = 'hensei-telop-item hensei-telop-detail' + (it.date === latestAdded ? ' has-new' : '');
           var dateEl = document.createElement('span');
           dateEl.className = 'hensei-telop-date';
           dateEl.textContent = it.date;
@@ -108,6 +113,11 @@
           addEl.textContent = '追加';
           btn.appendChild(dateEl);
           btn.appendChild(nameEl2);
+          if (it.date === latestAdded) {
+            var newEl2 = document.createElement('span');
+            newEl2.className = 'hensei-telop-new'; newEl2.textContent = 'NEW';
+            btn.appendChild(newEl2);
+          }
           btn.appendChild(scoreEl2);
           btn.appendChild(addEl);
           try {

@@ -113,8 +113,10 @@ body.pro-ui .longlife-bar{margin-top:auto!important}
 /* スマホは部隊数だけ1枚、PCは部隊名3件（2026-12-24 J指示） */
 .hensei-telop-summary{display:none}
 @media(max-width:760px){
- .hensei-telop-summary{display:grid;grid-template-columns:6.9em minmax(0,1fr)}
+ .hensei-telop-summary{display:grid;grid-template-columns:6.9em minmax(0,1fr) auto;align-items:center}
  .hensei-telop-detail{display:none}
 }
 /* NEWは部隊名右側の赤文字（2026-12-24 J指示） */
-.longlife-new{position:static;background:none;color:#ff3b30;padding:0 2px;font-size:11px}
+.longlife-new{position:static;background:none;color:#ff3b30;padding:0 2px;margin-left:6px;font-size:13px;font-weight:900;letter-spacing:.04em;vertical-align:middle}
+.hensei-telop-new{color:#ff3b30;font-size:13px;font-weight:900;letter-spacing:.04em;margin-left:8px;white-space:nowrap}
+.hensei-telop-detail.has-new{grid-template-columns:7.4em minmax(0,1fr) auto 3.4em 2.2em}

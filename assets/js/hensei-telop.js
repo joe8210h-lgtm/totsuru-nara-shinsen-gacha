@@ -20,7 +20,9 @@
       var d = c.getAttribute('data-added');
       return d > max ? d : max;
     }, '');
-    cards.filter(function (c) { return c.getAttribute('data-added') === latestAdded; }).forEach(function (card) {
+    var latestCards = cards.filter(function (c) { return c.getAttribute('data-added') === latestAdded; });
+    latestCards.forEach(function (card) {
+      card.classList.add('has-new');
       if (!card.querySelector('.longlife-new')) {
         var badge = document.createElement('span');
         badge.className = 'longlife-new';
@@ -28,6 +30,23 @@
         var nameEl0 = card.querySelector('.longlife-name');
         if (nameEl0) nameEl0.appendChild(badge);
         else card.appendChild(badge);
+      }
+    });
+    /* 一軍編成の期待値表（スマホでは大カード表示）にもNEWを付ける。
+       表示はCSS側でスマホのみ（PCは変更しない、2026-12-24 J指示）。 */
+    var latestTpls = latestCards.map(function (card) {
+      var a = card.querySelector('.longlife-name');
+      var m = a ? /[?&]tpl=(\d+)/.exec(a.getAttribute('href') || '') : null;
+      return m ? m[1] : '';
+    }).filter(Boolean);
+    document.querySelectorAll('.ev-table .ev-name-main').forEach(function (main) {
+      var a = main.querySelector('.ev-tpl-link');
+      var m = a ? /[?&]tpl=(\d+)/.exec(a.getAttribute('href') || '') : null;
+      if (m && latestTpls.indexOf(m[1]) >= 0 && !main.querySelector('.ev-new')) {
+        var evBadge = document.createElement('span');
+        evBadge.className = 'ev-new';
+        evBadge.textContent = 'NEW';
+        main.appendChild(evBadge);
       }
     });
     if (telop) {

@@ -110,13 +110,18 @@ body.pro-ui .longlife-bar{margin-top:auto!important}
 .hensei-install{align-self:center}
 .hensei-install-card{display:flex;align-items:center;justify-content:center;width:100%;height:34px;min-height:34px;box-sizing:border-box;border:1px solid rgba(232,197,106,.65);border-radius:9px;background:rgba(7,22,46,.88);color:#f0cd6e;font-size:15px;font-weight:800;line-height:1.2;padding:6px 12px;white-space:nowrap;cursor:default;pointer-events:none}
 .static-index{margin:18px auto 6px;max-width:1080px;padding:0 14px}.static-index summary{cursor:pointer;color:#d8c690;font-size:13px;font-weight:700;letter-spacing:.04em;padding:8px 2px}.static-index nav{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 2px 12px}.static-index a{color:#b9c6dd;font-size:12.5px;text-decoration:none;line-height:1.7}.static-index a:hover{color:#f0d48a;text-decoration:underline}
-/* スマホは部隊数だけ1枚、PCは部隊名3件（2026-12-24 J指示） */
-.hensei-telop-summary{display:none}
-@media(max-width:760px){
- .hensei-telop-summary{display:grid;grid-template-columns:6.9em minmax(0,1fr) auto;align-items:center}
- .hensei-telop-detail{display:none}
-}
+/* スマホ・PCとも集約表示に統一（2026-12-24 J指示） */
+.hensei-telop-summary{display:grid;grid-template-columns:6.9em minmax(0,1fr) auto;align-items:center}
+.hensei-telop-detail{display:none}
 /* NEWは部隊名右側の赤文字（2026-12-24 J指示） */
-.longlife-new{position:static;background:none;color:#ff3b30;padding:0 2px;margin-left:6px;font-size:13px;font-weight:900;letter-spacing:.04em;vertical-align:middle}
+.longlife-new{position:static;background:none;color:#ff3b30;white-space:nowrap;padding:0 2px;margin-left:6px;font-size:13px;font-weight:900;letter-spacing:.04em;vertical-align:middle}
 .hensei-telop-new{color:#ff3b30;font-size:13px;font-weight:900;letter-spacing:.04em;margin-left:8px;white-space:nowrap}
 .hensei-telop-detail.has-new{grid-template-columns:7.4em minmax(0,1fr) auto 3.4em 2.2em}
+
+/* スマホのみNEW表示位置を変更（2026-12-24 J指示）: 編成カードは左上、一軍編成欄は部隊名の右。PCは変更しない */
+.ev-new{display:inline-block;color:#ff3b30;font-size:13px;font-weight:900;letter-spacing:.04em;margin-left:8px;vertical-align:middle;white-space:nowrap}
+@media(max-width:760px){
+ body.pro-ui .longlife-card.has-new{padding-top:24px!important}
+ body.pro-ui .longlife-card.has-new .longlife-new{position:absolute;top:4px;left:8px;right:auto;bottom:auto;width:auto;height:auto;margin:0;padding:0;font-size:13px;line-height:1.2;z-index:2}
+ .ev-new{display:inline-block;color:#ff3b30;font-size:14px;font-weight:900;letter-spacing:.04em;margin-left:8px;vertical-align:middle;white-space:nowrap}
+}

@@ -233,6 +233,46 @@
     &&arr[x.slotIdx].name===x.name)return arr[x.slotIdx];
    return arr.filter(function(y){return y.name===(x&&x.name);})[0];
   }
+  /* 通常攻撃1回分のモデル上限（2026-12-25 J指摘是正）:
+     代表過程のターン総量を発動行へ按分すると、常時・準備・不発の
+     戦法が多いターンでは通常攻撃へ配分が集中し、バフ無しでも
+     1,000頭打ちになる。固定上限の切り下げではなく、計算側の
+     兵刃ダメージ式（1.37×(武勇-相手統率平均)+兵数項）へ兵種相性と
+     バフ余裕15%を掛けた武将別モデル値を上限とし、超過分は発生源
+     武将の合成行へ寄せて総量を変えない。実測ターン1の通常攻撃
+     423〜638・残差推定95%点約860〜1,030と整合する水準。
+     計略限定の与ダメージ上昇（風流武者等）は通常攻撃へ乗せない。 */
+  var NORMAL_BEATS={'足軽':'騎兵','騎兵':'弓兵','弓兵':'鉄砲','鉄砲':'足軽'};
+  function normalCapFor(sideLabel,x,remain){
+   var atkList=(sideLabel==='自軍'?data.own:data.enemy)||[];
+   var foeList=(sideLabel==='自軍'?data.enemy:data.own)||[];
+   var atk=atkList.filter(function(p){
+    return (typeof x.slotIdx==='number'&&atkList[x.slotIdx]===p)||p.name===x.name;})[0]
+    ||atkList[x.slotIdx]||{};
+   var buyou=(atk.stats||{})['武勇']||150;
+   var foeTou=foeList.length?foeList.reduce(function(a,p){
+    return a+(((p.stats||{})['統率'])||175);},0)/foeList.length:175;
+   var troops=Math.max(0,typeof remain==='number'?remain:START_TROOPS);
+   var troopTerm=(0.037*troops+175)*Math.pow(Math.min(1,troops/START_TROOPS),0.22);
+   var base=1.37*(buyou-foeTou)+troopTerm;
+   var atkHeishu=atk.heishu||(atkList[0]||{}).heishu||'';
+   var foeHeishu=(foeList[0]||{}).heishu||'';
+   var aff=1;
+   if(atkHeishu&&foeHeishu&&atkHeishu!==foeHeishu){
+    if(NORMAL_BEATS[atkHeishu]===foeHeishu)aff=1.125;
+    else if(NORMAL_BEATS[foeHeishu]===atkHeishu)aff=0.875;
+   }
+   var buffPct=0;
+   (atk.tacs||[]).forEach(function(tc){
+    if(!isStaticTac(tc.cls))return;
+    (tc.effectSpec||tc.supportSpec||[]).forEach(function(sp){
+     var m=String(sp.label||'').match(/(?:兵刃与ダメージ|通常攻撃ダメージ|与ダメージ)(\d+(?:\.\d+)?)%上昇/);
+     if(m&&!/計略与ダメージ/.test(sp.label))buffPct+=parseFloat(m[1]);
+    });
+   });
+   buffPct=Math.min(50,buffPct);
+   return Math.max(150,Math.round(base*aff*1.15*(1+buffPct/100)));
+  }
   var turnRemain=[];
   var rep=out&&out.distribution&&out.distribution.rep;
   var seq=0;
@@ -457,25 +497,37 @@
       }
      }
      var lineDmg=allocInt(takenTotal,fireShares);
-     /* 通常攻撃行の兵損上限（2026-12-25 J指摘是正）: 代表過程のターン
-        総量を発動行へ按分するため、常時・準備・不発の戦法が多いターン
-        では通常攻撃へ配分が集中し、1回分が実戦水準（実測ターン1で
-        423〜638、残差推定95%点約860〜1,030）を超えて膨らむ。上限
-        1,000を超えた分は戦法行へ寄せると戦法1回分が膨らむため、
-        常時効果・連動攻撃等の合成行へ寄せ、総量を変えずに通常攻撃の
-        表示だけ実水準へ戻す。計算分布（calc）は不変。 */
-     var NORMAL_DMG_CAP=1000,normalExcess=0;
+     /* 通常攻撃行のモデル上限（2026-12-25 J指摘是正）: 配分分母には
+        常時・準備・不発戦法の寄与が入らないため通常攻撃へ配分が
+        集中する。固定上限1,000ではバフ無しでも頭打ちになるため、
+        武将別の計算式モデル値（normalCapFor）を上限とし、超過分は
+        戦法行へ寄せると戦法1回分が膨らむので、発生源武将の
+        常時効果・連動攻撃等の合成行へ寄せて総量を変えない。
+        計算分布（calc）は不変。 */
+     var normalExcessBySlot={};
      fireLines.forEach(function(x,li){
-      if(x.what==='通常攻撃'&&lineDmg[li]>NORMAL_DMG_CAP){
-       normalExcess+=lineDmg[li]-NORMAL_DMG_CAP;lineDmg[li]=NORMAL_DMG_CAP;}});
-     if(normalExcess>0&&sd.mine.length){
-      var synCap={side:sd.label,name:sd.mine[0].name,
+      if(x.what!=='通常攻撃')return;
+      var actor0=memberOf(sd.mine,x);
+      var cap=normalCapFor(sd.label,x,actor0?actor0.remain:START_TROOPS);
+      if(lineDmg[li]>cap){
+       var slotKey=(typeof x.slotIdx==='number'?x.slotIdx:0);
+       normalExcessBySlot[slotKey]=(normalExcessBySlot[slotKey]||0)
+        +(lineDmg[li]-cap);
+       lineDmg[li]=cap;}});
+     Object.keys(normalExcessBySlot).forEach(function(slotKey){
+      var excess=normalExcessBySlot[slotKey];
+      var srcMember=sd.mine[Number(slotKey)]||sd.mine[0];
+      if(!(excess>0)||!srcMember)return;
+      var synCap={side:sd.label,name:srcMember.name,
        what:'常時効果・連動攻撃等',cls:'',fire:1,heal:0,
-       rate:100,tgFire:3,tgHeal:1,speed:0,effects:[],dmgTroops:0,
-       healTroops:0,seq:seq++,slotIdx:0,_extraApplied:true};
+       rate:100,tgFire:3,tgHeal:1,
+       speed:(((sd.label==='自軍'?data.own:data.enemy)||[])[Number(slotKey)]||{}).stats
+        ?(((sd.label==='自軍'?data.own:data.enemy)||[])[Number(slotKey)].stats['速度']||0):0,
+       effects:[],dmgTroops:0,
+       healTroops:0,seq:seq++,slotIdx:Number(slotKey)};
       sd.lines.push(synCap);fireLines.push(synCap);
-      fireShares.push(0);lineDmg.push(normalExcess);
-     }
+      fireShares.push(0);lineDmg.push(excess);
+     });
      fireLines.forEach(function(x,li){
       x._dmgTotal=lineDmg[li];
       var foeMembers=(sd.label==='自軍'?data.enemy:data.own)||[];
@@ -886,7 +938,8 @@
     if(x.inactive)return;
     if(x.fire>5&&foe.length){
      var dmg=x.fire*(x.side==='自軍'?scales.own*fracOwn:scales.enemy*fracEnemy);
-     if(x.what==='通常攻撃')dmg=Math.min(dmg,1000);
+     if(x.what==='通常攻撃')dmg=Math.min(dmg,
+      normalCapFor(x.side,x,actor?actor.remain:START_TROOPS));
      var foeAlive=foe.filter(function(m){return m.remain>0;});
      var foeTargets=(x.what==='通常攻撃'||(x.tgFire||1)<=1)
       ?(foeAlive.length?[foeAlive[Math.floor(hash01(x.side+'|single|'+x.name+'|'+x.what+'|'+t2)*foeAlive.length)]]:[])

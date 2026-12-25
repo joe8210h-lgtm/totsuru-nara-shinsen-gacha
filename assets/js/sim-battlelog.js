@@ -482,20 +482,33 @@
       sd.lines.push(syn);fireLines=[syn];
      }
      var fireShares=fireLines.map(function(x){return actShare(x,'fire');});
+     /* 相模の獅子の計略178%は「対象が既に鉄壁状態の場合」の条件分岐。
+        付与対象の誰にも有効な鉄壁が残っていない発動では兵損を付けず、
+        他行へ再配分する（鉄壁を剥がされた直後の貼り直しで山本勘助へ
+        無表示ダメージが出た2026-12-25 J指摘の是正）。分岐成立時は
+        損失行へ「相模の獅子」による計略ダメージと明記する。
+        teppekiChargesは前ターンまでの付与・消費を反映済み。 */
+     fireLines.forEach(function(x,li){
+      if(x.what!=='相模の獅子'||!(fireShares[li]>0))return;
+      var grantTargets=(x.effects||[]).filter(function(e){
+       return e.kind==='buff'&&/鉄壁\d+(?:\.\d+)?%・\d+回分付与/.test(e.text||'');});
+      var branch=grantTargets.some(function(e){
+       return (teppekiCharges[sd.label+'|'+e.name]||[])
+        .some(function(c){return c.left>0&&t<=c.until;});});
+      if(branch)x._sagamiBranch=true;
+      else fireShares[li]=0;
+     });
      if(takenTotal>0&&fireShares.every(function(v){return v<=0;})){
-      /* 全戦法不発でも代表過程の兵損には発生源が要る（継続ダメージ・
-         斉射等）。制御不発・潰走の行を発動扱いに戻さず、発生源不明分は
-         専用行へ寄せて不発表示のままダメージだけ付く状態を避ける。 */
-      if(sd.mine.length){
-       var synDot=dotSourceLabel(sd.label==='自軍'?data.own:data.enemy,'',
-        sd.label==='自軍'?enemyTurns[t]:ownTurns[t]);
-       var syn2={side:sd.label,name:sd.mine[0].name,
-        what:synDot.indexOf('付与済み')===0?'継続ダメージ・常時効果':synDot,
-        cls:'',fire:1,heal:0,
-        rate:100,tgFire:3,tgHeal:1,speed:0,effects:[],dmgTroops:0,healTroops:0,seq:seq++};
-       sd.lines.push(syn2);fireLines.push(syn2);
-       fireShares=fireLines.map(function(x){return x===syn2?1:0;});
-      }
+      var nIdx=fireLines.map(function(x,i){return i;})
+       .filter(function(i){return fireLines[i].what==='通常攻撃'
+        &&!fireLines[i].inactive&&!fireLines[i].dead;})[0];
+      if(typeof nIdx==='number')fireShares[nIdx]=1;
+     }
+     if(takenTotal>0&&fireShares.every(function(v){return v<=0;})){
+      /* 全戦法不発でも代表過程の兵損は残る。発生源不明の独立行は
+         作らず、配分せずに総量整合の残差として大将通常攻撃行の
+         内訳へ寄せる（2026-12-25 J指摘: 発生源不明ダメージ0件）。 */
+      sd._residualAll=true;
      }
      var lineDmg=allocInt(takenTotal,fireShares);
      /* 通常攻撃行のモデル上限（2026-12-25 J指摘是正）: 配分分母には
@@ -507,30 +520,17 @@
         単体表示として総量を変えない（実在しない連動攻撃名は使わない、
         2026-12-25 J指摘是正）。
         計算分布（calc）は不変。 */
-     var normalExcessBySlot={};
+     /* 超過分は独立行にせず、通常攻撃行の内訳（常時効果等による兵損）
+        として同じ対象へ付ける。独立行だと不発戦法の下に全体攻撃の
+        ような残差行が並び、発生源が読めない（2026-12-25 J指摘）。
+        総量・残兵・分布は不変。 */
      fireLines.forEach(function(x,li){
       if(x.what!=='通常攻撃')return;
       var actor0=memberOf(sd.mine,x);
       var cap=normalCapFor(sd.label,x,actor0?actor0.remain:START_TROOPS);
       if(lineDmg[li]>cap){
-       var slotKey=(typeof x.slotIdx==='number'?x.slotIdx:0);
-       normalExcessBySlot[slotKey]=(normalExcessBySlot[slotKey]||0)
-        +(lineDmg[li]-cap);
+       x._normalExcess=(x._normalExcess||0)+(lineDmg[li]-cap);
        lineDmg[li]=cap;}});
-     Object.keys(normalExcessBySlot).forEach(function(slotKey){
-      var excess=normalExcessBySlot[slotKey];
-      var srcMember=sd.mine[Number(slotKey)]||sd.mine[0];
-      if(!(excess>0)||!srcMember)return;
-      var synCap={side:sd.label,name:srcMember.name,
-       what:'常時効果等による兵損',cls:'',fire:1,heal:0,
-       rate:100,tgFire:1,tgHeal:1,_normalExcessOf:Number(slotKey),
-       speed:(((sd.label==='自軍'?data.own:data.enemy)||[])[Number(slotKey)]||{}).stats
-        ?(((sd.label==='自軍'?data.own:data.enemy)||[])[Number(slotKey)].stats['速度']||0):0,
-       effects:[],dmgTroops:0,
-       healTroops:0,seq:seq++,slotIdx:Number(slotKey)};
-      sd.lines.push(synCap);fireLines.push(synCap);
-      fireShares.push(0);lineDmg.push(excess);
-     });
      fireLines.forEach(function(x,li){
       x._dmgTotal=lineDmg[li];
       var foeMembers=(sd.label==='自軍'?data.enemy:data.own)||[];
@@ -540,13 +540,6 @@
       x._dmgTargets=pickTargets(sd.foe,x.tgFire||1,sd.label+'|'+x.name+'|'+x.what+'|'+t,
        x.tgPick,foeMembers.map(function(m){return m.stats||{};}),provokeIdx,
        focusFor(sd,x));
-      if(typeof x._normalExcessOf==='number'){
-       /* 超過分は通常攻撃と同じ対象へ単体で寄せる（全員へ散らさない） */
-       var nLine=fireLines.filter(function(y){
-        return y.what==='通常攻撃'
-         &&(typeof y.slotIdx==='number'?y.slotIdx:0)===x._normalExcessOf;})[0];
-       if(nLine&&nLine._dmgTargets&&nLine._dmgTargets.length)
-        x._dmgTargets=nLine._dmgTargets.slice(0,1);}
       x._supportMap=supportMapFor(sd);
      });
      var healedGross=sd.healed.reduce(function(a,v){return a+v;},0);
@@ -699,19 +692,29 @@
         従来は対象死亡時に生存者全員へ配分され通常攻撃が複数対象化した
         （2026-12-25 J指摘是正）。 */
      var singleTarget=(x.tgFire||1)<=1;
+     /* 1回の発動で同一武将へ複数回被弾判定を付けない（草木皆兵は
+        敵2名なのに鉄壁無効化分の再配分で3名・北条3回被弾になった
+        2026-12-25 J指摘）。矢石飛交などランダム回数の戦法だけ例外。
+        無効化・オーバーキル分は総量整合の残差で回収する。 */
+     var multiHitOk=(x.what==='矢石飛交');
+     x._hitNames=x._hitNames||{};
      while(left>0&&guard++<6){
-      var alive=targets.filter(function(mi){return sd.foe[mi]&&sd.foe[mi].remain>0&&sd.foe[mi].name!==x._teppekiExclude;});
+      var alive=targets.filter(function(mi){return sd.foe[mi]&&sd.foe[mi].remain>0
+       &&(multiHitOk||!x._hitNames[sd.foe[mi].name]);});
       var wantCount=Math.max(1,x.tgFire||1);
       alive=alive.slice(0,wantCount);
-      if(alive.length<wantCount){
+      var hitCount=Object.keys(x._hitNames).length;
+      if(alive.length+hitCount<wantCount){
        var candIdx=sd.foe.map(function(m,i){return i;})
-        .filter(function(i){return sd.foe[i].remain>0&&alive.indexOf(i)<0;});
+        .filter(function(i){return sd.foe[i].remain>0&&alive.indexOf(i)<0
+         &&(multiHitOk||!x._hitNames[sd.foe[i].name]);});
        if(!candIdx.length&&!alive.length)break;
-       while(alive.length<wantCount&&candIdx.length){
+       while(alive.length+hitCount<wantCount&&candIdx.length){
         var pickI=Math.floor(hash01(sd.label+'|retarget|'+x.name+'|'+x.what+'|'+t+'|'+alive.length)*candIdx.length);
         alive.push(candIdx.splice(pickI,1)[0]);
        }
       }
+      if(!alive.length)break;
       /* 援護/肩代わり: 被弾配分の一部を援護者へ移転する（総量不変） */
       var wmap={};
       alive.forEach(function(mi){wmap[mi]=sd.foe[mi].weight;});
@@ -729,6 +732,7 @@
       alive.forEach(function(mi,ai){
        var m=sd.foe[mi],delta=Math.min(alloc[ai],m.remain);
        if(delta<=0)return;
+       x._hitNames[m.name]=true;
        /* 鉄壁消費（実ログ: 「相模の獅子」による「鉄壁（残り）」効果を発動／兵力0損失）。
           85%判定で無効化し回数を1消費。無効化分は代表過程総量を保つため
           同ターンの他被弾へ再配分される（leftへ戻す）。不発時は素通り。 */
@@ -750,12 +754,58 @@
        var prev=x.effects.filter(function(e){return e.kind==='loss'&&e.name===m.name&&e.side===sd.foeLabel&&!e.teppeki;})[0];
        if(prev){prev.delta+=delta;prev.remain=m.remain;}
        else x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:delta,remain:m.remain,
+        branchLabel:x._sagamiBranch?'「相模の獅子」による計略ダメージ':null,
         teppekiFail:(x._teppekiFail&&x._teppekiFail.name===m.name)?x._teppekiFail:null});
       });
       if(singleTarget){left=0;break;} /* オーバーキル消滅 */
       left-=progressed;
       if(!progressed)break;
       targets=alive;
+     }
+     /* 通常攻撃上限の超過分は通常攻撃行の内訳として同じ対象へ付ける。
+        鉄壁判定も通常分と同様に行い、無効化・オーバーキル分は
+        総量整合（残差の寄せ先）で回収する。 */
+     if(x._normalExcess>0){
+      var exTarget=(x.effects.filter(function(e){
+        return e.kind==='loss'&&e.side===sd.foeLabel&&!e.teppeki;})[0]||{}).name;
+      var exIdx=exTarget?sd.foe.map(function(m){return m.name;}).indexOf(exTarget)
+       :(x._dmgTargets||[]).filter(function(mi){
+         return sd.foe[mi]&&sd.foe[mi].remain>0;})[0];
+      var exM=(typeof exIdx==='number'&&exIdx>=0)?sd.foe[exIdx]:null;
+      if(exM&&exM.remain>0){
+       /* 通常分が鉄壁で無効化された同一被弾では、超過分も同じ判定で
+          無効化し鉄壁を二重消費しない */
+       var mainTeppeki=x.effects.some(function(e){
+        return e.kind==='loss'&&e.teppeki&&e.name===exM.name;});
+       if(mainTeppeki){
+        x.effects.push({kind:'loss',side:sd.foeLabel,name:exM.name,delta:0,
+         remain:exM.remain,residual:true});
+       }else{
+       var exKey=sd.foeLabel+'|'+exM.name;
+       var exList=(teppekiCharges[exKey]||[])
+        .filter(function(c){return c.left>0&&t<=c.until;});
+       if(exList.length&&hash01('teppeki|'+exKey+'|'+t+'|'+x.name+'|通常攻撃超過|'+exM.taken)>=exList[0].prob){
+        x.effects.push({kind:'loss',side:sd.foeLabel,name:exM.name,delta:0,
+         remain:exM.remain,residual:true,
+         teppekiFail:{name:exM.name,tactic:exList[0].tactic,before:exList[0].left}});
+        exList.forEach(function(c){c.left=0;});
+        var exDelta0=Math.min(x._normalExcess,exM.remain);
+        exM.remain-=exDelta0;exM.taken+=exDelta0;x.dmgTroops+=exDelta0;
+        var exEff0=x.effects[x.effects.length-1];
+        exEff0.delta=exDelta0;exEff0.remain=exM.remain;
+       }else if(exList.length){
+        var exCh=exList[0],exBefore=exCh.left;exCh.left--;
+        x.effects.push({kind:'loss',side:sd.foeLabel,name:exM.name,delta:0,
+         remain:exM.remain,residual:true,
+         teppeki:{tactic:exCh.tactic,before:exBefore,left:exCh.left}});
+       }else{
+        var exDelta=Math.min(x._normalExcess,exM.remain);
+        exM.remain-=exDelta;exM.taken+=exDelta;x.dmgTroops+=exDelta;
+        x.effects.push({kind:'loss',side:sd.foeLabel,name:exM.name,
+         delta:exDelta,remain:exM.remain,residual:true});
+       }
+       }
+      }
      }
      if(actor)actor.kills+=x.dmgTroops;
      if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
@@ -821,7 +871,8 @@
      var allLines=ownTurns[t].concat(enemyTurns[t]);
      function appliedSum(kind,sideLabel){
       return allLines.reduce(function(a,x){
-       if(x.afterEnd)return a;
+       /* afterEnd行でも兵損効果が付いている分は適用済みとして数える
+          （大将潰走ターンで残差が二重計上された是正） */
        return a+(x.effects||[]).reduce(function(b,e){
         return b+((e.kind===kind&&e.side===sideLabel)?(e.delta||0):0);},0);},0);}
      var dmgDiff=sd.taken.reduce(function(a,v){return a+v;},0)
@@ -840,27 +891,88 @@
          var ac=(x.side===sd.label&&!x.diverted)?(x._extraApplied?sd.mine[0]:memberOf(sd.mine,x)):null;if(ac)ac.kills-=trim;}});
      }
      if(dmgDiff>0){
+      /* 残差を生存者へ等分すると、不発戦法の下に全体攻撃のような
+         発生源不明ダメージが並ぶ（武田信玄82×3、2026-12-25 J指摘）。
+         大将の通常攻撃行（無ければ最大兵損行）の内訳として、その行の
+         対象単体へ寄せる。総量・残兵・分布は不変。 */
+      function hostTargetRemain(x){
+       var nm=(x.effects.filter(function(e){
+        return e.kind==='loss'&&e.side===sd.foeLabel&&!e.teppeki;})[0]||{}).name;
+       var mm=nm?sd.foe.filter(function(m){return m.name===nm;})[0]:null;
+       return mm?mm.remain:-1;}
+      function hostAlive(x){return (!x._snap||x._snap.remain>0)&&!x.blockedBy;}
+      var hostCands=sd.lines.filter(function(x){
+        return !x.inactive&&!x.dead&&!x.afterEnd&&!x.diverted&&hostAlive(x)
+         &&!x.extraLine&&!x.stateEffect&&!x.prepPhase
+         &&(x.dmgTroops||0)>0;})
+       .sort(function(a,b){
+        var an=(a.what==='通常攻撃'&&a.slotIdx===0)?1:0;
+        var bn=(b.what==='通常攻撃'&&b.slotIdx===0)?1:0;
+        return bn-an||(b.dmgTroops||0)-(a.dmgTroops||0);});
+      var host=hostCands.filter(function(x){
+        return hostTargetRemain(x)>=dmgDiff;})[0]||hostCands[0]
+       ||sd.lines.filter(function(x){
+         return x.slotIdx===0&&!x.dead&&!x.afterEnd&&!x.stateEffect&&hostAlive(x)
+          &&!x.diverted&&!(x.extraLine&&x.dmgSide&&x.dmgSide!==sd.label);})[0]
+       ||sd.lines.filter(function(x){
+         return !x.dead&&!x.afterEnd&&!x.stateEffect&&!x.diverted&&hostAlive(x)
+          &&!(x.extraLine&&x.dmgSide&&x.dmgSide!==sd.label);})[0]
+       ||sd.lines.filter(function(x){
+         /* 大将潰走ターンで全行afterEndでも、残差の発生源行自体は
+            表示へ戻して内訳として付ける（独立残差行を作らない） */
+         return !x.dead&&!x.stateEffect&&!x.diverted&&!x.extraLine&&hostAlive(x)
+          &&(x.dmgTroops||0)>0;})
+        .sort(function(a,b){return (b.dmgTroops||0)-(a.dmgTroops||0);})[0];
+      if(host&&host.afterEnd)host.afterEnd=false;
       var foeAlive=sd.foe.map(function(m,i){return i;})
        .filter(function(i){return sd.foe[i].remain>0;});
       if(!foeAlive.length)foeAlive=[0];
-      var dAlloc=allocInt(dmgDiff,foeAlive.map(function(i){return sd.foe[i].weight;}));
-      var dLine={side:sd.label,name:sd.mine[0]?sd.mine[0].name:'',
-       what:'常時効果等による兵損',cls:'',fire:0,heal:0,rate:100,
-       tgFire:3,tgHeal:1,speed:0,effects:[],dmgTroops:0,healTroops:0,
-       seq:seq++,slotIdx:0,_extraApplied:true};
-      foeAlive.forEach(function(mi,ai){
-       var m=sd.foe[mi],delta=Math.min(dAlloc[ai],m.remain);
+      var hostTargetName=host?(host.effects.filter(function(e){
+        return e.kind==='loss'&&e.side===sd.foeLabel&&!e.teppeki;})[0]||{}).name:null;
+      var targetIdx=hostTargetName
+       ?sd.foe.map(function(m){return m.name;}).indexOf(hostTargetName):-1;
+      if(targetIdx<0||!sd.foe[targetIdx]||sd.foe[targetIdx].remain<=0)
+       targetIdx=foeAlive.slice().sort(function(a,b){
+        return sd.foe[b].remain-sd.foe[a].remain;})[0];
+      var dLeft=dmgDiff;
+      var orderIdx=[targetIdx].concat(foeAlive.filter(function(i){
+       return i!==targetIdx;}).sort(function(a,b){
+        return sd.foe[b].remain-sd.foe[a].remain;}));
+      var dApplied=0;
+      orderIdx.forEach(function(mi){
+       if(dLeft<=0)return;
+       var m=sd.foe[mi];if(!m)return;
+       var delta=Math.min(dLeft,m.remain);
        if(delta<=0)return;
-       m.remain-=delta;m.taken+=delta;dLine.dmgTroops+=delta;
-       dLine.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,
-        delta:delta,remain:m.remain});});
-      var dLeft=dmgDiff-dLine.dmgTroops;
-      if(dLeft>0&&sd.foe[0]){
-       dLine.effects.push({kind:'loss',side:sd.foeLabel,name:sd.foe[0].name,
-        delta:dLeft,remain:sd.foe[0].remain});
-       dLine.dmgTroops+=dLeft;}
-      if(dLine.dmgTroops>0){sd.lines.push(dLine);
-       if(sd.mine[0])sd.mine[0].kills+=dLine.dmgTroops;}
+       m.remain-=delta;m.taken+=delta;dLeft-=delta;dApplied+=delta;
+       var eff={kind:'loss',side:sd.foeLabel,name:m.name,
+        delta:delta,remain:m.remain,residual:true};
+       if(host){host.effects.push(eff);host.dmgTroops+=delta;}
+      });
+      if(dLeft>0&&sd.foe[targetIdx]){
+       var m2=sd.foe[targetIdx];
+       var eff2={kind:'loss',side:sd.foeLabel,name:m2.name,
+        delta:dLeft,remain:m2.remain,residual:true};
+       if(host){host.effects.push(eff2);host.dmgTroops+=dLeft;}
+       dApplied+=dLeft;dLeft=0;
+      }
+      if(!host&&dApplied>0){
+       /* 寄せ先行が無い異常系のみ独立行（単体対象）。総当たり検査で
+          発生源不明ダメージ行として検出される。 */
+       var dLine={side:sd.label,name:sd.mine[0]?sd.mine[0].name:'',
+        what:(sd.mine[0]?sd.mine[0].name:'')+'の常時効果等による兵損',
+        cls:'',fire:0,heal:0,rate:100,
+        tgFire:1,tgHeal:1,speed:0,effects:[],dmgTroops:dApplied,healTroops:0,
+        seq:seq++,slotIdx:0,_extraApplied:true};
+       var tm=sd.foe[targetIdx];
+       if(tm)dLine.effects.push({kind:'loss',side:sd.foeLabel,name:tm.name,
+        delta:dApplied,remain:tm.remain,residual:true});
+       sd.lines.push(dLine);
+       if(sd.mine[0])sd.mine[0].kills+=dApplied;
+      }else if(host&&dApplied>0){
+       var hostActor=memberOf(sd.mine,host);
+       if(hostActor)hostActor.kills+=dApplied;
+      }
      }
      {
       var healDiff=sd.healed.reduce(function(a,v){return a+v;},0)
@@ -891,6 +1003,11 @@
     /* 武将別残兵は対象配分の推定。部隊総量は代表過程と一致する
        （ターン与ダメ・回復総量がサーバー値のため）。 */
     var repEnded=(typeof rep.result==='number'&&rep.result!==0&&t===rep.turns.length-1);
+    /* 兵損・回復が適用済みの行は大将潰走後扱いで隠さない */
+    ownTurns[t].concat(enemyTurns[t]).forEach(function(x){
+     if(x.afterEnd&&(x.effects||[]).some(function(e){
+      return (e.kind==='loss'||e.kind==='heal')&&(e.delta||0)>0;}))
+      x.afterEnd=false;});
     endTurn(t,repEnded);
     if(repEnded||t>=rep.turns.length-1){
      ended=true;if(endedTurn<0)endedTurn=t;}
@@ -932,7 +1049,15 @@
         if(x.diverted)div+=e.delta||0;}});});});
     var dealt=cfg[0].reduce(function(a,m){return a+m.kills;},0);
     var diff=(loss-div)-dealt;
-    if(diff!==0&&cfg[0][0])cfg[0][0].kills=Math.max(0,cfg[0][0].kills+diff);
+    /* 差分は大将だけへ寄せず、与ダメの大きい武将から順に調整する
+       （大将与ダメが小さい編成で0クランプされ表とログがずれた是正） */
+    if(diff>0&&cfg[0][0])cfg[0][0].kills+=diff;
+    else if(diff<0){
+     var rest=-diff;
+     cfg[0].slice().sort(function(a,b){return b.kills-a.kills;})
+      .forEach(function(m){
+       var cut=Math.min(rest,m.kills);m.kills-=cut;rest-=cut;});
+    }
    });
    var repEndedTurn=(typeof rep.result==='number'&&rep.result!==0)
     ?rep.turns.length-1:endedTurn;
@@ -1220,7 +1345,7 @@
      :hasHeal?'常時効果が適用中（回復は被ダメージ後）'
      :(turnIndex===0?'常時効果を適用済み（戦闘開始前）':'常時効果が適用中'));
     actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
-   else if(/^(常時効果等による兵損|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what)){act=x.what;actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
+   else if(/(常時効果等による兵損|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what)){act=x.what;actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    else{act='発動'+(x.rate&&x.rate<100?'　発動確率「'+Number(x.rate).toFixed(2)+'%」':'');actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    var eff=(x.dead?[]:(x.effects||[])).map(function(e){
     /* 実ゲーム文型（NPC攻城ログ動画で確認）:
@@ -1269,10 +1394,13 @@
       +'<span class="bl-heal-num">0</span>'
       +healRemainHtml+'兵力を回復</span><span class="bl-eff-sub">兵力最大のため回復0</span></div>';}
     if(e.kind==='loss'&&e.teppeki)
-     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">「'
+     return '<div class="bl-log-eff">'
+      +(e.residual?'<span class="bl-eff-sub">常時効果等による兵損</span>':'')+who+'<span class="bl-eff-delta '+targetCls+'">「'
       +esc(e.teppeki.tactic)+'」による「<span class="bl-eff-name">鉄壁（'+e.teppeki.before
       +'）</span>」効果を発動</span></div>'
-      +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">は兵力を0'
+      +'<div class="bl-log-eff">'
+      +(e.residual?'<span class="bl-eff-sub">常時効果等による兵損</span>':'')
+      +who+'<span class="bl-eff-delta '+targetCls+'">は兵力を0'
       +remainHtml+'損失</span></div>'
       +(e.teppeki.left<=0?'<div class="bl-log-eff">'+who
        +'<span class="bl-eff-delta '+targetCls+'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'');
@@ -1283,7 +1411,10 @@
        +'）</span>」効果が確率により不発</span></div>'
        +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls
        +'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'')
-      +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">は兵力を'
+      +'<div class="bl-log-eff">'
+      +(e.residual?'<span class="bl-eff-sub">常時効果等による兵損</span>':'')
+      +(e.branchLabel?'<span class="bl-eff-sub">'+esc(e.branchLabel)+'</span>':'')
+      +who+'<span class="bl-eff-delta '+targetCls+'">は兵力を'
       +fmt(e.delta)+remainHtml+'損失</span></div>';
     return '<div class="bl-log-eff">'+who
      +'<span class="bl-eff-delta '+targetCls+'">'
@@ -1305,7 +1436,7 @@
     return '<div class="bl-log-row"><span class="bl-prep-label">準備期間</span>'+partsHtml+'</div>';}
    if(x.eventText)return '<div class="bl-log-row bl-event-row">'+x.eventText+'</div>';
    return '<div class="bl-log-row">'+(x.prepEffect?'<span class="bl-prep-label">準備期間</span>':'')
-    +((x.what==='通常攻撃'||/^(常時効果等による兵損|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what))?'':chipOf(x))
+    +((x.what==='通常攻撃'||/(常時効果等による兵損|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what))?'':chipOf(x))
     +'<span class="bl-log-act '+actCls+'">'+act+'</span></div>'+eff;
   }).join('');
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img

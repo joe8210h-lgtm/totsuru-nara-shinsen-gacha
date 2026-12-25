@@ -181,8 +181,8 @@ var TEMPLATES=[
 {label:'伊達真田歳久鉄砲',added:'2026-12-20',heishu:'鉄砲',members:['伊達政宗','真田昌幸','島津義久'],tactics:[['攻其不備','竜騎兵'],['深慮遠謀','所領役帳'],['回天転運','三方挟撃']],hei:['返り討ちの計','軍律擾乱','手当の心得'],hi:[['慧眼II','恩顧II','乱戦I'],['神算II','多謀II','鬼気I'],['協同II','仁愛II','果敢I']],weak:'弓の制御。制御が薄く、黒田・武田の弓編成が天敵'},
 {label:'田BOX騎馬',added:'2026-12-20',heishu:'騎兵',members:['織田信長','柴田勝家','前田慶次'],tactics:[['知者楽水','戮力同心'],['勇猛無比','越後先手組'],['縦横馳突','威風凜々']],hei:['陽動の策','勇猛果敢','舟中敵国'],hi:[['不敵II','兵心II','逆境I'],['逆境II','不敵II','恩顧I'],['剛力II','胆力II','豪勇I']],weak:'足軽耐久。立花・徳川の足軽耐久編成が天敵'},
 {label:'龍造徳川の祝い弓',added:'2026-12-20',heishu:'弓兵',members:['龍造寺隆信','徳川家康','大祝鶴'],tactics:[['御旗楯無','自立の志'],['三河弓兵隊','戮力同心'],['電光石火','燕飛']],hei:['右往左往','達人大観','勇猛果敢'],hi:[['才気II','不敵II','恩顧I'],['明鏡II','不惑II','天時I'],['才気II','不敵II','恩顧I']],weak:'騎馬速攻。柿崎・上杉・北条系の騎馬編成が天敵。平均速度が遅め'},
-{label:'剣豪将軍足軽A',added:'2026-12-23',heishu:'足軽',members:['佐竹義重','足利義輝','北条氏康'],tactics:[['威風凜々','一領具足'],['神妙剣','天下静謐'],['三河武士','深慮遠謀']],weak:'公式推奨編成（群雄部隊）。実装前・0凸基準'},
-{label:'剣豪将軍騎馬B',added:'2026-12-23',heishu:'騎兵',members:['前田慶次','足利義輝','柿崎景家'],tactics:[['乱世の華','血戦奮闘'],['一力当先','天下静謐'],['勇猛無比','神妙剣']],weak:'公式推奨編成（会盟の陣）。実装前・0凸基準'},
+{label:'剣豪将軍足軽A',added:'2026-12-23',heishu:'足軽',members:['佐竹義重','足利義輝','北条氏康'],tactics:[['威風凜々','一領具足'],['神妙剣','天下静謐'],['三河武士','深慮遠謀']],weak:'公式推奨編成（群雄部隊）。0凸基準'},
+{label:'剣豪将軍騎馬B',added:'2026-12-23',heishu:'騎兵',members:['前田慶次','足利義輝','柿崎景家'],tactics:[['乱世の華','血戦奮闘'],['一力当先','天下静謐'],['勇猛無比','神妙剣']],weak:'公式推奨編成（会盟の陣）。0凸基準'},
 {label:'足軽試算 C20（義輝）',added:'2026-12-22',heishu:'足軽',members:['立花誾千代','足利義輝','北条氏康'],tactics:[['一領具足','毘沙門天'],['神妙剣','一力当先'],['三河武士','草木皆兵']],weak:'足軽適性を前提にした試算編成（公式編成ではありません）。戦法は試作用の初期値です'},
 {label:'徳川弓C19',added:'2026-12-24',heishu:'弓兵',members:['徳川家康','本多忠勝','本多正信'],tactics:[['三河弓兵隊','一領具足'],['乗勝追撃','堅忍不抜'],['所領役帳','大智不智']],weak:'計略火力と騎馬速攻。対・黒田弓は不利'},
 {label:'豊臣成田弓C19',added:'2026-12-24',heishu:'弓兵',members:['豊臣秀吉','成田甲斐','福島正則'],tactics:[['三河弓兵隊','深慮遠謀'],['威風凜々','血戦奮闘'],['乗勝追撃','一触即発']],weak:'騎馬速攻。成田の連撃を封撃で止められると火力が落ちる'},
@@ -217,7 +217,7 @@ var bushoOpts=['S','A','B','C','D','★4'].map(function(r){
 return '<optgroup label="'+(r==='★4'?'★4武将':r+'ランク')+'">'+busho.filter(function(b){return b.rank===r;}).map(function(b){
 return '<option value="'+b.name+'">'+b.name+'（評価'+b.score+'・COST'+b.cost+'・'+b.faction+(b.pre_release?'・実装前':'')+'）</option>';}).join('')+'</optgroup>';}).join('');
 function tacField(i,n){var id='sim-tac'+n+'-input-'+i;
-return '<label for="'+id+'">戦法'+n+'</label><div class="sim-tac-wrap tac'+n+'"><div class="sim-busho-search sim-tac-search"><input class="sim-tac-input" id="'+id+'" data-tac="'+n+'" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sim-tac'+n+'-suggest-'+i+'" aria-autocomplete="list" placeholder="戦法名・読み"><span class="sim-tac-req" hidden></span><button type="button" class="sim-tac-clear" data-tac="'+n+'" aria-label="戦法'+n+'をクリア" hidden>×</button></div><div class="busho-suggest sim-tac-suggest" id="sim-tac'+n+'-suggest-'+i+'" role="listbox" aria-label="戦法'+n+'検索候補" hidden></div></div><select class="sim-tac'+n+'" hidden aria-hidden="true" tabindex="-1">'+opts(pool.map(function(nm){var pp=poolMap[nm];return {value:nm,label:nm+(pp.jiken?'（事件'+pp.jiken+'交換：'+pp.cond+'）':pp.owner?'（伝授戦法：'+pp.owner+(pp.owner==='足利義輝'?'・実装前':'')+'）':'')};}),'',' ')+'</select>';}
+return '<label for="'+id+'">戦法'+n+'</label><div class="sim-tac-wrap tac'+n+'"><div class="sim-busho-search sim-tac-search"><input class="sim-tac-input" id="'+id+'" data-tac="'+n+'" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sim-tac'+n+'-suggest-'+i+'" aria-autocomplete="list" placeholder="戦法名・読み"><span class="sim-tac-req" hidden></span><button type="button" class="sim-tac-clear" data-tac="'+n+'" aria-label="戦法'+n+'をクリア" hidden>×</button></div><div class="busho-suggest sim-tac-suggest" id="sim-tac'+n+'-suggest-'+i+'" role="listbox" aria-label="戦法'+n+'検索候補" hidden></div></div><select class="sim-tac'+n+'" hidden aria-hidden="true" tabindex="-1">'+opts(pool.map(function(nm){var pp=poolMap[nm];return {value:nm,label:nm+(pp.jiken?'（事件'+pp.jiken+'交換：'+pp.cond+'）':pp.owner?'（伝授戦法：'+pp.owner+''+'）':'')};}),'',' ')+'</select>';}
 
 function heiField(cls){
  return '<div class="sim-hei-field" data-hei="'+cls+'"><button type="button" class="sim-hei-btn" aria-haspopup="listbox" aria-expanded="false" disabled><span class="sim-hei-btn-name">未選択</span><span class="sim-hei-btn-eff"></span><span class="sim-hei-btn-arrow" aria-hidden="true">▾</span></button>'
@@ -739,7 +739,7 @@ var simTacEntries=pool.map(function(n){
  if(A_SENPO[n]&&A_SENPO[n].read&&reads.indexOf(A_SENPO[n].read)===-1)reads.push(A_SENPO[n].read);
  var owners=[];
  if(p.kind)owners.push('A戦法・'+p.kind+'（装備不可）：'+p.owner);
- else if(p.jiken)owners.push('A戦法・事件'+p.jiken+'交換：'+p.cond);else if(p.owner)owners.push((p.rank?p.rank+'戦法・':'')+'伝授戦法：'+p.owner+(p.owner==='足利義輝'?'・実装前':''));
+ else if(p.jiken)owners.push('A戦法・事件'+p.jiken+'交換：'+p.cond);else if(p.owner)owners.push((p.rank?p.rank+'戦法・':'')+'伝授戦法：'+p.owner+'');
  if(p.eff)owners.push(p.eff);
  (m.koyuOwners||[]).forEach(function(o){if(o!==p.owner)owners.push('固有戦法：'+o);});
  var ownerNames=[];

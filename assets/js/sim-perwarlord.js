@@ -723,14 +723,24 @@
   var li=effFull.indexOf('大将技：');
   var effBase=li>=0?effFull.slice(0,li):effFull;
   var eff=effBase+(isLeader&&li>=0?effFull.slice(li):'');
-  /* ダメージ率（ログ配分の1回あたり上限用。EV・分布には使わない） */
-  var dmgPct=0;
+  /* ダメージ率・回復率（ログ配分の1回あたり水準用。EV・分布には使わない。
+     戦法は全てLv10前提。理非曲直「兵刃192%」のように「ダメージ」の語が
+     無い表記も拾う。被ダメージ低下・与ダメージ上昇等の割合は拾わない） */
+  var dmgPct=0,healPct=0;
   effBase.split('。').forEach(function(sent){
-   if(!/ダメージ|連動攻撃|反撃/.test(sent))return;
-   var mm=sent.match(/(\d+(?:\.\d+)?)%/g)||[];
-   mm.forEach(function(v){var n=parseFloat(v);if(n>dmgPct&&n<=400)dmgPct=n;});
+   var dm=sent.match(/(?:兵刃|計略)(?:ダメージ)?\s*[（(]?\s*(\d+(?:\.\d+)?)%/g)||[];
+   dm.forEach(function(v){var n=parseFloat(v.replace(/[^0-9.]/g,''));
+    if(n>dmgPct&&n<=400)dmgPct=n;});
+   if(/連動攻撃|反撃/.test(sent)){
+    var rm=sent.match(/(\d+(?:\.\d+)?)%/g)||[];
+    rm.forEach(function(v){var n=parseFloat(v);
+     if(n>dmgPct&&n<=400)dmgPct=n;});
+   }
+   var hm=sent.match(/回復(?:する)?\s*[（(]?\s*(\d+(?:\.\d+)?)%/g)||[];
+   hm.forEach(function(v){var n=parseFloat(v.replace(/[^0-9.]/g,''));
+    if(n>healPct&&n<=400)healPct=n;});
   });
-  var out={name:name,fire:0,heal:0,ctrl:0,def:0,dot:0,aux:0,support:0,eff:effFull,rate:0,cls:cls,tgFire:1,tgHeal:1,dmgPct:dmgPct,
+  var out={name:name,fire:0,heal:0,ctrl:0,def:0,dot:0,aux:0,support:0,eff:effFull,rate:0,cls:cls,tgFire:1,tgHeal:1,dmgPct:dmgPct,healPct:healPct,
    supportSpec:supportSpecOf(name,effFull,cls,isLeader),
    effectSpec:effectSpecOf(name,effFull,cls,isLeader)};
   if(/^内政/.test(cls)){out.supportSpec=[];out.effectSpec=[];return out;}
@@ -1387,10 +1397,10 @@
     window.__simBattleData={
      own:per.map(function(p,pi){return {name:p.x.s.name,slotIdx:p.x.i,totsu:p.x.s.totsu||0,heishu:st.heishu||'',role:p.role,ctrlResist:ctrlResistOf(p.x.s.name,p.x.s.totsu||0),
       stats:p.x.b.stats,speed:p.speed,v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0};})};}),
+      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0,healPct:t.healPct||0};})};}),
      enemy:enemyPer?enemyPer.map(function(p,pi){return {name:p.name,slotIdx:pi,totsu:p.totsu,heishu:p.heishu,stats:p.stats,ctrlResist:ctrlResistOf(p.name,p.totsu||0),
       v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0};})};}):null
+      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0,healPct:t.healPct||0};})};}):null
     };
    }catch(e){}
    panel.innerHTML='<h3>武将別期待値（計算上の寄与目安）</h3>'

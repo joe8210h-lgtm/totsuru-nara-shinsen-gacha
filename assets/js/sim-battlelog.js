@@ -1726,11 +1726,14 @@
   if(/突撃/.test(x.cls||''))return 'assault';
   return 'fire';
  }
+ /* 実ゲームの左ラベルはランク＋戦法名（S理非曲直・A一刀両断・
+    A通常攻撃）。A戦法56種（data/senpo.json categories正本）以外はS。 */
+ var A_TACTICS={'大器の萌芽':1,'破天の轟':1,'家中整序':1,'南蛮渡来':1,'奇策縦横':1,'闇討ち':1,'一上一下':1,'一触即発':1,'一刀両断':1,'一念乱志':1,'一六勝負':1,'援護射撃':1,'回山倒海':1,'岐阜侍従':1,'鬼玄蕃':1,'休養':1,'弓調馬服':1,'警戒周到':1,'攻守兼備':1,'甲州流軍学':1,'参謀の助言':1,'秋水一色':1,'生死一顧':1,'先陣の勇':1,'先制先登':1,'全力戦闘':1,'槍の鈴':1,'槍弾正':1,'奪気':1,'忠勤励行':1,'敵陣攪乱':1,'鉄砲猛撃':1,'殿軍奮戦':1,'百錬成鋼':1,'不意打ち':1,'腹中鱗甲':1,'奮戦':1,'矢石飛交':1,'有備無患':1,'融通自在':1,'妖怪退治':1,'祓除':1,'驍勇善戦':1,'捨て身の義':1,'懐柔':1,'後方支援':1,'覇王の右筆':1,'荒切':1,'魚目混珠':1,'鈴鳴り':1,'岡山口奮迅':1,'薫兜赴義':1,'五龍城忠弓':1,'梅雪縦横':1,'一鉄之守':1,'犬山離弦':1};
  function chipOf(x){
-  var type=(x.cls||'').split('｜')[0].replace(/（.*?）/g,'');
-  /* 戦法名・分類は発動側の色（自軍青・相手軍赤）。実ゲーム画像準拠。 */
+  var rank=A_TACTICS[x.what]?'A':'S';
+  /* 戦法名・ランクは発動側の色（自軍青・相手軍赤）。実ゲーム画像準拠。 */
   var sideCls=(x.dmgSide||x.side)==='自軍'?'bl-chip-own':'bl-chip-enemy';
-  return '<span class="bl-chip '+sideCls+'">'+(type?'<i>'+esc(type)+'</i>':'')+esc(x.what)+'</span>';
+  return '<span class="bl-chip '+sideCls+'"><i>'+rank+'</i>'+esc(x.what)+'</span>';
  }
  function warlordBlock(name,side,lines,turnIndex){
   var isLeaderBlock=lines.some(function(x){return x.slotIdx===0;});
@@ -1847,8 +1850,8 @@
       +'<div class="bl-log-eff">'
       +''
       +(e.subLabel?'<span class="bl-eff-sub">'+esc(e.subLabel)+'</span>':'')
-      +who+'<span class="bl-eff-delta '+targetCls+'">は兵力を0'
-      +remainHtml+'損失</span></div>'
+      +who+'<span class="bl-eff-delta '+targetCls+'">は兵力を<span class="bl-loss-num">0'
+      +remainHtml+'</span>損失</span></div>'
       +(e.teppeki.left<=0?'<div class="bl-log-eff">'+who
        +'<span class="bl-eff-delta '+targetCls+'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'');
     if(e.kind==='loss')
@@ -1865,7 +1868,7 @@
       +who+'<span class="bl-eff-delta '+targetCls+'">'
       +(x.what==='通常攻撃'?'は兵力を'
         :'は['+esc(x.name)+']の『'+esc(x.what)+'』のダメージにより、兵力')
-      +fmt(e.delta)+remainHtml+'損失</span></div>';
+      +'<span class="bl-loss-num">'+fmt(e.delta)+remainHtml+'</span>損失</span></div>';
     if(!(e.delta>0))return '';
     return '<div class="bl-log-eff">'+who
      +'<span class="bl-eff-delta '+targetCls+'">'

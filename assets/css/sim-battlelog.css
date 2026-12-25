@@ -63,6 +63,8 @@
 /* 回復量の緑表記（2026-12-23 J指示）: 「回復量（回復後兵力）」の数値部分まで緑。
    武将名・「兵力を回復」の文は対象側の色（自軍青・相手軍赤）。 */
 #sim-battlelog .bl-heal-num{color:var(--log-heal,#4ade80);font-weight:900}
+/* 損失数値の赤表記（実ゲーム準拠 2026-12-26）: 数値部分だけ赤 */
+#sim-battlelog .bl-loss-num{color:var(--log-loss,#ff8f8f);font-weight:900}
 
 /* 誤差±小表示（2026-12-23表示改善）: カード寸法は変えず数値下に小さく出す */
 .bl-wdl-err{display:block;font-size:11px;font-weight:700;opacity:.85;line-height:1.3}

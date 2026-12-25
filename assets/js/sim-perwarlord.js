@@ -337,6 +337,26 @@
    {count:1,pick:'leader',kind:'buff',targetSide:'own',label:'固有発動率13%上昇'},
    {count:2,pick:'subs',kind:'buff',targetSide:'own',
     label:'与ダメージ18%/10%上昇・被ダメージ10%/18%低下（兵力高/低）'}];
+  /* 対象・条件が説明で固定される戦法は汎用抽出に任せない（2026-12-26 J指摘）。
+     風林火山: 旗は2ターンごとに順送りし対象は全員で固定（ターンで対象が
+     反転しない）。三河魂・古今独歩・大太刀力士隊の反撃/援護は被通常攻撃
+     条件のため開始時付与行を作らず、ログ側で条件判定して表示する。 */
+  if(name==='風林火山')return [
+   {count:3,kind:'buff',targetSide:'own',label:'兵刃与ダメージ22%上昇（風）',turnList:[0,1]},
+   {count:3,kind:'debuff',targetSide:'enemy',label:'計略ダメージ92%（林）',turnList:[2,3]},
+   {count:2,kind:'debuff',targetSide:'enemy',label:'兵刃ダメージ156%（火）',turnList:[4,5]},
+   {count:3,kind:'buff',targetSide:'own',label:'兵刃被ダメージ22%低下（山）',turnList:[6,7]}];
+  if(name==='三河魂')return [];
+  if(name==='古今独歩')return [];
+  if(name==='大太刀力士隊')return [
+   {count:3,kind:'buff',targetSide:'own',staticSupport:1,maxTurn:1,
+    label:'通常攻撃・突撃被ダメージ18%低下'}];
+  if(name==='一行三昧')return [
+   {selfOnly:1,kind:'buff',targetSide:'own',staticSupport:1,
+    label:'能動戦法発動率14%上昇'}];
+  if(name==='三方挟撃')return [
+   {count:3,kind:'debuff',targetSide:'enemy',label:'速度60低下（1ターン）'},
+   {count:2,excludeSelf:1,kind:'buff',targetSide:'own',label:'連動攻撃174%'}];
   if(name==='捨て身の義')return [
    {selfOnly:1,kind:'buff',targetSide:'own',label:'統率40上昇'},
    {count:2,excludeSelf:1,kind:'buff',targetSide:'own',label:'武勇・知略20上昇'}];
@@ -703,7 +723,14 @@
   var li=effFull.indexOf('大将技：');
   var effBase=li>=0?effFull.slice(0,li):effFull;
   var eff=effBase+(isLeader&&li>=0?effFull.slice(li):'');
-  var out={name:name,fire:0,heal:0,ctrl:0,def:0,dot:0,aux:0,support:0,eff:effFull,rate:0,cls:cls,tgFire:1,tgHeal:1,
+  /* ダメージ率（ログ配分の1回あたり上限用。EV・分布には使わない） */
+  var dmgPct=0;
+  effBase.split('。').forEach(function(sent){
+   if(!/ダメージ|連動攻撃|反撃/.test(sent))return;
+   var mm=sent.match(/(\d+(?:\.\d+)?)%/g)||[];
+   mm.forEach(function(v){var n=parseFloat(v);if(n>dmgPct&&n<=400)dmgPct=n;});
+  });
+  var out={name:name,fire:0,heal:0,ctrl:0,def:0,dot:0,aux:0,support:0,eff:effFull,rate:0,cls:cls,tgFire:1,tgHeal:1,dmgPct:dmgPct,
    supportSpec:supportSpecOf(name,effFull,cls,isLeader),
    effectSpec:effectSpecOf(name,effFull,cls,isLeader)};
   if(/^内政/.test(cls)){out.supportSpec=[];out.effectSpec=[];return out;}
@@ -784,6 +811,7 @@
    &&!/友軍|自軍[0-9〜～]|自軍単体を回復|自軍単体も回復/.test(effBase))
    out.tgHealSelf=1;
   else if(/友軍単体を回復|友軍単体も回復/.test(effBase))out.tgHealExcludeSelf=1;
+  if(name==='新生')out.tgHealSelf=1; /* 自身回復のみ（友軍バフと混同しない） */
   /* 寄与推定は発動回数の期待値（準備・再発動不可・逓減込み）で割引く。
      独立判定前提の p×ターン数 のままだと、再発動不可戦法（三楽犬45%で
      3.6回→本来2.58回）や準備戦法の寄与シェアが相対的に膨らむ。
@@ -1359,10 +1387,10 @@
     window.__simBattleData={
      own:per.map(function(p,pi){return {name:p.x.s.name,slotIdx:p.x.i,totsu:p.x.s.totsu||0,heishu:st.heishu||'',role:p.role,ctrlResist:ctrlResistOf(p.x.s.name,p.x.s.totsu||0),
       stats:p.x.b.stats,speed:p.speed,v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly};})};}),
+      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0};})};}),
      enemy:enemyPer?enemyPer.map(function(p,pi){return {name:p.name,slotIdx:pi,totsu:p.totsu,heishu:p.heishu,stats:p.stats,ctrlResist:ctrlResistOf(p.name,p.totsu||0),
       v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly};})};}):null
+      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0};})};}):null
     };
    }catch(e){}
    panel.innerHTML='<h3>武将別期待値（計算上の寄与目安）</h3>'

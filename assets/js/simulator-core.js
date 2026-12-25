@@ -1560,7 +1560,8 @@ function render(){
     right.appendChild(searchBlock);
     var freeEl=document.getElementById('sim-enemy-free');
     if(freeEl)right.appendChild(freeEl);
-    left.innerHTML='<div class="sim-own-summary"><div class="sim-own-head">自軍編成</div><div id="sim-own-names" class="sim-own-names">武将を選んでください</div></div>';
+    left.innerHTML='<div class="sim-own-summary"><div class="sim-own-head">自軍編成</div><div id="sim-own-names" class="sim-own-names">武将を選んでください</div></div>'
+      +'<div class="sim-enemy-summary"><div class="sim-enemy-head">相手編成</div><div id="sim-enemy-detail" class="sim-enemy-detail">相手編成を選んでください</div></div>';
     var trialsBlock=panel.querySelector('.sim-trials-block');
     if(trialsBlock)left.appendChild(trialsBlock);
     var vs=document.createElement('div');vs.className='sim-vs-bar';vs.id='sim-vs-bar';
@@ -1611,6 +1612,33 @@ function render(){
     function ownNames(){
       return [].slice.call(document.querySelectorAll('#sim-grid .sim-busho')).map(function(el){return el.value;}).filter(Boolean);
     }
+    function enemyDetailHtml(){
+      var slots=null,heishu='',label='';
+      if(enemyMode==='free'){
+        var raw=enemyFreeRaw();heishu=raw.heishu||'';
+        slots=raw.slots.map(function(x){return {name:x.name,totsu:x.totsu||0,tac:x.tac||[]};});
+        if(slots.filter(function(x){return x.name;}).length!==3)return '相手3名を入力してください';
+      }else{
+        var t=TEMPLATES[parseInt(enemySel.value,10)];
+        if(!t)return '相手編成を選んでください';
+        label=t.label;heishu=t.heishu||'';
+        slots=t.members.map(function(n,i){return {name:n,
+          totsu:(t.totsu&&t.totsu[i]!==undefined)?t.totsu[i]:0,tac:t.tactics[i]||[]};});
+      }
+      var head=(label?'<div class="sim-enemy-detail-label">'+escHtml(label)
+        +(heishu?'（'+escHtml(heishu)+'）':'')+'</div>'
+        :(heishu?'<div class="sim-enemy-detail-label">'+escHtml(heishu)+'</div>':''));
+      return head+slots.map(function(x,i){
+        var b=byName[x.name]||{},st=b.stats||{};
+        var tacs=[b.koyu].concat(x.tac||[]).filter(Boolean);
+        return '<div class="sim-enemy-detail-row"><span class="sim-enemy-detail-role">'
+          +ROLES[i]+'</span><b>'+escHtml(x.name)+'</b><span>'+x.totsu+'凸</span>'
+          +'<span class="sim-enemy-detail-tac">'+escHtml(tacs.join('／'))+'</span>'
+          +'<span class="sim-enemy-detail-stats">統率'+(st['統率']||'-')
+          +' 武勇'+(st['武勇']||'-')+' 知略'+(st['知略']||'-')
+          +' 速度'+(st['速度']||'-')+'</span></div>';
+      }).join('');
+    }
     function enemyNames(){
       if(enemyMode==='free'){
         var raw=enemyFreeRaw();
@@ -1626,6 +1654,8 @@ function render(){
       document.getElementById('sim-own-names').textContent=own.length?own.join('＋'):'武将を選んでください';
       document.getElementById('sim-vs-own').textContent='自軍 '+(own.length?own.join('＋'):'未選択');
       document.getElementById('sim-vs-enemy').textContent=enemyNames();
+      var detail=document.getElementById('sim-enemy-detail');
+      if(detail)detail.innerHTML=enemyDetailHtml();
       document.getElementById('sim-vs-trials').textContent=trialsSel.value?Number(trialsSel.value).toLocaleString()+'回で判定':'';
       var done=enemyMode==='free'?!!enemyFreeState():!!enemySel.value;
       document.getElementById('sim-step1-check').hidden=!done;
@@ -1678,6 +1708,14 @@ function render(){
     +'.sim-enemy-cand{display:grid;gap:1px;width:100%;box-sizing:border-box;text-align:left;padding:9px 11px;border:1px solid rgba(212,175,55,.4);border-radius:9px;background:rgba(255,255,255,.04);color:#e8edf5;cursor:pointer}'
     +'.sim-enemy-cand b{color:#ffe9ae;font-size:15px}.sim-enemy-cand small{color:#aebdd2;font-size:12px}.sim-enemy-cand.on{border-color:#f2d98c;background:rgba(201,162,39,.2)}'
     +'.sim-own-summary{border:1px solid rgba(154,220,247,.35);border-radius:10px;padding:10px 12px;background:rgba(14,110,140,.14)}'
+    +'.sim-enemy-summary{border:1px solid rgba(255,157,122,.4);border-radius:10px;padding:10px 12px;background:rgba(140,50,30,.14)}'
+    +'.sim-enemy-head{font-size:13px;font-weight:800;color:#ff9d7a}'
+    +'.sim-enemy-detail{margin-top:5px;display:grid;gap:7px;color:#fff;font-size:13px;line-height:1.45}'
+    +'.sim-enemy-detail-label{font-weight:800;color:#ffe9ae;overflow-wrap:anywhere}'
+    +'.sim-enemy-detail-row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;overflow-wrap:anywhere}'
+    +'.sim-enemy-detail-role{color:#ff9d7a;font-weight:800}'
+    +'.sim-enemy-detail-tac{color:#dbe6f5}'
+    +'.sim-enemy-detail-stats{color:#aebdd2;font-size:12px;white-space:nowrap}'
     +'.sim-own-head{font-size:13px;font-weight:800;color:#9adcf7}.sim-own-names{font-size:15px;font-weight:700;color:#fff;margin-top:3px;overflow-wrap:anywhere}'
     +'.sim-trials-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid rgba(212,175,55,.65);border-radius:10px;overflow:hidden}'
     +'.sim-trials-seg button{min-height:48px;padding:9px 4px;border:0;border-right:1px solid rgba(212,175,55,.45);background:rgba(255,255,255,.04);color:#dbe6f5;font:inherit;font-size:15px;font-weight:800;cursor:pointer}'

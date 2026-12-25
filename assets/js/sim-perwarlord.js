@@ -356,6 +356,10 @@
    /* 周期・特定ターン発動（帰蝶の舞・五龍城忠弓・梅雪縦横・鉄砲僧兵等）。
       文単位で対象ターンを固定し、対象外ターンに付与行を出さない。 */
    var turnList=null,parity=0;
+   /* 範囲表記「3〜4ターン目の行動前」（一領具足の傭兵獲得等）は
+      両ターンだけ表示する（2026-12-25 J指摘是正） */
+   var rm=sentence.match(/(\d+)〜(\d+)ターン目/);
+   if(rm)turnList=[parseInt(rm[1],10)-1,parseInt(rm[2],10)-1];
    var lm=sentence.match(/([0-9]+(?:・[0-9]+)+)ターン目/);
    if(lm)turnList=lm[1].split('・').map(function(n){return parseInt(n,10)-1;});
    else{
@@ -379,6 +383,8 @@
     if(!labels.length)return;
     /* 文節単位の周期・特定ターン（帰蝶の舞は1文に奇数/偶数が並ぶ） */
     var cTurnList=turnList,cParity=parity;
+    var crm=sent.match(/(\d+)〜(\d+)ターン目/);
+    if(crm)cTurnList=[parseInt(crm[1],10)-1,parseInt(crm[2],10)-1];
     var clm=sent.match(/([0-9]+(?:・[0-9]+)+)ターン目/);
     if(clm)cTurnList=clm[1].split('・').map(function(n){return parseInt(n,10)-1;});
     else{var cam=sent.match(/(?<![0-9・])(\d+)ターン目に/);
@@ -771,7 +777,11 @@
    var pickM=effBase.match(/(武勇|知略|統率|速度)(?:が最も高い|最高|最大)の?敵/);
    if(pickM)out.tgPick=pickM[1];
   }
-  if(/自身を回復|自身の兵力を回復/.test(effBase)&&!/友軍|自軍[0-9〜～]/.test(effBase))
+  /* 自回復のみの戦法は保持者本人へ割り当てる（鬼美濃「自身の弱体化
+     効果を浄化し、兵力を回復する」等、2026-12-25 J指摘）。
+     友軍・自軍単体も回復する戦法（戮力同心・死灰復然等）は対象外。 */
+  if(/自身を回復|自身の兵力を回復|自身の[^。]*浄化し、兵力を回復/.test(effBase)
+   &&!/友軍|自軍[0-9〜～]|自軍単体を回復|自軍単体も回復/.test(effBase))
    out.tgHealSelf=1;
   else if(/友軍単体を回復|友軍単体も回復/.test(effBase))out.tgHealExcludeSelf=1;
   /* 寄与推定は発動回数の期待値（準備・再発動不可・逓減込み）で割引く。

@@ -293,6 +293,7 @@
       行への配分だけを戦法寄与比で行う。攻撃は相手軍へ、回復は自軍へ。
       処理順はサーバーと同じ「両軍ダメージ→両軍回復」。 */
    var ended=false,endedTurn=-1;
+   var teppekiCharges={}; /* 鉄壁: side|name -> [{tactic,prob,left,until}] 実ログ形式の消費表示用 */
    for(var t=0;t<8;t++){
     initLines(t);
     ownTurns[t].forEach(function(x){var m=memberOf(own,x);
@@ -502,7 +503,9 @@
         集中する。固定上限1,000ではバフ無しでも頭打ちになるため、
         武将別の計算式モデル値（normalCapFor）を上限とし、超過分は
         戦法行へ寄せると戦法1回分が膨らむので、発生源武将の
-        常時効果・連動攻撃等の合成行へ寄せて総量を変えない。
+        「常時効果等による兵損」行へ寄せ、通常攻撃と同じ対象への
+        単体表示として総量を変えない（実在しない連動攻撃名は使わない、
+        2026-12-25 J指摘是正）。
         計算分布（calc）は不変。 */
      var normalExcessBySlot={};
      fireLines.forEach(function(x,li){
@@ -519,8 +522,8 @@
       var srcMember=sd.mine[Number(slotKey)]||sd.mine[0];
       if(!(excess>0)||!srcMember)return;
       var synCap={side:sd.label,name:srcMember.name,
-       what:'常時効果・連動攻撃等',cls:'',fire:1,heal:0,
-       rate:100,tgFire:3,tgHeal:1,
+       what:'常時効果等による兵損',cls:'',fire:1,heal:0,
+       rate:100,tgFire:1,tgHeal:1,_normalExcessOf:Number(slotKey),
        speed:(((sd.label==='自軍'?data.own:data.enemy)||[])[Number(slotKey)]||{}).stats
         ?(((sd.label==='自軍'?data.own:data.enemy)||[])[Number(slotKey)].stats['速度']||0):0,
        effects:[],dmgTroops:0,
@@ -537,6 +540,13 @@
       x._dmgTargets=pickTargets(sd.foe,x.tgFire||1,sd.label+'|'+x.name+'|'+x.what+'|'+t,
        x.tgPick,foeMembers.map(function(m){return m.stats||{};}),provokeIdx,
        focusFor(sd,x));
+      if(typeof x._normalExcessOf==='number'){
+       /* 超過分は通常攻撃と同じ対象へ単体で寄せる（全員へ散らさない） */
+       var nLine=fireLines.filter(function(y){
+        return y.what==='通常攻撃'
+         &&(typeof y.slotIdx==='number'?y.slotIdx:0)===x._normalExcessOf;})[0];
+       if(nLine&&nLine._dmgTargets&&nLine._dmgTargets.length)
+        x._dmgTargets=nLine._dmgTargets.slice(0,1);}
       x._supportMap=supportMapFor(sd);
      });
      var healedGross=sd.healed.reduce(function(a,v){return a+v;},0);
@@ -630,6 +640,18 @@
     /* ダメージ相: 行の兵損を対象人数（通常攻撃は単体）へ配分。
        大将潰走の時点で戦闘終了。以降の行動行は表示しない。 */
     var routedMid=false;
+    /* 鉄壁付与を登録（付与ターン＋次ターンまで有効=2ターン） */
+    ownTurns[t].concat(enemyTurns[t]).forEach(function(x){
+     (x.effects||[]).forEach(function(e){
+      if(e.kind!=='buff')return;
+      var tm=String(e.text||'').match(/鉄壁(\d+(?:\.\d+)?)%・(\d+)回分付与/);
+      if(!tm)return;
+      var key=e.side+'|'+e.name;
+      teppekiCharges[key]=teppekiCharges[key]||[];
+      teppekiCharges[key].push({tactic:e.tactic||x.what,prob:parseFloat(tm[1])/100,
+       left:parseInt(tm[2],10),until:t+1});
+     });
+    });
     ordered.forEach(function(x){
      if(routedMid&&!x._extraApplied){x.afterEnd=true;return;}
      var sd0=x.side==='自軍'?sides[0]:sides[1];
@@ -678,7 +700,7 @@
         （2026-12-25 J指摘是正）。 */
      var singleTarget=(x.tgFire||1)<=1;
      while(left>0&&guard++<6){
-      var alive=targets.filter(function(mi){return sd.foe[mi]&&sd.foe[mi].remain>0;});
+      var alive=targets.filter(function(mi){return sd.foe[mi]&&sd.foe[mi].remain>0&&sd.foe[mi].name!==x._teppekiExclude;});
       var wantCount=Math.max(1,x.tgFire||1);
       alive=alive.slice(0,wantCount);
       if(alive.length<wantCount){
@@ -707,10 +729,28 @@
       alive.forEach(function(mi,ai){
        var m=sd.foe[mi],delta=Math.min(alloc[ai],m.remain);
        if(delta<=0)return;
+       /* 鉄壁消費（実ログ: 「相模の獅子」による「鉄壁（残り）」効果を発動／兵力0損失）。
+          85%判定で無効化し回数を1消費。無効化分は代表過程総量を保つため
+          同ターンの他被弾へ再配分される（leftへ戻す）。不発時は素通り。 */
+       var tkey=sd.foeLabel+'|'+m.name,tlist=(teppekiCharges[tkey]||[])
+        .filter(function(c){return c.left>0&&t<=c.until;});
+       if(tlist.length&&hash01('teppeki|'+tkey+'|'+t+'|'+x.name+'|'+x.what+'|'+m.taken)>=tlist[0].prob){
+        /* 実ログ: 鉄壁(1)効果が確率により不発→鉄壁効果が消失→通常損失。
+           不発で残り回数も消失する（2026-12-25動画で確定） */
+        x._teppekiFail={name:m.name,tactic:tlist[0].tactic,before:tlist[0].left};
+        tlist.forEach(function(c){c.left=0;});
+       }else if(tlist.length){
+        var ch=tlist[0],before=ch.left;ch.left--;
+        x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:0,remain:m.remain,
+         teppeki:{tactic:ch.tactic,before:before,left:ch.left}});
+        x._teppekiExclude=m.name; /* 無効化分は同行の他対象へ再配分し総量保持 */
+        return;
+       }
        m.remain-=delta;m.taken+=delta;x.dmgTroops+=delta;progressed+=delta;
-       var prev=x.effects.filter(function(e){return e.kind==='loss'&&e.name===m.name&&e.side===sd.foeLabel;})[0];
+       var prev=x.effects.filter(function(e){return e.kind==='loss'&&e.name===m.name&&e.side===sd.foeLabel&&!e.teppeki;})[0];
        if(prev){prev.delta+=delta;prev.remain=m.remain;}
-       else x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:delta,remain:m.remain});
+       else x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:delta,remain:m.remain,
+        teppekiFail:(x._teppekiFail&&x._teppekiFail.name===m.name)?x._teppekiFail:null});
       });
       if(singleTarget){left=0;break;} /* オーバーキル消滅 */
       left-=progressed;
@@ -805,7 +845,7 @@
       if(!foeAlive.length)foeAlive=[0];
       var dAlloc=allocInt(dmgDiff,foeAlive.map(function(i){return sd.foe[i].weight;}));
       var dLine={side:sd.label,name:sd.mine[0]?sd.mine[0].name:'',
-       what:'常時効果・連動攻撃等',cls:'',fire:0,heal:0,rate:100,
+       what:'常時効果等による兵損',cls:'',fire:0,heal:0,rate:100,
        tgFire:3,tgHeal:1,speed:0,effects:[],dmgTroops:0,healTroops:0,
        seq:seq++,slotIdx:0,_extraApplied:true};
       foeAlive.forEach(function(mi,ai){
@@ -955,7 +995,11 @@
     if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0)){routedMid2=true;return;}
     if(x.heal>5&&mine.length){
      var heal=x.heal*(x.side==='自軍'?scales.own*fracOwn:scales.enemy*fracEnemy)*0.5;
-     var missing=mine.map(function(m){return m.remain>0?Math.max(0,START_TROOPS-m.remain):0;});
+     var missing=mine.map(function(m,i){
+      /* 自回復のみの戦法は保持者本人だけへ（鬼美濃等、2026-12-25 J指摘） */
+      if(x.tgHealSelf&&(typeof x.slotIdx==='number'?i!==x.slotIdx:m.name!==x.name))return 0;
+      if(x.tgHealExcludeSelf&&(typeof x.slotIdx==='number'?i===x.slotIdx:m.name===x.name))return 0;
+      return m.remain>0?Math.max(0,START_TROOPS-m.remain):0;});
      var msum=missing.reduce(function(a,v){return a+v;},0);
      if(msum<=0){
       x.effects.push({kind:'healFull',side:x.side,name:x.name,delta:0,remain:actor?actor.remain:START_TROOPS});
@@ -1176,7 +1220,7 @@
      :hasHeal?'常時効果が適用中（回復は被ダメージ後）'
      :(turnIndex===0?'常時効果を適用済み（戦闘開始前）':'常時効果が適用中'));
     actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
-   else if(/^(常時効果・連動攻撃等|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what)){act=x.what;actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
+   else if(/^(常時効果等による兵損|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what)){act=x.what;actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    else{act='発動'+(x.rate&&x.rate<100?'　発動確率「'+Number(x.rate).toFixed(2)+'%」':'');actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    var eff=(x.dead?[]:(x.effects||[])).map(function(e){
     /* 実ゲーム文型（NPC攻城ログ動画で確認）:
@@ -1194,10 +1238,29 @@
      ?'（'+fmt(e.remain)+'）':'';
     var healRemainHtml=typeof e.remain==='number'
      ?'（<span class="bl-heal-num">'+fmt(e.remain)+'</span>）':'';
-    if(e.kind==='buff'||e.kind==='debuff')
+    if(e.kind==='buff'||e.kind==='debuff'){
+     /* 連動・常時効果は発生源戦法名と対象武将を必ず明記する
+        （2026-12-25 J指示: 戦法名による連動効果と記載しないと、
+        どの武将がどの戦法の連動効果を受けたかわからない） */
+     if(/^連動攻撃/.test(e.text||'')&&e.tactic)
+      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
+       +'「'+esc(e.tactic)+'」による連動効果（'+esc(e.text)+'）を発動</span></div>';
+     if(/^連撃(\d+(?:\.\d+)?%)?付与$/.test(e.text||''))
+      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
+       +'「<span class="bl-eff-name">連撃</span>」効果付与済み</span></div>';
+     var tgm=String(e.text||'').match(/^鉄壁(\d+(?:\.\d+)?)%・(\d+)回分付与$/);
+     if(tgm)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
+      +'「<span class="bl-eff-name">鉄壁（'+tgm[2]+'）</span>」効果付与済み</span></div>';
+     if(/発動率\d+(?:\.\d+)?%上昇$/.test(e.text||'')&&e.tactic)
+      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">「'
+       +esc(e.tactic)+'」による「能動戦法発動確率増加」効果を発動</span></div>';
+     if(e.rateUp)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">「'
+      +esc(e.rateUp.tac)+'」発動確率「'+e.rateUp.up.toFixed(2)+'%」'
+      +(e.rateUp.base!=null?'（'+(e.rateUp.base+e.rateUp.up).toFixed(2)+'%）':'')
+      +'上昇</span></div>';
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +(e.tactic?'「'+esc(e.tactic)+'」による':'')
-      +'「'+esc(e.text||(e.kind==='buff'?'強化付与':'弱体付与'))+'」効果を発動</span></div>';
+      +'「'+esc(e.text||(e.kind==='buff'?'強化付与':'弱体付与'))+'」効果を発動</span></div>';}
     if(e.kind==='healFull'){
      if(e.delta>0)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
       +'<span class="bl-heal-num">'+fmt(e.delta)+'</span>'
@@ -1205,11 +1268,26 @@
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
       +'<span class="bl-heal-num">0</span>'
       +healRemainHtml+'兵力を回復</span><span class="bl-eff-sub">兵力最大のため回復0</span></div>';}
+    if(e.kind==='loss'&&e.teppeki)
+     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">「'
+      +esc(e.teppeki.tactic)+'」による「<span class="bl-eff-name">鉄壁（'+e.teppeki.before
+      +'）</span>」効果を発動</span></div>'
+      +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">は兵力を0'
+      +remainHtml+'損失</span></div>'
+      +(e.teppeki.left<=0?'<div class="bl-log-eff">'+who
+       +'<span class="bl-eff-delta '+targetCls+'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'');
     if(e.kind==='loss')
-     return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">は兵力を'
+     return (e.teppekiFail?'<div class="bl-log-eff">'+who
+       +'<span class="bl-eff-delta '+targetCls+'">「'+esc(e.teppekiFail.tactic)
+       +'」による「<span class="bl-eff-name">鉄壁（'+e.teppekiFail.before
+       +'）</span>」効果が確率により不発</span></div>'
+       +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls
+       +'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'')
+      +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">は兵力を'
       +fmt(e.delta)+remainHtml+'損失</span></div>';
     return '<div class="bl-log-eff">'+who
      +'<span class="bl-eff-delta '+targetCls+'">'
+     +(x.tgHealSelf&&x.what?'「'+esc(x.what)+'」による連動効果（兵力回復）':'')
      +'<span class="bl-heal-num">'+fmt(e.delta)+'</span>'
      +healRemainHtml+'兵力を回復</span>'
      +'<span class="bl-eff-timing">ターン内回復（被ダメージ後）</span>'
@@ -1227,7 +1305,7 @@
     return '<div class="bl-log-row"><span class="bl-prep-label">準備期間</span>'+partsHtml+'</div>';}
    if(x.eventText)return '<div class="bl-log-row bl-event-row">'+x.eventText+'</div>';
    return '<div class="bl-log-row">'+(x.prepEffect?'<span class="bl-prep-label">準備期間</span>':'')
-    +((x.what==='通常攻撃'||/^(常時効果・連動攻撃等|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what))?'':chipOf(x))
+    +((x.what==='通常攻撃'||/^(常時効果等による兵損|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what))?'':chipOf(x))
     +'<span class="bl-log-act '+actCls+'">'+act+'</span></div>'+eff;
   }).join('');
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img
@@ -1772,6 +1850,21 @@
          if(sp.onceOnly)onceShown[actKey+'|'+sp.label]=true;
          var row={kind:kind,side:pcfg.label,name:n,text:text,tactic:x.what,grantSide:ownLabel};
          rows.push(row);
+         /* 発動率上昇は対象戦法ごとに上昇分と合算後を表記（実ログ文型）。
+            甲斐弓騎兵は配置順一番目の能動のみ・準備戦法は12%。 */
+         var rum=text.match(/発動率(\d+(?:\.\d+)?)%上昇$/);
+         if(kind==='buff'&&rum){
+          var rmem=pcfg.pool.filter(function(m){return m.name===n;})[0];
+          var actives=((rmem&&rmem.tacs)||[]).filter(function(tc){
+           return /能動/.test(tc.cls||'')&&tc.name!==x.what&&(tc.rate||100)<100;});
+          if(x.what==='甲斐弓騎兵')actives=actives.slice(0,1);
+          actives.forEach(function(tc){
+           var up=(x.what==='甲斐弓騎兵'&&/準備/.test(tc.cls||''))?12:parseFloat(rum[1]);
+           rows.push({kind:'buff',side:pcfg.label,name:n,text:'発動確率上昇',
+            tactic:x.what,grantSide:ownLabel,
+            rateUp:{tac:tc.name,up:up,base:(typeof tc.rate==='number'?tc.rate:null)}});
+          });
+         }
          /* デバフ付与後の効果は次ターンから発動する行として対象武将へ出す。
             常時効果は付与行自体が継続表示のため対象外。 */
          /* バフ付与後の効果継続も次ターン以降へ出す（デバフと同文法）。
@@ -1791,9 +1884,10 @@
          if(kind==='buff'&&!sp.staticSupport&&!/浄化/.test(text)){
           var durB=text.match(/(\d+)ターン/);
           var durBuff=durB?parseInt(durB[1],10):1;
-          /* 連動攻撃は発生源戦法を明記する（三方挟撃174%等、2026-12-25是正） */
-          var srcSuffix=/^連動攻撃/.test(text)&&x.what?'（'+x.what+'）':'';
-          var buffText=text.replace(/付与.*$/,'')+srcSuffix+'継続中';
+          /* 連動効果は発生源戦法を明記する（三方挟撃174%等、2026-12-25 J指示） */
+          var buffText=/^連動攻撃/.test(text)&&x.what
+           ?'「'+x.what+'」による連動効果（'+text.replace(/付与.*$/,'')+'）継続中'
+           :text.replace(/付与.*$/,'')+'継続中';
           for(var db=1;db<=durBuff;db++){
            if(t+db<8)pendingState.push({turn:t+db,side:pcfg.label,name:n,text:buffText,state:'',kind:'buff',grantTurn:t,grantLine:x,grantSide:ownLabel,item:buffText.replace(/継続中$/,'')});
           }

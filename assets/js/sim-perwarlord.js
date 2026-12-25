@@ -727,8 +727,15 @@
    out.supportSpec=[];out.effectSpec=[];
    return out;
   }
+  /* 指揮・条件発動で効果文に発動率表記が無い2戦法は、指揮100%＋
+     内部条件確率として明示登録する（恵風和雨: 偶数80%/奇数女性20%、
+     疾風迅雷: 45%/麻痺50%/大将技16%。内部確率は効果文明記、指揮100%は
+     外部2源で確認、2026-12-25）。分類既定値への暗黙依存をやめ、
+     ログの発動判定が既定35%へ落ちないことを固定する */
+  var CONFIRMED_RATE={'恵風和雨':100,'疾風迅雷':100};
   var rateM=effBase.match(/発動率\s*(\d+(?:\.\d+)?)%/)||effBase.match(/発動確率\s*(\d+(?:\.\d+)?)%/);
-  var rate=rateM?parseFloat(rateM[1]):(/指揮|受動|兵種|陣形/.test(cls)?100:/突撃/.test(cls)?30:35);
+  var rate=CONFIRMED_RATE[name]!=null?CONFIRMED_RATE[name]
+   :rateM?parseFloat(rateM[1]):(/指揮|受動|兵種|陣形/.test(cls)?100:/突撃/.test(cls)?30:35);
   var prepM=effBase.match(/準備\s*(\d+)\s*ターン/);
   var prep=prepM?parseInt(prepM[1],10):0;
   var turns=Math.max(1,8-prep);

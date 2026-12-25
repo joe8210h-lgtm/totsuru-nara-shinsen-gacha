@@ -457,30 +457,24 @@
       }
      }
      var lineDmg=allocInt(takenTotal,fireShares);
-     /* 通常攻撃行の兵損上限（2026-12-25 J指摘是正）: 帰属按分で通常攻撃
-        1回分が実戦水準を超えて膨らむ場合、超過分を同ターン他行へ寄せて
-        総量を変えずに通常攻撃の表示だけ実水準へ戻す。寄せ先が無い場合は
-        発生源不明分として合成行へ寄せる。計算分布（calc）は不変。 */
-     var NORMAL_DMG_CAP=2000,normalExcess=0;
+     /* 通常攻撃行の兵損上限（2026-12-25 J指摘是正）: 代表過程のターン
+        総量を発動行へ按分するため、常時・準備・不発の戦法が多いターン
+        では通常攻撃へ配分が集中し、1回分が実戦水準（実測ターン1で
+        423〜638、残差推定95%点約860〜1,030）を超えて膨らむ。上限
+        1,000を超えた分は戦法行へ寄せると戦法1回分が膨らむため、
+        常時効果・連動攻撃等の合成行へ寄せ、総量を変えずに通常攻撃の
+        表示だけ実水準へ戻す。計算分布（calc）は不変。 */
+     var NORMAL_DMG_CAP=1000,normalExcess=0;
      fireLines.forEach(function(x,li){
       if(x.what==='通常攻撃'&&lineDmg[li]>NORMAL_DMG_CAP){
        normalExcess+=lineDmg[li]-NORMAL_DMG_CAP;lineDmg[li]=NORMAL_DMG_CAP;}});
-     if(normalExcess>0){
-      var recvIdx=fireLines.map(function(x,li){return li;})
-       .filter(function(li){return fireLines[li].what!=='通常攻撃'&&fireShares[li]>0;});
-      if(!recvIdx.length&&sd.mine.length){
-       var synCap={side:sd.label,name:sd.mine[0].name,
-        what:'継続ダメージ・常時効果',cls:'',fire:1,heal:0,
-        rate:100,tgFire:3,tgHeal:1,speed:0,effects:[],dmgTroops:0,
-        healTroops:0,seq:seq++};
-       sd.lines.push(synCap);fireLines.push(synCap);
-       fireShares.push(0);lineDmg.push(0);recvIdx=[fireLines.length-1];
-      }
-      if(recvIdx.length){
-       var capAlloc=allocInt(normalExcess,
-        recvIdx.map(function(li){return Math.max(1,fireShares[li]);}));
-       recvIdx.forEach(function(li,ai){lineDmg[li]+=capAlloc[ai];});
-      }
+     if(normalExcess>0&&sd.mine.length){
+      var synCap={side:sd.label,name:sd.mine[0].name,
+       what:'常時効果・連動攻撃等',cls:'',fire:1,heal:0,
+       rate:100,tgFire:3,tgHeal:1,speed:0,effects:[],dmgTroops:0,
+       healTroops:0,seq:seq++,slotIdx:0,_extraApplied:true};
+      sd.lines.push(synCap);fireLines.push(synCap);
+      fireShares.push(0);lineDmg.push(normalExcess);
      }
      fireLines.forEach(function(x,li){
       x._dmgTotal=lineDmg[li];
@@ -759,7 +753,7 @@
       if(!foeAlive.length)foeAlive=[0];
       var dAlloc=allocInt(dmgDiff,foeAlive.map(function(i){return sd.foe[i].weight;}));
       var dLine={side:sd.label,name:sd.mine[0]?sd.mine[0].name:'',
-       what:'継続ダメージ・常時効果',cls:'',fire:0,heal:0,rate:100,
+       what:'常時効果・連動攻撃等',cls:'',fire:0,heal:0,rate:100,
        tgFire:3,tgHeal:1,speed:0,effects:[],dmgTroops:0,healTroops:0,
        seq:seq++,slotIdx:0,_extraApplied:true};
       foeAlive.forEach(function(mi,ai){
@@ -892,7 +886,7 @@
     if(x.inactive)return;
     if(x.fire>5&&foe.length){
      var dmg=x.fire*(x.side==='自軍'?scales.own*fracOwn:scales.enemy*fracEnemy);
-     if(x.what==='通常攻撃')dmg=Math.min(dmg,2000);
+     if(x.what==='通常攻撃')dmg=Math.min(dmg,1000);
      var foeAlive=foe.filter(function(m){return m.remain>0;});
      var foeTargets=(x.what==='通常攻撃'||(x.tgFire||1)<=1)
       ?(foeAlive.length?[foeAlive[Math.floor(hash01(x.side+'|single|'+x.name+'|'+x.what+'|'+t2)*foeAlive.length)]]:[])
@@ -1083,6 +1077,12 @@
   var src=imgOf(name);
   var img=src?'<img src="'+esc(src)+'" data-b64="'+esc(src)+'.b64" alt="'+esc(name)+'" width="30" height="30" loading="lazy" decoding="async">':'';
   var snap=(lines.filter(function(x){return x._snap;})[0]||{})._snap||null;
+  /* このターン分（ブロック内の兵損・回復合計）。累計はターン開始時点の
+     値のため、ターン1は全員0になる。そのままだと「与ダメがあるのに
+     撃破数0」と読める（2026-12-25 J指摘）ため、累計の時点を明示し
+     このターン分を併記する。 */
+  var turnDealt=lines.reduce(function(a,x){return a+(x.afterEnd?0:(x.dmgTroops||0));},0);
+  var turnHeal=lines.reduce(function(a,x){return a+(x.afterEnd?0:(x.healTroops||0));},0);
   var speed=Math.max.apply(null,lines.filter(function(x){return !x.extraLine;}).map(function(x){return x.speed||0;}).concat([0]));
   var seenDead=false;
   var hasActLine=lines.some(function(x){return !x.dead&&!x.stateEffect&&!x.afterEnd;});
@@ -1123,6 +1123,7 @@
      :hasHeal?'常時効果が適用中（回復は被ダメージ後）'
      :(turnIndex===0?'常時効果を適用済み（戦闘開始前）':'常時効果が適用中'));
     actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
+   else if(/^(常時効果・連動攻撃等|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what)){act=x.what;actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    else{act='発動'+(x.rate&&x.rate<100?'　発動確率「'+Number(x.rate).toFixed(2)+'%」':'');actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    var eff=(x.dead?[]:(x.effects||[])).map(function(e){
     /* 実ゲーム文型（NPC攻城ログ動画で確認）:
@@ -1173,14 +1174,14 @@
     return '<div class="bl-log-row"><span class="bl-prep-label">準備期間</span>'+partsHtml+'</div>';}
    if(x.eventText)return '<div class="bl-log-row bl-event-row">'+x.eventText+'</div>';
    return '<div class="bl-log-row">'+(x.prepEffect?'<span class="bl-prep-label">準備期間</span>':'')
-    +(x.what==='通常攻撃'?'':chipOf(x))
+    +((x.what==='通常攻撃'||/^(常時効果・連動攻撃等|継続ダメージ・常時効果|常時効果・軍学の回復)$/.test(x.what))?'':chipOf(x))
     +'<span class="bl-log-act '+actCls+'">'+act+'</span></div>'+eff;
   }).join('');
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img
    +(isLeaderBlock?'<span class="bl-res-leader">大将</span>':'')
    +'<span class="bl-log-name">['+esc(name)+']</span>'
    +'<span class="bl-side bl-'+side+'">'+(side==='own'?'自軍':'相手軍')+'</span>'
-   +(snap?'<span class="bl-log-stats">行動開始　兵力 <b>'+fmt(snap.remain)+'</b>　撃破数 <b class="bl-num-fire">'+fmt(snap.kills)+'</b>　回復 <b class="bl-num-heal">'+fmt(snap.rescue)+'</b>'+(speed?'　速度 <b>'+fmt(speed)+'</b>':'')+'</span>':'')
+   +(snap?'<span class="bl-log-stats">ターン開始時点　兵力 <b>'+fmt(snap.remain)+'</b>　累計撃破 <b class="bl-num-fire">'+fmt(snap.kills)+'</b>　累計回復 <b class="bl-num-heal">'+fmt(snap.rescue)+'</b>'+(speed?'　速度 <b>'+fmt(speed)+'</b>':'')+'　このターン 与ダメ <b class="bl-num-fire">'+fmt(turnDealt)+'</b>　回復 <b class="bl-num-heal">'+fmt(turnHeal)+'</b></span>':'')
    +'</div>'+rows+'</div>';
  }
  function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex,events){

@@ -1012,7 +1012,7 @@
        }else if(tlist.length){
         var ch=tlist[0],before=ch.left;ch.left--;
         x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:0,remain:m.remain,
-         subLabel:x.extraLine==='rendou'?('三方挟撃の連動攻撃（'+x._rendouFrom+'→'+m.name+'）'):null,
+         subLabel:null,
          teppeki:{tactic:ch.tactic,before:before,left:ch.left}});
         x._teppekiExclude=m.name; /* 無効化分は同行の他対象へ再配分し総量保持 */
         return;
@@ -1023,7 +1023,7 @@
         if(x._sagamiBranch)prev.branchLabel='「相模の獅子」による計略ダメージ';}
        else x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:delta,remain:m.remain,
         branchLabel:x._sagamiBranch?'「相模の獅子」による計略ダメージ':null,
-        subLabel:x.extraLine==='rendou'?('三方挟撃の連動攻撃（'+x._rendouFrom+'→'+m.name+'）'):null,
+        subLabel:null,
         teppekiFail:(x._teppekiFail&&x._teppekiFail.name===m.name)?x._teppekiFail:null});
       });
       if(singleTarget){left=0;break;} /* オーバーキル消滅 */
@@ -1844,11 +1844,11 @@
      ?'（<span class="bl-heal-num">'+fmt(e.remain)+'</span>）':'';
     if(e.kind==='buff'||e.kind==='debuff'){
      /* 連動・常時効果は発生源戦法名と対象武将を必ず明記する
-        （2026-12-25 J指示: 戦法名による連動効果と記載しないと、
+        （2026-12-25 J指示: 発生源を明記しないと、
         どの武将がどの戦法の連動効果を受けたかわからない） */
      if(/^連動攻撃/.test(e.text||'')&&e.tactic)
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
-       +'『'+esc(e.tactic)+'』による連動効果（'+esc(e.text)+'）</span></div>';
+       +'『<span class="bl-eff-name">'+esc(e.text)+'</span>』効果付与済み</span></div>';
      if(/^連撃(\d+(?:\.\d+)?%)?付与$/.test(e.text||''))
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
        +'「<span class="bl-eff-name">連撃</span>」効果付与済み</span></div>';
@@ -1856,10 +1856,10 @@
      if(tgm)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +'「<span class="bl-eff-name">鉄壁（'+tgm[2]+'）</span>」効果付与済み</span></div>';
      if(/発動率\d+(?:\.\d+)?%上昇$/.test(e.text||'')&&e.tactic)
-      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">『'
-       +esc(e.tactic)+'』による連動効果（能動戦法発動確率増加）</span></div>';
-     if(e.rateUp)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">『'
-      +esc(e.tactic||'')+'』による連動効果（「'+esc(e.rateUp.tac)+'」発動確率上昇）</span></div>';
+      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
+       +'『<span class="bl-eff-name">能動戦法発動確率増加</span>』効果付与済み</span></div>';
+     if(e.rateUp)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
+      +'『<span class="bl-eff-name">「'+esc(e.rateUp.tac)+'」発動確率上昇</span>』効果付与済み</span></div>';
      if(e.kind==='buff')
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
        +'『<span class="bl-eff-name">'+esc(e.text||'強化付与')+'</span>』効果付与済み</span></div>';
@@ -1904,7 +1904,7 @@
     if(!(e.delta>0))return '';
     return '<div class="bl-log-eff">'+who
      +'<span class="bl-eff-delta '+targetCls+'">'
-     +(x.what&&x.what!=='通常攻撃'?'『'+esc(x.what)+'』による連動効果（兵力回復）':'')
+     +(x.what&&x.what!=='通常攻撃'?'は『'+esc(x.what)+'』により、':'')
      +'<span class="bl-heal-num">'+fmt(e.delta)+'</span>'
      +healRemainHtml+'兵力を回復</span>'
      +'</div>';
@@ -2525,10 +2525,8 @@
          if(kind==='buff'&&!sp.staticSupport&&!/浄化/.test(text)&&!/^連動攻撃/.test(text)){
           var durB=text.match(/(\d+)ターン/);
           var durBuff=durB?parseInt(durB[1],10):1;
-          /* 連動効果は発生源戦法を明記する（三方挟撃174%等、2026-12-25 J指示） */
-          var buffText=/^連動攻撃/.test(text)&&x.what
-           ?'『'+x.what+'』による連動効果（'+text.replace(/付与.*$/,'')+'）継続中'
-           :text.replace(/付与.*$/,'')+'継続中';
+          /* 継続表示は効果名のみ（三方挟撃174%等、2026-12-25 J指示） */
+          var buffText=text.replace(/付与.*$/,'')+'継続中';
           for(var db=1;db<=durBuff;db++){
            if(t+db<8)pendingState.push({turn:t+db,side:pcfg.label,name:n,text:buffText,state:'',kind:'buff',grantTurn:t,grantLine:x,grantSide:ownLabel,item:buffText.replace(/継続中$/,'')});
           }

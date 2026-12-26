@@ -1,4 +1,4 @@
-/* 凸るなら PWA service worker v778: キャッシュ戦略
+/* 凸るなら PWA service worker v779: キャッシュ戦略
    - 版数付き資産（?v=付きJS/CSS/画像/フォント）: キャッシュ優先。
      内容が変われば ?v= が変わり別URLになるため古い実体は返らない。
      JS/CSSはSW版数連動キャッシュ(CACHE)に入れ、SW更新時に旧版を全削除する。
@@ -6,7 +6,7 @@
    - 共有リンク(?s=)遷移・計算API(/api/)・版数なしデータJSON: ネットワーク優先。
      過去リンクを踏んだ時点で最新計算になる前提を守る。
    - 版数なし画像/フォント: キャッシュ優先＋裏で再検証（stale-while-revalidate）。 */
-const CACHE = 'totsuru-v778';
+const CACHE = 'totsuru-v779';
 const STATIC = 'totsuru-static-v2';
 const SHELL = [
   './manifest.webmanifest', './icon.svg', './analytics.js?v=202612221710', './assets/js/update-history.js?v=202612211500',

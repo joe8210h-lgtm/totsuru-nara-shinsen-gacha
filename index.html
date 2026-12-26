@@ -187,6 +187,9 @@ html body.pro-ui #simulator>.sim-toolbar>.sim-saved-load .mz-btn{flex:0 0 auto!i
  html body.pro-ui #simulator>.sim-toolbar>.sim-saved-load select,html body.pro-ui #simulator>.sim-toolbar>.sim-saved-load #sim-saves{flex:1 1 0!important;width:auto!important}
 }
 </style>
+<!-- MAINTENANCE 2026-12-27: 戦闘シミュレーター停止中。復旧時はこのブロックと下のstyleを削除する -->
+<style id="sim-maintenance-20261227">#simulator{display:none!important}#sim-maintenance{display:block;margin:14px 0;padding:48px 20px;text-align:center;border:1px solid rgba(201,150,46,.55);border-radius:16px;background:linear-gradient(165deg,#0e2047,#08152e);color:#f5e8c8}#sim-maintenance .sim-maint-title{font-size:clamp(22px,5vw,34px);font-weight:900;letter-spacing:.06em;color:#f0d48a}</style>
+<div id="sim-maintenance" role="status"><p class="sim-maint-title">定期メンテの為<br>3時まで停止致します。</p></div>
 <section class="mz-box" id="simulator" aria-labelledby="sim-title">
 <nav class="sim-toolbar" aria-label="シミュレーター操作">
 <h2 id="sim-title">戦闘シミュレーター</h2>

@@ -334,8 +334,9 @@
   if(name==='湖水渡り')return [{self:1,ally:1,kind:'buff',targetSide:'own',
    label:'奇策65%付与（2ターン）'}];
   if(name==='会盟の陣')return [
-   {count:1,pick:'leader',kind:'buff',targetSide:'own',label:'固有発動率13%上昇'},
-   {count:2,pick:'subs',kind:'buff',targetSide:'own',
+   {count:1,pick:'leader',kind:'buff',targetSide:'own',staticSupport:1,
+    label:'固有発動率13%上昇'},
+   {count:2,pick:'subs',kind:'buff',targetSide:'own',staticSupport:1,
     label:'与ダメージ18%/10%上昇・被ダメージ10%/18%低下（兵力高/低）'}];
   /* 対象・条件が説明で固定される戦法は汎用抽出に任せない（2026-12-26 J指摘）。
      風林火山: 旗は2ターンごとに順送りし対象は全員で固定（ターンで対象が

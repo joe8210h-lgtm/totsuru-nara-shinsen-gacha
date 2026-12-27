@@ -525,6 +525,47 @@
        .reduce(function(a,v){return a+(v||0);},0));
      sd._extraTaken=extraTaken;
      var takenTotal=Math.max(0,takenGross-extraTaken);
+     /* 継続ティックの実測水準化（2026-12-27 J指摘）: 代表過程の継続分は
+        繰延べ占有率×2ターン分割×敵3名配分で希釈され、実測
+        （中毒・火傷96%で536〜640）に対し22程度まで薄まる。表示では
+        「率×基礎値（計略: 知略差×1.37＋兵数項）」を付与対象のみへ出し、
+        増分は同ターンの即時分（takenTotal）から差し引いて総量を保存する。
+        分布（calc v590）は不変で表示配分のみの是正。 */
+     (function(){
+      var dotArr=sd.dotTaken||[];
+      if(!dotArr.some(function(v){return v>0;})||takenTotal<=0)return;
+      var atkList=(sd.label==='自軍'?data.own:data.enemy)||[];
+      var foeList=(sd.label==='自軍'?data.enemy:data.own)||[];
+      var maxChi=Math.max.apply(null,atkList.map(function(p){
+       return (p.stats||{})['知略']||175;}).concat([175]));
+      var foeChi=foeList.length?foeList.reduce(function(a,p){
+       return a+(((p.stats||{})['知略'])||175);},0)/foeList.length:175;
+      var avgRemain=sd.mine.length?sd.mine.reduce(function(a,m){
+       return a+Math.max(0,m.remain);},0)/sd.mine.length:START_TROOPS;
+      var troopTerm=(0.037*avgRemain+175)
+       *Math.pow(Math.min(1,avgRemain/START_TROOPS),0.22);
+      var tick=Math.max(200,Math.min(900,
+       Math.round((1.37*(maxChi-foeChi)+troopTerm)*0.98)));
+      var boosted=dotArr.map(function(v,i){
+       if(!(v>0)||!sd.foe[i]||sd.foe[i].remain<=0)return v||0;
+       if(v>=tick*0.5)return v; /* 既に実測水準なら触らない */
+       return Math.min(tick,sd.foe[i].remain);});
+      var extra=boosted.reduce(function(a,v,i){
+       return a+Math.max(0,v-(dotArr[i]||0));},0);
+      if(extra<=0)return;
+      var capExtra=Math.floor(takenTotal*0.5);
+      if(extra>capExtra){
+       var ratio=capExtra/extra;
+       boosted=boosted.map(function(v,i){
+        return (dotArr[i]||0)+Math.floor(Math.max(0,v-(dotArr[i]||0))*ratio);});
+       extra=boosted.reduce(function(a,v,i){
+        return a+Math.max(0,v-(dotArr[i]||0));},0);
+      }
+      if(extra<=0)return;
+      sd.dotTaken=boosted;
+      takenTotal=Math.max(0,takenTotal-extra);
+      sd._extraTaken+=extra;
+     })();
      if(divLines.length&&sd.divertedTotal>0){
       var divAlloc=allocInt(sd.divertedTotal,divLines.map(function(x){return Math.max(1,x.fire||1);}));
       divLines.forEach(function(x,di){

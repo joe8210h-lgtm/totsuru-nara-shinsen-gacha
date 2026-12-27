@@ -223,7 +223,10 @@
    m=sent.match(/乱舞\s*(\d+(?:\.\d+)?)%/);
    add('連撃・乱舞のうち1種付与'+(m?'（乱舞'+m[1]+'%）':''));
   }
-  if(!altRenRan&&/連撃/.test(sent)&&(/獲得|付与/.test(sent)||/連撃\s*\d/.test(sent)||/\d+(?:\.\d+)?%の連撃/.test(sent))){
+  /* 身命一擲「連撃は付与せず、状態の有無で分岐する」は付与ではない。
+     状態参照文を連撃付与ラベル化すると存在しない付与行が出る。 */
+  if(!altRenRan&&/連撃/.test(sent)&&!/連撃は付与せず|連撃状態/.test(sent)
+   &&(/獲得|付与/.test(sent)||/連撃\s*\d/.test(sent)||/\d+(?:\.\d+)?%の連撃/.test(sent))){
    m=sent.match(/連撃\s*(\d+(?:\.\d+)?)%/)||sent.match(/(\d+(?:\.\d+)?)%の連撃/);
    add(/通常攻撃2回/.test(sent)?'連撃2回付与':'連撃'+(m?m[1]+'%':'')+'付与');}
   if(!altRenRan&&/乱舞/.test(sent)&&(/獲得|付与/.test(sent)||/乱舞\s*\d/.test(sent)||/\d+(?:\.\d+)?%の乱舞/.test(sent))){

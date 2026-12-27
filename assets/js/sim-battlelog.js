@@ -154,7 +154,7 @@
     計算側の継続分総量・分布は変えず、表示名だけを決める。 */
  var DOT_SOURCE_STATE={'梟雄の計':'中毒・火傷','嚢沙之計':'水攻め',
   '紅蓮の炎':'火傷','水攻干計':'水攻め','積水成淵':'水攻め',
-  '旋乾転坤':'恐慌','大智不智':'消沈','時は今':'時は今',
+  '旋乾転坤':'恐慌','大智不智':'消沈','時は今':'火傷・水攻め・中毒・消沈',
   '破天の轟':'火傷','一切皆空':'一揆','上州の黄斑':'消沈',
   '梅雪縦横':'水攻め','武者の覚え':'潰走','攻めの三左':'潰走',
   '満ちゆく月':'潰走','回山倒海':'潰走','五龍城忠弓':'潰走'};
@@ -308,6 +308,17 @@
       行への配分だけを戦法寄与比で行う。攻撃は相手軍へ、回復は自軍へ。
       処理順はサーバーと同じ「両軍ダメージ→両軍回復」。 */
    var ended=false,endedTurn=-1;
+   /* 傭兵（臨時兵力）継続中は表示残兵0でも行動できる。残兵0だけを
+      根拠に潰走扱いすると、通常攻撃だけ出て能動・突撃の判定行が
+      消える表示になる。 */
+   function isMercenaryAt(sideLabel,name,tt){
+    var lines=(sideLabel==='自軍'?ownTurns:enemyTurns)[tt]||[];
+    return lines.some(function(x){
+     if(x.name===name&&x.stateEffect&&/傭兵継続中/.test(x.stateEffect))return true;
+     return (x.effects||[]).some(function(e){
+      return e.kind==='buff'&&e.side===sideLabel&&e.name===name
+       &&/傭兵.*付与/.test(e.text||'');});});
+   }
    var teppekiCharges={}; /* 鉄壁: side|name -> [{tactic,prob,left,until}] 実ログ形式の消費表示用 */
    for(var t=0;t<8;t++){
     /* 三方挟撃の連動攻撃は次ターン開始時に発生源（友軍複数）ごとに
@@ -346,7 +357,8 @@
       var idx=m?cfg[1].indexOf(m):-1;
       var repPrev=(t>0&&rep.turns[t-1]&&rep.turns[t-1][cfg[2]])
        ?rep.turns[t-1][cfg[2]][idx]:START_TROOPS;
-      if(m&&m.remain<=0&&!(repPrev>0)){x.dead=true;x.inactive=true;}
+      if(m&&m.remain<=0&&!(repPrev>0)
+       &&!isMercenaryAt(x.side,x.name,t)){x.dead=true;x.inactive=true;}
      });
     });
     var rt=rep.turns[t];
@@ -451,7 +463,7 @@
        if(t>gt+dur)return;
        var base={holderSide:x.side,holderIdx:(typeof x.slotIdx==='number'?x.slotIdx:0),
         holderName:x.name,targetSide:e.side,targetName:e.name,tactic:tac,
-        gt:gt,dur:dur,grantSpeed:x.speed||0};
+        holderCls:x.cls||'',gt:gt,dur:dur,grantSpeed:x.speed||0};
        if(/連撃.*付与/.test(txt)){base.kind='rengeki';grants.push(base);}
        else if(/挑発付与/.test(txt)){base.kind='provoke';grants.push(base);}
        else if(/牽制付与/.test(txt)){base.kind='restrain';grants.push(base);}
@@ -810,31 +822,45 @@
      /* 連撃は付与ターン（能動発動時・通常攻撃前）に付与され同ターンに発動し、
         翌ターンの準備期間に消失する（2026-12-26実ゲーム動画）。
         戦闘中持続の常時連撃は毎ターン。 */
-     fireLines.forEach(function(x){
-      if(x.what!=='通常攻撃')return;
-      var rg=grants.filter(function(g){
-       return g.kind==='rengeki'&&g.targetSide===sd.label
-        &&g.targetName===x.name
-        &&(t===g.gt||g.dur>=8);})[0];
-      if(rg){x.rengeki=true;x.rengekiTactic=rg.tactic;}
-     });
-     /* 連撃時ルール（2026-12-27実ゲーム戦報で確定）: 連撃は通常攻撃として
-        再判定され対象は再抽選、突撃戦法も連撃時に独立に再判定される。
-        1回目判定が不発でも連撃時の2回目判定で発動しうる。 */
-     var rengekiActors={};
-     fireLines.forEach(function(x){
-      if(x.what==='通常攻撃'&&x.rengeki&&!x.inactive)
-       rengekiActors[x.name]=x.rengekiTactic||true;});
-     fireLines.forEach(function(x){
-      if(x.what==='通常攻撃'||!/突撃/.test(tacType(x.cls)))return;
-      if(!rengekiActors[x.name]||x.dead||x.blockedBy)return;
-      x._rengekiAssault=true;
-      if(x.inactive&&hash01(sd.label+'|rengekiAssault2|'+x.name+'|'+x.what+'|'+t)
-        <(x.rate||35)/100){
-       x.inactive=false;x._rengekiSecondOnly=true;x._flipped=true;
-       synthBuffRows(x);
-      }
-     });
+     /* 連撃付与の再判定は発動化（flip）後にも行う。総量調整で後から
+        発動化した突撃戦法（身命一擲等）の連撃付与行だけ表示され、
+        連撃の通常攻撃・突撃再判定が欠ける表示を防ぐ。 */
+     function assignRengeki(){
+      fireLines.forEach(function(x){
+       if(x.what!=='通常攻撃'||x.inactive||x.dead||x.blockedBy)return;
+       var rg=grants.filter(function(g){
+        return g.kind==='rengeki'&&g.targetSide===sd.label
+         &&g.targetName===x.name
+         /* 突撃付与（荒切）は通常攻撃後の付与のため翌ターンに発動する */
+         &&(/突撃/.test(tacType(g.holderCls))?t===g.gt+1
+          :(t===g.gt||g.dur>=8));})[0];
+       if(!rg){
+        sd.lines.forEach(function(ln){
+         if(rg||ln.inactive||ln.dead||ln.blockedBy)return;
+         if(/突撃/.test(tacType(ln.cls)))return;
+         (ln.effects||[]).forEach(function(e){
+          if(!rg&&e.kind==='buff'&&e.side===sd.label&&e.name===x.name
+           &&/連撃.*付与/.test(e.text||''))
+           rg={tactic:e.tactic||ln.what};});});
+       }
+       if(rg){x.rengeki=true;x.rengekiTactic=rg.tactic;}
+      });
+      var rengekiActors={};
+      fireLines.forEach(function(x){
+       if(x.what==='通常攻撃'&&x.rengeki&&!x.inactive)
+        rengekiActors[x.name]=x.rengekiTactic||true;});
+      fireLines.forEach(function(x){
+       if(x.what==='通常攻撃'||!/突撃/.test(tacType(x.cls)))return;
+       if(!rengekiActors[x.name]||x.dead||x.blockedBy)return;
+       x._rengekiAssault=true;
+       if(x.inactive&&hash01(sd.label+'|rengekiAssault2|'+x.name+'|'+x.what+'|'+t)
+         <(x.rate||35)/100){
+        x.inactive=false;x._rengekiSecondOnly=true;x._flipped=true;
+        synthBuffRows(x);
+       }
+      });
+     }
+     assignRengeki();
      var dmgLines=fireLines.filter(isDamageLine);
      /* 相模の獅子の計略178%は鉄壁残存時のみ（従来仕様を維持） */
      dmgLines.forEach(function(x){
@@ -888,6 +914,11 @@
        return e.kind!=='buff'&&e.kind!=='debuff';});
       activeDmg=activeDmg.filter(function(x){return x!==dcand;});
      }
+     assignRengeki();
+     /* 連撃時突撃で発動化した行が配分対象から漏れていたら加える */
+     fireLines.forEach(function(x){
+      if(x._rengekiAssault&&!x.inactive&&isDamageLine(x)
+       &&activeDmg.indexOf(x)<0)activeDmg.push(x);});
      var dmgDesired=activeDmg.map(desiredDmg);
      var dmgDesiredSum=dmgDesired.reduce(function(a,v){return a+v;},0);
      /* 1ターン目は代表過程のターン配分（TW=0.07、平均の56%）で総量が
@@ -908,7 +939,7 @@
       applyTroops._borrow[borrowKey]=borrowLeft-repay;
      }
      var dmgScale=dmgDesiredSum>0
-      ?Math.max(t===0?0.85:0.65,Math.min(1.15,takenAdj/dmgDesiredSum)):0;
+      ?Math.max(t===0?0.9:0.65,Math.min(1.15,takenAdj/dmgDesiredSum)):0;
      var dmgTotalAlloc=Math.round(dmgDesiredSum*dmgScale);
      if(dmgTotalAlloc>takenAdj)
       applyTroops._borrow[borrowKey]=((applyTroops._borrow||{})[borrowKey]||0)
@@ -1072,6 +1103,7 @@
        healTroops:0,seq:seq++,healPct:160};
       sd.lines.push(synH2);healLines.push(synH2);activeHeal=[synH2];
      }
+     assignRengeki();
      var healDesired=activeHeal.map(desiredHeal);
      var healDesiredSum=healDesired.reduce(function(a,v){return a+v;},0);
      var healScale=healDesiredSum>0
@@ -1142,8 +1174,21 @@
         分布側の継続分と代表ログの発動判定がずれる場合は残件（二重構造）。 */
      function dotGrantLabel(m,label){
       var state=String(label||'').replace(/による継続ダメージ$/,'');
+      /* 状態行が付与元・付与ターンを保持している場合はそれを正本とする。
+         ティック行だけ付与元が欠け、状態行と食い違う表示を防ぐ。 */
+      var stateGrant=null;
+      (foeTurns||[]).forEach(function(x){
+       if(stateGrant||!x||!x.stateEffect||x.name!==m.name)return;
+       var parts=x.stateParts&&x.stateParts.length?x.stateParts:[{text:x.stateEffect}];
+       parts.forEach(function(pt){
+        if(stateGrant)return;
+        var txt=String(pt.text||'');
+        if(txt.indexOf(state)<0)return;
+        var gm=txt.match(/（付与: ([^・]+)・(\d+)ターン目）/);
+        if(gm)stateGrant='付与: '+gm[1]+'・'+gm[2]+'ターン目';});});
+      if(stateGrant)return stateGrant;
       var atkTurns=sd.label==='自軍'?ownTurns:enemyTurns;
-      for(var gt=t-1;gt>=Math.max(0,t-2);gt--){
+      for(var gt=t-1;gt>=Math.max(0,t-3);gt--){
        var found=null;
        (atkTurns[gt]||[]).forEach(function(x){
         if(found||x.inactive||x.prepPhase)return;
@@ -1158,7 +1203,11 @@
        (mm.tacs||[]).forEach(function(tc){
         if(tacName)return;
         var src=DOT_SOURCE_STATE[tc.name];
-        if(src&&src.split('・').indexOf(state)>=0)tacName=tc.name;});});
+        if(src&&src.split('・').indexOf(state)>=0){tacName=tc.name;return;}
+        /* DOT_SOURCE_STATE未収録でも、効果文が状態名で始まる継続戦法は
+           発生源として引く（dotSourceLabelと同基準）。 */
+        if((tc.dot||0)>10&&(tc.effectSpec||tc.supportSpec||[]).some(function(sp){
+         return String(sp.label||'').indexOf(state)===0;}))tacName=tc.name;});});
       return tacName?'付与: '+tacName+'・'+Math.max(1,t)+'ターン目':'';
      }
      applyTaken(sd.dotTaken,function(m,i){
@@ -1226,9 +1275,17 @@
       return;
      }
      if(x.diverted&&x._divTotal>0){
+      var dActor=memberOf(sd0.mine,x);
+      if(dActor&&dActor.remain<=0&&!isMercenaryAt(x.side,x.name,t)){
+       x.dead=true;x.inactive=true;x.diverted=false;x.effects=[];return;}
       /* 混乱で味方へ逸れた通常攻撃の兵損。計算側（_battle.js）で
          自軍被ダメ総量へ入っている分を、ここで味方損失として表示する。 */
-      var dLeft=x._divTotal,dGuard=0;
+      /* 連撃中は混乱逸れも2回に分割し、2回目へ連撃副ラベルを付ける */
+      var dParts=x.rengeki
+       ?[Math.round(x._divTotal/1.94),x._divTotal-Math.round(x._divTotal/1.94)]
+       :[x._divTotal];
+      dParts.forEach(function(dPart,dpIdx){
+      var dLeft=dPart,dGuard=0;
       while(dLeft>0&&dGuard++<6){
        /* 混乱で逸れた通常攻撃も単体。対象死亡時は単体再抽選し、
           オーバーキルは他者へ再配分せず消滅させる（2026-12-25是正）。 */
@@ -1245,13 +1302,15 @@
         var m=sd0.mine[mi],delta=Math.min(dAlloc[ai],m.remain);
         if(delta<=0)return;
         m.remain-=delta;m.taken+=delta;x.dmgTroops+=delta;dProg+=delta;
-        var prev=x.effects.filter(function(e){return e.kind==='loss'&&e.name===m.name&&e.side===sd0.label;})[0];
+        var dSub=dpIdx===1?'['+x.name+']の連撃'+(x.rengekiTactic?'（'+x.rengekiTactic+'）':''):null;
+        var prev=x.effects.filter(function(e){return e.kind==='loss'&&e.name===m.name&&e.side===sd0.label&&(e.subLabel||null)===dSub;})[0];
         if(prev){prev.delta+=delta;prev.remain=m.remain;}
-        else x.effects.push({kind:'loss',side:sd0.label,name:m.name,delta:delta,remain:m.remain});
+        else x.effects.push({kind:'loss',side:sd0.label,name:m.name,delta:delta,remain:m.remain,subLabel:dSub});
        });
        dLeft=0; /* 単体行のオーバーキルは消滅（再配分しない） */
        x._divTargets=dAlive;
       }
+      });
       if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
       return;
      }
@@ -1259,7 +1318,8 @@
      var sd=sd0;
      if(x.rengeki&&x.what==='通常攻撃'){
       var rActor=memberOf(sd.mine,x);
-      if(rActor&&rActor.remain<=0){x.dead=true;x.inactive=true;return;}
+      if(rActor&&rActor.remain<=0&&!isMercenaryAt(x.side,x.name,t)){
+       x.dead=true;x.inactive=true;return;}
       var firstIdx=(x._dmgTargets||[0])[0];
       var secondCands=sd.foe.map(function(m,i){return i;})
        .filter(function(i){return sd.foe[i].remain>0&&i!==firstIdx;});
@@ -1281,7 +1341,8 @@
       return;
      }
      var actor=memberOf(sd.mine,x);
-     if(actor&&actor.remain<=0){x.dead=true;x.inactive=true;return;}
+     if(actor&&actor.remain<=0&&!isMercenaryAt(x.side,x.name,t)){
+      x.dead=true;x.inactive=true;return;}
      if(x._rengekiAssault&&/突撃/.test(tacType(x.cls))
        &&!(x.dmgParts&&x.dmgParts.length)){
       /* 連撃時突撃再判定: 1回目は通常攻撃対象、2回目は連撃の再抽選対象へ。
@@ -1878,7 +1939,7 @@
          足りないターンは不足分を上乗せ枠とし、反撃101/71級の極小表示と
          ドナー行の削り過ぎを同時に解消する（2026-12-27 J指摘）。 */
       var jobScale=jobDesiredSum>0
-       ?Math.max(t===0?0.9:0.65,Math.min(1,carveBudget/jobDesiredSum)):0;
+       ?Math.max(t===0?0.9:0.8,Math.min(1,carveBudget/jobDesiredSum)):0;
       /* ドナー容量が予算に届かない分も上乗せで賄い、後半の反撃だけ
          極小化しないよう枠は目標総量そのものにする */
       carveBoost=Math.round(jobDesiredSum*jobScale);
@@ -2062,23 +2123,34 @@
        if(e.kind==='loss')lossToLeader+=e.delta||0;
        if(e.kind==='heal')healToLeader+=e.delta||0;});});
      if(START_TROOPS-lossToLeader+healToLeader<=0)return;
+     /* 決着分を1行へ集中させると通常攻撃4,409のようなモデル上限超過に
+        なるため、最終ターン側の複数行へ各行の水準上限内で分散する。 */
+     var need=START_TROOPS-lossToLeader+healToLeader+500;
+     var hosts=[];
      for(var lt=rep.turns.length-1;lt>=0;lt--){
-      var host=ownTurns[lt].concat(enemyTurns[lt]).filter(function(x){
+      ownTurns[lt].concat(enemyTurns[lt]).filter(function(x){
        return !x.afterEnd&&!x.extraLine&&x.side===winnerLabel&&!x.inactive
         &&(x.effects||[]).some(function(e){
          return e.kind==='loss'&&e.side===loserLabel&&(e.delta||0)>0;});})
        .sort(function(a,b){
         return (a.what==='通常攻撃'?1:0)-(b.what==='通常攻撃'?1:0)
-         ||(b.dmgTroops||0)-(a.dmgTroops||0);})[0];
-      if(!host)continue;
+         ||(b.dmgTroops||0)-(a.dmgTroops||0);})
+       .forEach(function(x){hosts.push(x);});
+     }
+     hosts.forEach(function(host,hi){
+      if(need<=0)return;
       var prev=host.effects.filter(function(e){
        return e.kind==='loss'&&e.side===loserLabel&&e.name===leaderName&&!e.teppeki;})[0];
-      var need=START_TROOPS-lossToLeader+healToLeader+500;
-      if(prev)prev.delta+=need;
+      var cap=Math.max(900,Math.round((host.dmgTroops||0)*1.6));
+      var room=hi===hosts.length-1?need
+       :Math.max(0,cap-(prev?prev.delta:0));
+      var add=Math.min(need,room);
+      if(add<=0)return;
+      if(prev)prev.delta+=add;
       else host.effects.push({kind:'loss',side:loserLabel,name:leaderName,
-       delta:need,remain:0,subLabel:'大将潰走'});
-      return;
-     }
+       delta:add,remain:0,subLabel:'大将潰走'});
+      need-=add;
+     });
     })();
    })();
    (function replayDisplay(){
@@ -2105,7 +2177,8 @@
       var k=x.side+'|'+x.name;
       if(blockFirst[k]==null||(x.seq||0)<blockFirst[k])blockFirst[k]=x.seq||0;
       var sm=member(x.side,x.name,x.slotIdx);
-      if(x.dead&&sm&&sm.remain>0){x.dead=false;if(x.what==='通常攻撃')x.inactive=false;}
+      if(x.dead&&sm&&(sm.remain>0||isMercenaryAt(x.side,x.name,rt2))){
+       x.dead=false;if(x.what==='通常攻撃')x.inactive=false;}
      });
      lines.slice().sort(function(a,b){
       return (blockSpeed[b.side+'|'+b.name]||0)-(blockSpeed[a.side+'|'+a.name]||0)
@@ -2680,8 +2753,8 @@
      if(ctrlM)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
       +'『<span class="bl-eff-name">'+ctrlM[1]+'</span>』効果付与済み</span></div>';
      var dotGrant=/^(火傷|水攻め|中毒|恐慌|潰走|消沈|一揆|破壊|乱兵)/.test(e.text||'')
-      &&typeof e.grantTurn==='number'
-      ?'<span class="bl-eff-sub">付与: '+esc(e.tactic||x.what)+'・'+(e.grantTurn+1)+'ターン目</span>':'';
+      ?'<span class="bl-eff-sub">付与: '+esc(e.tactic||x.what)+'・'
+       +((typeof e.grantTurn==='number'?e.grantTurn:turnIndex)+1)+'ターン目</span>':'';
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +(e.tactic?'「'+esc(e.tactic)+'」による':'')
       +'「'+esc(e.text||'弱体付与')+'」効果を発動</span>'+dotGrant+'</div>';}
@@ -2771,10 +2844,11 @@
     +(x.what==='通常攻撃'
       ?'<span class="bl-chip '+((x.dmgSide||x.side)==='自軍'?'bl-chip-own':'bl-chip-enemy')+'"><i>A</i>通常攻撃</span>'
       :/(継続ダメージ・常時効果)$/.test(x.what)?'':chipOf(x))
-    +(x.what==='通常攻撃'&&!x.diverted&&!x.inactive
-      ?(x.rengeki?'<span class="bl-log-act bl-act-on '
+    +(x.what==='通常攻撃'&&!x.inactive&&x.rengeki
+      ?'<span class="bl-log-act bl-act-on '
         +((x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy')
-        +'">['+esc(x.name)+']「'+esc(x.rengekiTactic||'連撃')+'」による「連撃」効果を発動</span>':'')
+        +'">['+esc(x.name)+']「'+esc(x.rengekiTactic||'連撃')+'」による「連撃」効果を発動</span>'
+        +(x.diverted?'<span class="bl-log-act '+actCls+'">'+act+'</span>':'')
       :'<span class="bl-log-act '+actCls+'">'+act+'</span>')+'</div>'+rateHtml+eff;
   }).join('');
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img
@@ -2821,13 +2895,22 @@
     if(nameSides[nm]&&Object.keys(nameSides[nm]).length>1)delete preventedNames[nm];});
    all=all.filter(function(x){
     var prevented=preventedKeys[x.side+'|'+x.slotIdx]||preventedNames[x.name];
-    if(prevented&&x.what==='通常攻撃')return false;
+    /* 阻止された通常攻撃も判定行として残す（ルール#6）。
+       行ごと消すと反撃の発生源が追えず、判定行欠落に見える。 */
+    if(prevented&&x.what==='通常攻撃'){
+     x.inactive=true;x.blockedBy='剣圧封撃';x.effects=[];x.diverted=false;}
     if(prevented&&/突撃/.test(tacType(x.cls))
      &&x.extraLine!=='counterAssault'){
      x.inactive=true;x.blockedBy='剣圧封撃';x.effects=[];}
     return true;});
   }
   var groups={},order=[];
+  /* イベント行だけのブロックでも大将印・配置を失わないよう、
+     afterEndで除かれた行も含めて軍・武将名から配置を引く。 */
+  var slotMap={};
+  lines.concat(enemyLines).forEach(function(x){
+   if(!x.extraLine&&!x.eventText&&typeof x.slotIdx==='number')
+    slotMap[x.side+'|'+x.name]=x.slotIdx;});
   all.forEach(function(x){
    var k=x.side+'|'+x.name;
    if(!groups[k]){groups[k]={name:x.name,side:x.side==='自軍'?'own':'enemy',lines:[],total:0};order.push(groups[k]);}
@@ -2890,6 +2973,9 @@
     :/通常攻撃を阻止|封撃が無効|兵刃ダメージ125%|効果が消失/.test(e)?24
     :isYoshiSelf?31:33;
    groups[key].lines.push({side:blockSide==='own'?'自軍':'相手軍',name:blockName,
+    /* meta.slotはイベント対象の配置で、付与集約後はブロック武将と
+       一致しないため使わない。ブロック武将の配置はslotMapで引く。 */
+    slotIdx:slotMap[key],
     what:'剣圧イベント',cls:'',fire:0,heal:0,speed:0,eventText:html,
     _phase:phase,seq:1000+ei,effects:[]});
   });
@@ -2996,6 +3082,16 @@
  function logHtml(data,ownTurns,enemyTurns,troops){
   var tabs=[{id:'start',label:'合戦開始'}];
   var lastTurn=(troops&&typeof troops.endedTurn==='number'&&troops.endedTurn>=0)?troops.endedTurn:7;
+  /* ログ側の大将潰走が代表過程より早く起きた場合、以降の空ターン
+     （このターンの発動はありません）を表示しない。決着ターンの差は
+     二重構造由来の残件として監査側で分離する。 */
+  var repLastTurn=lastTurn;
+  while(lastTurn>0){
+   var vis=(ownTurns[lastTurn]||[]).concat(enemyTurns[lastTurn]||[])
+    .some(function(x){return !x.afterEnd;});
+   if(vis)break;
+   lastTurn--;
+  }
   for(var t=0;t<=lastTurn;t++)tabs.push({id:'t'+(t+1),label:'ターン'+(t+1)});
   if(!tabs.some(function(x){return x.id===logTab;}))logTab='start';
   var tabHtml='<div class="bl-log-tabs" role="tablist">'+tabs.map(function(x){
@@ -3004,7 +3100,9 @@
   var panes='<div class="bl-log-panes"><div class="bl-log-pane" data-log-pane="start"><div class="bl-pane-title bl-turn-start">合戦開始</div>'+startPane(data,ownTurns,enemyTurns)+'</div>'
    +ownTurns.slice(0,lastTurn+1).map(function(lines,t){
      return '<div class="bl-log-pane" data-log-pane="t'+(t+1)+'"><div class="bl-pane-title bl-turn-'+(t+1)+'">ターン'+(t+1)+'</div>'
-      +turnPane(lines,enemyTurns[t],!!data.enemy,troops&&troops.turnRemain[t],t,troops&&troops.repEvents&&troops.repEvents[t],troops&&troops.repEventMeta&&troops.repEventMeta[t])+'</div>';
+      +turnPane(lines,enemyTurns[t],!!data.enemy,
+       (t===lastTurn&&lastTurn<repLastTurn)?{ended:true}:(troops&&troops.turnRemain[t]),
+       t,troops&&troops.repEvents&&troops.repEvents[t],troops&&troops.repEventMeta&&troops.repEventMeta[t])+'</div>';
     }).join('')+'</div>';
   return tabHtml+panes;
  }
@@ -3599,10 +3697,10 @@
            if((x.speed||0)>tgtSpeed)durLeft=Math.max(0,dur-1);
            pendingState.push({turn:t,side:pcfg.label,name:n,
             text:effText,state:stateName,kind:'debuff',grantTurn:t,grantLine:x,
-            grantSide:ownLabel,item:stateName,noStateRow:true});
+            grantSide:ownLabel,item:stateName,noStateRow:true,dur:dur});
           }
           for(var dd=1;dd<=durLeft;dd++){
-           if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText,state:stateName||'',kind:'debuff',grantTurn:t,grantLine:x,grantSide:ownLabel,
+           if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText,state:stateName||'',kind:'debuff',grantTurn:t,grantLine:x,grantSide:ownLabel,dur:dur,
             item:stateName||text.replace(/付与.*$/,'').replace(/（.*?）/g,'')});
           }
           if(t+durLeft+1<8)pendingState.push({turn:t+durLeft+1,side:pcfg.label,name:n,grantSide:ownLabel,
@@ -3626,6 +3724,63 @@
      制御全種を含む弱体付与を全期間無効化する（2026-12-22 J指示）。
      計算側（_battle.js）は制御状態割合を逓減で削る平均効果で、
      「複数弱体から一部をランダムに消す」期待値と一致させている。 */
+  /* 速度低下を制御・浄化の順序判定前に反映する。基礎速度で判定すると
+     速度低下で後手になった付与者が先手扱いになり、既に行動した対象を
+     遡って止めて持続も1回分短くなる（1:20 T4 啄木鳥威圧）。 */
+  [[ownTurns],[enemyTurns]].forEach(function(cfg){
+   cfg[0].forEach(function(lines){
+    lines.forEach(function(x){
+     if(typeof x.effSpeed!=='number')x.effSpeed=x.speed||0;});});
+  });
+  pendingState.forEach(function(p){
+   var sm=String(p.item||'').match(/速度(\d+)低下/);
+   if(!sm||/効果が消失/.test(p.text||''))return;
+   var turns=p.side==='自軍'?ownTurns:enemyTurns;
+   var amt=parseInt(sm[1],10);
+   (turns[p.turn]||[]).forEach(function(x){
+    if(x.name===p.name)x.effSpeed=Math.min(x.effSpeed,Math.max(1,(x.speed||0)-amt));});
+   if(p.grantLine)(turns[p.grantTurn]||[]).forEach(function(x){
+    if(x.name===p.name&&(p.grantLine.speed||0)>(x.speed||0))
+     x.effSpeed=Math.min(x.effSpeed,Math.max(1,(x.speed||0)-amt));});
+  });
+  var effOf=function(side,name,turn){
+   var turns=side==='自軍'?ownTurns:enemyTurns;
+   var ln=(turns[turn]||[]).filter(function(x){return x.name===name;})[0];
+   return ln?(ln.effSpeed||ln.speed||0):0;};
+  var ctrlSeen={};
+  pendingState.slice().forEach(function(p){
+   if(!p.state||!p.grantLine||typeof p.dur!=='number')return;
+   var key=p.grantTurn+'|'+p.side+'|'+p.name+'|'+p.state+'|'+p.grantLine.name+'|'+p.grantLine.what;
+   if(ctrlSeen[key])return;ctrlSeen[key]=true;
+   var grantorEff=p.grantLine.effSpeed||p.grantLine.speed||0;
+   var targetEff=effOf(p.side,p.name,p.grantTurn);
+   var shouldLeft=grantorEff>targetEff?Math.max(0,p.dur-1):p.dur;
+   var group=pendingState.filter(function(q){
+    return q.state===p.state&&q.side===p.side&&q.name===p.name
+     &&q.grantTurn===p.grantTurn&&q.grantLine===p.grantLine&&!q.noStateRow;});
+   var haveLeft=group.length;
+   if(shouldLeft>haveLeft){
+    for(var dd2=haveLeft+1;dd2<=shouldLeft;dd2++){
+     if(p.grantTurn+dd2<8)pendingState.push({turn:p.grantTurn+dd2,side:p.side,
+      name:p.name,text:p.text,state:p.state,kind:'debuff',grantTurn:p.grantTurn,
+      grantLine:p.grantLine,grantSide:p.grantSide,item:p.item,dur:p.dur});}
+    pendingState.forEach(function(q){
+     if(!q.state&&q.side===p.side&&q.name===p.name&&q.grantTurn===p.grantTurn
+      &&q.grantLine===p.grantLine&&q.item===p.item
+      &&/効果が消失$/.test(q.text||''))q.turn=Math.min(7,p.grantTurn+shouldLeft+1);});
+   }else if(shouldLeft<haveLeft){
+    var dropTurns={};
+    group.slice(shouldLeft).forEach(function(q){dropTurns[q.turn]=true;});
+    pendingState=pendingState.filter(function(q){
+     return !(q.state===p.state&&q.side===p.side&&q.name===p.name
+      &&q.grantTurn===p.grantTurn&&q.grantLine===p.grantLine
+      &&!q.noStateRow&&dropTurns[q.turn]);});
+    pendingState.forEach(function(q){
+     if(!q.state&&q.side===p.side&&q.name===p.name&&q.grantTurn===p.grantTurn
+      &&q.grantLine===p.grantLine&&q.item===p.item
+      &&/効果が消失$/.test(q.text||''))q.turn=Math.min(7,p.grantTurn+shouldLeft+1);});
+   }
+  });
   purifyEvents.sort(function(a,b){return a.turn-b.turn;});
   purifyEvents.forEach(function(ev){
    /* 浄化は行動順序で判定する: 同ターンに浄化者より遅い付与者が
@@ -3635,7 +3790,8 @@
    var grantBeforePurify=function(p){
     return p.grantTurn<ev.turn
      ||(p.grantTurn===ev.turn&&p.grantLine&&ev.grantLine
-      &&(p.grantLine.speed||0)>(ev.grantLine.speed||0));};
+      &&((p.grantLine.effSpeed||p.grantLine.speed||0)
+       >(ev.grantLine.effSpeed||ev.grantLine.speed||0)));};
    var cand={};
    pendingState.forEach(function(p){
     if(p.kind!=='debuff'||p.side!==ev.side||p.name!==ev.name||!p.item)return;
@@ -3695,7 +3851,8 @@
       pendingState.forEach(function(p){
        if(p.state&&p.grantTurn===t&&p.side===cfg[1]&&p.name===x.name
         &&p.grantLine&&p.grantLine!==x
-        &&(p.grantLine.speed||0)>(x.speed||0))st[p.state]=true;
+        &&((p.grantLine.effSpeed||p.grantLine.speed||0)
+         >(x.effSpeed||x.speed||0)))st[p.state]=true;
       });
       var type=tacType(x.cls);
       var by='';
@@ -3777,6 +3934,7 @@
    }
   });
   stateOrder.forEach(function(g){
+   if(g.turn<0||g.turn>7)return;
    var turns=g.side==='自軍'?ownTurns:enemyTurns;
    var members=g.side==='自軍'?data.own:data.enemy;
    var mem=(members||[]).filter(function(m){return m.name===g.name;})[0];

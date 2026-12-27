@@ -70,3 +70,9 @@
 .bl-wdl-err{display:block;font-size:11px;font-weight:700;opacity:.85;line-height:1.3}
 @media(max-width:640px){.bl-wdl-err{font-size:10px}}
 .bl-eff-name{color:#2563eb;text-decoration:underline;text-underline-offset:2px}
+
+/* 表示契約（2026-12-27 段階1）: 全試行平均と代表1戦の見出し分離 */
+.bl-scope-head{font-size:13px;font-weight:900;letter-spacing:.18em;color:#ffe9ae;margin:0 0 8px}
+.bl-result-title{margin:0 0 4px;font-size:16px;font-weight:900;color:#ffd97a;border-left:4px solid #d4af37;padding-left:8px}
+.bl-result-scope{font-size:12px;color:#b8a77f;line-height:1.6;margin:0 0 8px}
+.bl-res-table tfoot td{border-top:2px solid rgba(212,175,55,.55);font-weight:900;color:#ffe9ae}

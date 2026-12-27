@@ -239,7 +239,7 @@
  function applyTroops(data,ownTurns,enemyTurns,out,normalTargetMap){
   /* 離反・三河魂・発動履歴は戦闘ごとに初期化（描画またぎ累積で
      ターン1に離反累計7回が出た2026-12-26 J指摘の是正） */
-  applyTroops._rihan={};applyTroops._mikawa={};applyTroops._lastFired={};applyTroops._kaido={};applyTroops._counterOnce={};applyTroops._counterCycle={};applyTroops._borrow={};
+  applyTroops._rihan={};applyTroops._mikawa={};applyTroops._lastFired={};applyTroops._kaido={};applyTroops._counterOnce={};applyTroops._counterCycle={};applyTroops._borrow={};applyTroops._borrowHeal={};
   var own=troopState(data.own),enemy=troopState(data.enemy);
   /* 同名ミラー帰属: 武将名でなく配置インデックスで引く。
      同名武将が両軍にいても被弾・撃破・残兵が混ざらない。 */
@@ -308,6 +308,30 @@
       行への配分だけを戦法寄与比で行う。攻撃は相手軍へ、回復は自軍へ。
       処理順はサーバーと同じ「両軍ダメージ→両軍回復」。 */
    var ended=false,endedTurn=-1;
+   /* 制約付き配分（2026-12-27 段階1）: 行水準下限のために代表過程の
+      ターン総量を超えて配分する分（借入）は、後続ターンの総量から
+      返済できる枠（各ターン最大50%返済の保守見積り45%）以内に限る。
+      枠を超える場合は下限を単純に上げるのではなく発動行数を絞り
+      （不発化）、戦闘総量と行水準を両立させる。分布 calc v590 は不変。 */
+   function sumArr(a){return (a||[]).reduce(function(s2,v){return s2+(v||0);},0);}
+   function futureCapacity(label,kind){
+    var cap=0;
+    for(var tt=t+1;tt<rep.turns.length;tt++){
+     var fr=rep.turns[tt];if(!fr)continue;
+     var gross,extra;
+     if(kind==='dmg'){
+      gross=sumArr(label==='自軍'?fr.takenEnemy:fr.takenOwn);
+      extra=sumArr(label==='自軍'?fr.counterTakenEnemy:fr.counterTakenOwn)
+       +sumArr(label==='自軍'?fr.dotTakenEnemy:fr.dotTakenOwn)
+       +sumArr(label==='自軍'?fr.gunTakenEnemy:fr.gunTakenOwn);
+     }else{
+      gross=sumArr(label==='自軍'?fr.healedOwn:fr.healedEnemy);
+      extra=sumArr(label==='自軍'?fr.gunHealedOwn:fr.gunHealedEnemy);
+     }
+     cap+=Math.max(0,gross-extra)*0.45;
+    }
+    return Math.floor(cap);
+   }
    /* 傭兵（臨時兵力）継続中は表示残兵0でも行動できる。残兵0だけを
       根拠に潰走扱いすると、通常攻撃だけ出て能動・突撃の判定行が
       消える表示になる。 */
@@ -874,6 +898,12 @@
       else x._sagamiOff=true;
      });
      var activeDmg=dmgLines.filter(function(x){return !x.inactive&&!x._sagamiOff;});
+     var dmgFloorScale=t===0?0.9:0.65;
+     var borrowKey=sd.label;
+     var borrowLeft=(applyTroops._borrow||{})[borrowKey]||0;
+     var repayCap=Math.floor(takenTotal*0.5);
+     var repay=borrowLeft>0?Math.min(repayCap,borrowLeft):0;
+     var takenAdj=takenTotal-repay;
      function desiredSumOf(list){
       return list.reduce(function(a,x){return a+desiredDmg(x);},0);}
      /* 総量が大きい: 不発戦法を発動扱い（クールタイム遵守） */
@@ -930,21 +960,35 @@
      /* ターン間借入（2026-12-27）: 下限スケールで代表過程総量を超えた分は
         後続ターンの総量から差し引き（各ターン最大50%減）、戦闘総量と
         最終残兵を代表過程へ一致させたまま1ターン目を実水準にする。 */
-     var borrowKey=sd.label;
-     var borrowLeft=(applyTroops._borrow||{})[borrowKey]||0;
-     var takenAdj=takenTotal;
-     if(t>0&&borrowLeft>0){
-      var repay=Math.min(borrowLeft,Math.floor(takenTotal*0.5));
-      takenAdj=takenTotal-repay;
-      applyTroops._borrow[borrowKey]=borrowLeft-repay;
-     }
      var dmgScale=dmgDesiredSum>0
       ?Math.max(t===0?0.9:0.65,Math.min(1.15,takenAdj/dmgDesiredSum)):0;
+     /* 制約付き配分: 下限スケールの借入は台帳で後続ターンから返済し
+        戦闘総量を保存する。ただし1ターンの配分が代表過程ターン総量の
+        2倍+1,000を超える極端な乖離は頭打ちにする（行水準は下限以上を
+        保ったまま総量乖離の突出だけを抑える）。 */
+     var turnCap=Math.max(takenAdj,
+      sd.taken.reduce(function(a,v){return a+v;},0)*2+1000-(sd._extraTaken||0));
+     if(dmgDesiredSum>0)dmgScale=Math.min(dmgScale,turnCap/dmgDesiredSum);
      var dmgTotalAlloc=Math.round(dmgDesiredSum*dmgScale);
-     if(dmgTotalAlloc>takenAdj)
-      applyTroops._borrow[borrowKey]=((applyTroops._borrow||{})[borrowKey]||0)
-       +(dmgTotalAlloc-takenAdj);
+     applyTroops._borrow[borrowKey]=Math.max(0,
+      borrowLeft-repay+(dmgTotalAlloc-takenAdj));
      var dmgAlloc=allocInt(dmgTotalAlloc,dmgDesired);
+     (function(){
+      var nIdx=[],tIdx=[];
+      activeDmg.forEach(function(x,i){
+       (x.what==='通常攻撃'?nIdx:tIdx).push(i);});
+      if(!nIdx.length||!tIdx.length)return;
+      var nDes=nIdx.reduce(function(a,i){return a+dmgDesired[i];},0);
+      var nTarget=Math.min(Math.round(nDes*dmgFloorScale),
+       Math.round(dmgTotalAlloc*0.75));
+      var nCur=nIdx.reduce(function(a,i){return a+dmgAlloc[i];},0);
+      if(nTarget<=nCur)return;
+      var nAlloc=allocInt(nTarget,nIdx.map(function(i){return dmgDesired[i];}));
+      var tAlloc=allocInt(dmgTotalAlloc-nTarget,
+       tIdx.map(function(i){return dmgDesired[i];}));
+      nIdx.forEach(function(idx,k){dmgAlloc[idx]=nAlloc[k];});
+      tIdx.forEach(function(idx,k){dmgAlloc[idx]=tAlloc[k];});
+     })();
      fireLines.forEach(function(x){x._dmgTotal=0;});
      activeDmg.forEach(function(x,i){x._dmgTotal=dmgAlloc[i];});
      /* 発動履歴（クールタイム遵守用） */
@@ -1049,6 +1093,13 @@
       sd.gunHealed.reduce(function(a,v){return a+(v||0);},0));
      sd._gunHealTotal=gunHealTotal;
      var healedTotal=Math.max(0,healedGross-gunHealTotal);
+     var healBorrowLeft=(applyTroops._borrowHeal||{})[sd.label]||0;
+     var healRepayCap=Math.floor(healedTotal*0.5);
+     var healRepay=healBorrowLeft>0?Math.min(healRepayCap,healBorrowLeft):0;
+     var healedAdj=healedTotal-healRepay;
+     var healBorrowCap=Math.max(0,futureCapacity(sd.label,'heal')+600
+      -Math.max(0,healBorrowLeft-healRepay));
+     var healBudget=healedAdj+healBorrowCap;
      var healLines=sd.lines.filter(function(x){
       return x.heal>0&&!x.dead&&!x.blockedBy&&!x.cooldownPhase&&!x.prepPhase;});
      if(healedTotal>0&&!healLines.length&&sd.mine.length){
@@ -1083,8 +1134,8 @@
        &&hash01(sd.label+'|鬼美濃判定|'+x.name+'|'+t)>=0.35)return false;
       return true;});
      var healFlipGuard=0;
-     while(activeHeal.reduce(function(a,x){return a+desiredHeal(x);},0)*1.15
-       <healedTotal&&healFlipGuard++<3){
+      while(activeHeal.reduce(function(a,x){return a+desiredHeal(x);},0)*1.15
+       <healedAdj&&healFlipGuard++<3){
       var hcand=healLines.filter(function(x){
        return x.inactive&&x.what!=='鬼美濃'&&!x.blockedBy&&!x.dead&&!(x.prep>0)&&activeHeal.indexOf(x)<0;})
        .sort(function(a,b){
@@ -1104,31 +1155,66 @@
       sd.lines.push(synH2);healLines.push(synH2);activeHeal=[synH2];
      }
      assignRengeki();
+     /* 制約付き配分（回復）: 下限0.4でも返済可能枠を超える場合は
+        回復専用の能動・突撃行から不発化して行水準を保つ。兵損付き・
+        常時・制御付与行は不発化しない。 */
+     var healDeactGuard=0;
+     while(activeHeal.reduce(function(a,x){return a+desiredHeal(x);},0)*0.4
+       >healBudget&&healDeactGuard++<4){
+      var hdcand=activeHeal.filter(function(x){
+       return !(x.fire>0)&&!isStaticTac(x.cls)&&!x.prepCompleted
+        &&/能動|突撃/.test(tacType(x.cls))
+        &&!(x.effects||[]).some(function(e){return e.kind==='debuff'
+         &&/^(無策|封撃|麻痺|威圧|混乱)/.test(e.text||'');});})
+       .sort(function(a,b){return desiredHeal(b)-desiredHeal(a);})[0];
+      if(!hdcand)break;
+      hdcand.inactive=true;hdcand._deactivated=true;
+      hdcand.effects=(hdcand.effects||[]).filter(function(e){
+       return e.kind!=='buff'&&e.kind!=='debuff';});
+      activeHeal=activeHeal.filter(function(x){return x!==hdcand;});
+     }
      var healDesired=activeHeal.map(desiredHeal);
      var healDesiredSum=healDesired.reduce(function(a,v){return a+v;},0);
      var healScale=healDesiredSum>0
-      ?Math.max(0.4,Math.min(1.15,healedTotal/healDesiredSum)):0;
+      ?Math.max(0.4,Math.min(1.15,healedAdj/healDesiredSum)):0;
+     if(healDesiredSum>0)healScale=Math.min(healScale,healBudget/healDesiredSum);
      var healAlloc=allocInt(Math.round(healDesiredSum*healScale),healDesired);
      healLines.forEach(function(x){x._healTotal=0;});
      activeHeal.forEach(function(x,i){
       x._healTotal=x.what==='鬼美濃'
        ?Math.min(healAlloc[i],Math.ceil(desiredHeal(x))):healAlloc[i];});
-     /* 能動回復を実測水準（desiredの90%）へ引き上げ、増分は
-        非能動の回復行から差し引いてターン総量を保存する。 */
+     /* 能動回復を実測水準（desiredの90%）へ引き上げる。増分は
+        非能動行からの差し引き（各行80%まで）と返済可能枠の残りで賄い、
+        賄えない分は引き上げ自体を比例縮小する（総量保存を優先し、
+        下限の単純引き上げで総量乖離を増やさない）。 */
      (function(){
-      var excess=0;
+      var boosts=[];
       activeHeal.forEach(function(x){
        if(!/能動/.test(tacType(x.cls))||!(x.healPct>0))return;
        var target=Math.round(desiredHeal(x)*0.9);
-       if(x._healTotal<target){excess+=target-x._healTotal;x._healTotal=target;}
+       if(x._healTotal<target)boosts.push({x:x,amt:target-x._healTotal});
       });
+      var excess=boosts.reduce(function(a,b){return a+b.amt;},0);
       if(excess<=0)return;
-      activeHeal.forEach(function(x){
-       if(excess<=0||/能動/.test(tacType(x.cls)))return;
-       var cut=Math.min(excess,Math.floor((x._healTotal||0)*0.8));
-       x._healTotal-=cut;excess-=cut;
+      var donors=activeHeal.filter(function(x){
+       return !/能動/.test(tacType(x.cls));});
+      var donorCap=donors.reduce(function(a,x){
+       return a+Math.floor((x._healTotal||0)*0.8);},0);
+      var headroom=Math.max(0,healBudget-activeHeal.reduce(function(a,x){
+       return a+(x._healTotal||0);},0));
+      var fund=Math.min(excess,donorCap+headroom);
+      if(fund<=0)return;
+      boosts.forEach(function(b){
+       b.x._healTotal+=Math.floor(b.amt*fund/excess);});
+      var cutLeft=Math.min(fund,donorCap);
+      donors.forEach(function(x){
+       if(cutLeft<=0)return;
+       var cut=Math.min(cutLeft,Math.floor((x._healTotal||0)*0.8));
+       x._healTotal-=cut;cutLeft-=cut;
       });
      })();
+     applyTroops._borrowHeal[sd.label]=Math.max(0,healBorrowLeft-healRepay
+      +(activeHeal.reduce(function(a,x){return a+(x._healTotal||0);},0)-healedAdj));
      sd._healLines=healLines;
      sd._healedTotal=healedGross;
     });
@@ -1686,6 +1772,7 @@
        return a+(x.effects||[]).reduce(function(b,e){
         return b+((e.kind==='loss'&&e.side===atkLabel)?(e.delta||0):0);},0);},0)*0.25);
       var carveBoost=0; /* 下限スケール分の上乗せ枠（ドナー行を削らない） */
+      var boostTotal=0;
       function carve(amount){
        /* 予算不足で反撃が比例圧縮され、さらにドナー（自軍の通常・戦法行）
           を削って1ターン目の自軍ダメージ全体が沈んでいた（2026-12-27
@@ -1729,7 +1816,7 @@
        carveBudget-=carvedFromDonors;
        /* ドナー容量を超えた分は上乗せ枠から出し、通常・戦法行をこれ以上削らない */
        var boostUsed=Math.min(amount-carvedFromDonors,carveBoost);
-       carveBoost-=boostUsed;
+       carveBoost-=boostUsed;boostTotal+=boostUsed;
        return carvedFromDonors+boostUsed;
       }
       var normalHits=[];
@@ -1943,6 +2030,8 @@
       /* ドナー容量が予算に届かない分も上乗せで賄い、後半の反撃だけ
          極小化しないよう枠は目標総量そのものにする */
       carveBoost=Math.round(jobDesiredSum*jobScale);
+      /* 制約付き配分（反撃）: 上乗せ分は借入台帳へ積み、後続ターンの
+         配分から返済して戦闘総量を保存する（反撃水準は下げない）。 */
       counterJobs.forEach(function(job){
        var cdef=job.cdef;
        var aliveTargets=job.targets.filter(function(tn){
@@ -2044,6 +2133,8 @@
         if(x.name===job.actorName&&x.what===job.tc.name&&x.inactive&&!x.extraLine)
          x.afterEnd=true;});
       });
+      applyTroops._borrow[defLabel]
+       =((applyTroops._borrow||{})[defLabel]||0)+boostTotal;
      });
     })();
     /* 武将別残兵は対象配分の推定。部隊総量は代表過程と一致する
@@ -2082,8 +2173,14 @@
         var members=label==='自軍'?data.own:data.enemy;
         var leaderName=members[0].name;
         if(fromLeader!==(e.name===leaderName))return;
-        if(x.what==='通常攻撃'||x.extraLine)return; /* 反撃対象は攻撃者固定、付け替え禁止 */
+        if(x.extraLine)return; /* 反撃対象は攻撃者固定、付け替え禁止 */
         var take=Math.min(left,e.delta);
+        if(x.what==='通常攻撃'||Math.max(1,x.tgFire||1)<=1){
+         /* 通常攻撃・単体戦法は行全体の対象付け替えのみ
+            （部分移動は対象数違反になる） */
+         if(e.delta>left)return;
+         take=e.delta;
+        }
         e.delta-=take;left-=take;
         var targetName=fromLeader
          ?(members.filter(function(m){return m.name!==leaderName;})
@@ -2131,25 +2228,49 @@
       ownTurns[lt].concat(enemyTurns[lt]).filter(function(x){
        return !x.afterEnd&&!x.extraLine&&x.side===winnerLabel&&!x.inactive
         &&(x.effects||[]).some(function(e){
-         return e.kind==='loss'&&e.side===loserLabel&&(e.delta||0)>0;});})
+         return e.kind==='loss'&&e.side===loserLabel&&(e.delta||0)>0;})
+        /* 通常攻撃行へ大将分を足すと複数対象化するため、大将のみを
+           対象とする通常攻撃行だけをホストにする。単体戦法行も同様に、
+           既に大将以外を対象としている行へは足さない（対象数違反防止） */
+        &&(x.what!=='通常攻撃'||(x.effects||[]).every(function(e){
+         return e.kind!=='loss'||e.side!==loserLabel||e.name===leaderName;}))
+        &&(function(){
+         var names=[];
+         (x.effects||[]).forEach(function(e){
+          if(e.kind==='loss'&&e.side===loserLabel&&names.indexOf(e.name)<0)
+           names.push(e.name);});
+         return names.indexOf(leaderName)>=0
+          ||names.length<Math.max(1,x.tgFire||1);})();})
        .sort(function(a,b){
         return (a.what==='通常攻撃'?1:0)-(b.what==='通常攻撃'?1:0)
          ||(b.dmgTroops||0)-(a.dmgTroops||0);})
        .forEach(function(x){hosts.push(x);});
      }
-     hosts.forEach(function(host,hi){
-      if(need<=0)return;
+     function addToHost(host,room){
+      if(need<=0||room<=0)return;
       var prev=host.effects.filter(function(e){
        return e.kind==='loss'&&e.side===loserLabel&&e.name===leaderName&&!e.teppeki;})[0];
-      var cap=Math.max(900,Math.round((host.dmgTroops||0)*1.6));
-      var room=hi===hosts.length-1?need
-       :Math.max(0,cap-(prev?prev.delta:0));
       var add=Math.min(need,room);
       if(add<=0)return;
       if(prev)prev.delta+=add;
       else host.effects.push({kind:'loss',side:loserLabel,name:leaderName,
        delta:add,remain:0,subLabel:'大将潰走'});
       need-=add;
+     }
+     hosts.forEach(function(host){
+      var prev=host.effects.filter(function(e){
+       return e.kind==='loss'&&e.side===loserLabel&&e.name===leaderName&&!e.teppeki;})[0];
+      /* 通常攻撃行はモデル上限2,100を超えない範囲まで、戦法行は
+         行水準の1.6倍（最低900）まで。決着分を1行へ集中させない。 */
+      var room=host.what==='通常攻撃'
+       ?Math.max(0,2000-(prev?prev.delta:0))
+       :Math.max(0,Math.max(900,Math.round((host.dmgTroops||0)*1.6))
+        -(prev?prev.delta:0));
+      addToHost(host,room);
+     });
+     if(need>0)hosts.forEach(function(host){
+      if(host.what==='通常攻撃')return;
+      addToHost(host,1500);
      });
     })();
    })();
@@ -3226,23 +3347,32 @@
   }
   function table(title,members,turns,sideCls,remain,srcList){
    return '<div class="bl-res-side '+sideCls+'"><h4 class="bl-res-side-h '+sideCls+'">'+title
-    +' <span>残兵 '+fmt(remain)+'／30,000</span></h4>'
+    +' <span>残兵（代表1戦） '+fmt(remain)+'／30,000</span></h4>'
     +'<div class="bl-res-scroll"><table class="bl-res-table">'
     +'<colgroup><col class="bl-col-name"><col class="bl-col-num"><col class="bl-col-num">'
     +'<col class="bl-col-num"><col class="bl-col-act"><col class="bl-col-num"></colgroup>'
     +'<thead><tr>'
-    +'<th class="bl-th-name">武将</th><th class="bl-th-dealt">与ダメージ</th><th class="bl-th-taken">被ダメージ</th>'
-    +'<th class="bl-th-heal">回復量</th><th class="bl-th-act">戦法発動（代表1戦）</th><th class="bl-th-remain">残兵</th>'
-    +'</tr></thead><tbody>'+rows(members,turns,sideCls,srcList)+'</tbody></table></div></div>';
+    +'<th class="bl-th-name">武将</th><th class="bl-th-dealt">与ダメージ（代表1戦）</th><th class="bl-th-taken">被ダメージ（代表1戦）</th>'
+    +'<th class="bl-th-heal">回復量（代表1戦）</th><th class="bl-th-act">戦法発動（代表1戦）</th><th class="bl-th-remain">残兵（代表1戦）</th>'
+    +'</tr></thead><tbody>'+rows(members,turns,sideCls,srcList)+'</tbody>'
+    +'<tfoot><tr class="bl-res-total"><td class="bl-res-name">合計（代表1戦）</td>'
+    +numCell('bl-res-dealt',members.reduce(function(a,m){return a+m.kills;},0))
+    +numCell('bl-res-taken',members.reduce(function(a,m){return a+m.taken;},0))
+    +numCell('bl-res-heal',members.reduce(function(a,m){return a+m.rescue;},0))
+    +'<td class="bl-res-act">—</td>'
+    +numCell('bl-res-remain',remain)
+    +'</tr></tfoot></table></div></div>';
   }
-  return '<section class="bl-result" aria-label="合戦結果">'
+  return '<section class="bl-result" aria-label="合戦結果（代表1戦）">'
+   +'<h3 class="bl-result-title">合戦結果（代表1戦）</h3>'
+   +'<div class="bl-result-scope">与ダメージ・被ダメージ・回復量・残兵は代表1戦の表示ログ合計です（上部の全試行平均ではありません）</div>'
    +'<div class="bl-result-head"><span class="bl-result-verdict bl-verdict-'+cls+'">'+verdict+'</span>'
    +'<span class="bl-result-decide">決着 '+decide+'</span>'
-   +'<span class="bl-result-remain"><span class="bl-own">自軍残兵 '+fmt(ownRem)+'</span>'
-   +'　<span class="bl-enemy">相手軍残兵 '+fmt(foeRem)+'</span></span></div>'
+   +'<span class="bl-result-remain"><span class="bl-own">自軍残兵（代表1戦） '+fmt(ownRem)+'</span>'
+   +'　<span class="bl-enemy">相手軍残兵（代表1戦） '+fmt(foeRem)+'</span></span></div>'
    +'<div class="bl-result-grid">'
-   +table('自軍',troops.own,ownTurns,'bl-res-own',ownRem,data.own)
-   +table('相手軍',troops.enemy,enemyTurns,'bl-res-enemy',foeRem,data.enemy)
+   +table('自軍（代表1戦）',troops.own,ownTurns,'bl-res-own',ownRem,data.own)
+   +table('相手軍（代表1戦）',troops.enemy,enemyTurns,'bl-res-enemy',foeRem,data.enemy)
    +'</div>'
    +'<div class="bl-note">表示の分離: 上部の勝率・引分率・敗率・残兵（平均）は全試行の平均です。合戦結果表とターンログは代表1戦（平均残兵に最も近い1戦）の内訳で、全試行平均とは一致しません。戦法発動は代表1戦での能動・突撃の発動回数（反撃時突撃は発動した武将へ帰属）で、×0は代表1戦で不発だった戦法です。指揮・受動・兵種・陣形は常時効果のため回数に含めず、名前だけ記載します。混乱で同軍へ逸れた兵損は被ダメージに含み、与ダメージ・撃破数には含めません。</div>'
    +'</section>';
@@ -4156,6 +4286,7 @@
      return '<span class="bl-wdl-err">±'+(half*100).toFixed(1)+'%</span>';
    };
    banner.innerHTML='<div class="bl-banner">'
+    +'<div class="bl-scope-head">全試行平均'+(d.trials?'（'+fmt(d.trials)+'回試行）':'')+'</div>'
     +'<div class="bl-wdl-cards">'
     +'<div class="bl-wdl-card bl-card-win"><span class="bl-wdl-label">シミュレーション勝率</span><b>'+Number(d.win).toFixed(1)+'%</b>'+blErr(d.win)+'</div>'
     +'<div class="bl-wdl-card bl-card-draw"><span class="bl-wdl-label">引分率</span><b>'+Number(d.draw).toFixed(1)+'%</b>'+blErr(d.draw)+'</div>'
@@ -4176,7 +4307,7 @@
     +'<div class="bl-totev">総期待値 '+fmt(totEv)+'pt</div>'
     +'<div class="bl-note">総合評価・総期待値は編成比較用の計算スコアです。相手編成を選ぶとシミュレーション勝率と対戦結果を表示します。</div></div>';
   }
-  log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
+  log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ（代表1戦）</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
    +'<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-heal-num">回復量は緑</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の代表1戦のログです。勝率・残兵は全試行の平均です。</div>';
   bindLogTabs(log);

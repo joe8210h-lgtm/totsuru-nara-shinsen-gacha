@@ -149,7 +149,8 @@
    m=sent.match(/反撃\s*\+?\s*(\d+(?:\.\d+)?)%/)||sent.match(/反撃[^、]*?(\d+(?:\.\d+)?)%/);add('反撃'+(m?m[1]+'%':'')+'付与');}
   if(/通常攻撃が計略ダメージ化|通常攻撃が計略ダメージになる/.test(sent))add('通常攻撃計略化');
   if(/(?:友軍複数|味方)がそれぞれ敵|友軍単体も同じ対象へ|自軍単体が同対象へ|友軍単体が攻撃者に/.test(sent)){
-   m=(sentence||sent).match(/(?:計略|兵刃)(?:ダメージ)?\s*(\d+(?:\.\d+)?)%/)||sent.match(/(\d+(?:\.\d+)?)%/);add('連動攻撃'+(m?m[1]+'%':''));}
+   m=sent.match(/(?:計略|兵刃)(?:ダメージ)?\s*(\d+(?:\.\d+)?)%/)||sent.match(/(\d+(?:\.\d+)?)%/)
+    ||(sentence||'').match(/(?:計略|兵刃)(?:ダメージ)?\s*(\d+(?:\.\d+)?)%/);add('連動攻撃'+(m?m[1]+'%':''));}
   if(/強化し|強化する|強化を付与/.test(sent)&&!/強化(?:効果)?を\d+[個つ]解除/.test(sent)){
    m=(sentence||'').match(/兵刃\s*(\d+(?:\.\d+)?)%を追加/);
    add('強化付与'+(m?'（追加兵刃'+m[1]+'%）':''));}
@@ -452,7 +453,14 @@
      if(both){push({count:3},'own');push({count:3},'enemy');return;}
      if(selfEnemy){push({selfEnemy:1},'both');return;}
      if(kind==='debuff'){
-      if((/自身/.test(sent)||(/自身/.test(sentence)&&!/敵/.test(sentence)))&&!/敵/.test(sent))push({selfOnly:1},'own');
+      /* 制御系は対象語が無い文節で前文節の味方対象を引き継がない。
+         啄木鳥「武勇が最も高い自軍単体が同対象へ…35%で威圧付与」で
+         威圧が味方（武田信玄）へ付与されていた（2026-12-27 J指摘）。
+         対象は直前の敵対象（同対象）へ倒す。 */
+      var isControl=/^(?:威圧|麻痺|混乱|封撃|無策|挑発|牽制|疲弊|撹乱|萎縮)付与/.test(label);
+      if(isControl&&!ally&&!/自身|友軍|自軍/.test(sent))
+       push(enemy||lastEnemy||{count:1},'enemy');
+      else if((/自身/.test(sent)||(/自身/.test(sentence)&&!/敵/.test(sentence)))&&!/敵/.test(sent))push({selfOnly:1},'own');
       else if(enemy||/敵|攻撃者/.test(sent))push(enemy||lastEnemy||{count:1},'enemy');
       else if(ally)push(ally,'own');
       else if(lastAlly&&!/敵/.test(sent))push(lastAlly,'own');

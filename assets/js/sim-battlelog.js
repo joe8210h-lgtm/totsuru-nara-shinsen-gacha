@@ -1726,8 +1726,10 @@
         var atkSide=x.dmgSide||x.side;
         if(e.side!==atkSide&&delta>0){
          dealt+=delta;
-         var actor=(x.side===atkSide)?member(atkSide,x.name,x.slotIdx)
-          :(state[atkSide]||[])[0];
+         /* 反撃行（side=攻撃者側・actorName=反撃実行者）は実行者へ帰属させる。
+            従来は大将へフォールバックし結果表の与ダメ帰属がずれていた（2026-12-27） */
+         var actor=member(atkSide,x.actorName||x.name,
+          x.actorName?undefined:x.slotIdx)||(state[atkSide]||[])[0];
          if(actor)actor.kills+=delta;
         }
        }else{

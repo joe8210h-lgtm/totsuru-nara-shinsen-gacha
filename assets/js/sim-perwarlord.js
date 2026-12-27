@@ -9,6 +9,21 @@
  function fmt(n){return Math.round(n).toLocaleString('en-US');}
  /* 武将固有の役回り（固有戦法・大将技・実運用優先）。編成内シェアの機械判定より優先する。 */
  var INTRINSIC_ROLE={'足利義輝':['制御・兵刃','fire'],'黒田官兵衛':['計略','fire'],'武田信玄':['兵刃・計略','fire'],'伊達政宗':['兵刃・計略','fire'],'立花誾千代':['兵刃','fire'],'豊臣秀吉':['回復','heal'],'柿崎景家':['兵刃','fire'],'真田昌幸':['計略・制御','fire'],'北条氏康':['耐久・支援','def'],'馬場信春':['耐久','def'],'ねね':['計略','fire'],'立花道雪':['兵刃・制御','fire'],'三好実休':['回復','heal'],'北条綱成':['兵刃・制御','fire'],'島津義久':['回復','heal'],'上杉謙信':['兵刃','fire'],'山本勘助':['計略・制御','fire'],'山県昌景':['兵刃','fire'],'毛利元就':['計略・制御','fire'],'徳川家康':['耐久・支援','def'],'明智光秀':['計略','fire'],'長宗我部元親':['支援','aux'],'本多忠勝':['兵刃・耐久','fire'],'今川義元':['兵刃・計略','fire'],'柴田勝家':['兵刃','fire'],'織田信長':['支援・回復','aux'],'宇佐美定満':['支援','aux'],'帰蝶':['支援・制御','ctrl'],'まつ':['耐久・支援','def'],'本願寺顕如':['計略・回復','fire'],'柳生宗厳':['兵刃・支援','fire'],'榊原康政':['兵刃','fire'],'内藤昌豊':['耐久・回復','heal'],'本多正信':['支援・回復','aux'],'上泉信綱':['兵刃・支援','fire'],'長宗我部国親':['計略','fire'],'福島正則':['兵刃','fire'],'高橋紹運':['兵刃・耐久','fire'],'お初':['支援・回復','aux'],'松永久秀':['計略','fire'],'太田資正':['兵刃','fire'],'長野業正':['計略・支援','fire'],'佐竹義重':['兵刃・支援','fire'],'島津貴久':['計略','fire'],'竹中半兵衛':['計略・支援','fire'],'伊達晴宗':['兵刃','fire'],'酒井忠次':['兵刃','fire'],'前田慶次':['兵刃・制御','fire'],'安宅冬康':['回復','heal'],'龍造寺隆信':['兵刃・耐久','fire'],'妻木熙子':['回復','heal'],'飯富虎昌':['兵刃・制御','fire'],'お江':['支援','aux'],'前田利家':['兵刃','fire'],'石川数正':['制御・回復','ctrl'],'成田甲斐':['兵刃','fire'],'佐々成政':['兵刃','fire'],'真柄直隆':['兵刃','fire'],'鈴木佐大夫':['兵刃・制御','fire'],'土居清良':['計略・支援','fire'],'寿桂尼':['耐久・支援','def'],'加藤清正':['兵刃','fire'],'浅井長政':['兵刃・制御','fire'],'お市':['回復','heal'],'大祝鶴':['兵刃','fire'],'小早川秀包':['兵刃','fire'],'十河一存':['兵刃・制御','fire'],'堀直政':['回復','heal'],'仙桃院':['兵刃・支援','aux'],'大内義隆':['支援','aux'],'毛利隆元':['回復','heal'],'松平信康':['支援','aux'],'高力清長':['支援','aux'],'吉岡妙林':['支援・制御','ctrl'],'宮部継潤':['計略','fire'],'相良義陽':['計略・支援','fire'],'原虎胤':['支援','aux'],'大久保長安':['兵刃・支援','aux'],'里見義堯':['計略','fire'],'佐久間信盛':['制御・回復','ctrl'],'種子島時尭':['計略','fire'],'蜂須賀小六':['兵刃・計略','fire'],'尼子晴久':['計略・制御','fire'],'岡部元信':['計略','fire'],'藤林正保':['兵刃','fire'],'小島弥太郎':['兵刃','fire'],'相馬盛胤':['兵刃','fire'],'朝倉義景':['支援','aux'],'斎藤義龍':['兵刃・制御','fire'],'安東愛季':['耐久・制御','ctrl'],'板垣信方':['計略・支援','fire'],'森可成':['兵刃','fire'],'甘粕景持':['兵刃','fire'],'瑞渓院':['支援','aux'],'加藤嘉明':['兵刃・回復','fire'],'津田算長':['計略・制御','fire'],'伊達輝宗':['制御','ctrl'],'一条信龍':['兵刃・耐久','def'],'諏訪姫':['支援','aux'],'可児才蔵':['兵刃','fire'],'陶晴賢':['兵刃','fire'],'稲葉一鉄':['制御','ctrl'],'浦上宗景':['計略','fire'],'明智秀満':['計略・支援','aux'],'荒木村重':['計略','fire'],'河田長親':['計略・支援','fire'],'千坂景親':['兵刃・耐久','def'],'樋口兼豊':['支援・制御','ctrl'],'南部晴政':['兵刃・制御','fire'],'甘利虎泰':['兵刃・支援','fire']};
+
+ /* 推奨ステ振り（総量50、2026-12-27 J指示）: サーバー側 api/_alloc.js が正本。
+    ログ側の基礎値・速度順・対象選定も同じ振り込みステータスで計算する。
+    従来は素ステータスのままだったため、武勇振り武将の通常・反撃表示が
+    系統的に低く、統率振り相手への表示もずれていた。 */
+ var ALLOC_TYPE={'知略':{'知略':50},'武勇':{'武勇':50},'統率':{'統率':50},
+  '速度＋武':{'速度':25,'武勇':25},'速度＋知':{'速度':25,'知略':25},
+  '武＋知':{'武勇':24,'知略':26},'統率＋魅力':{'統率':25,'魅力':25}};
+ var ALLOC_RECOMMENDED={"黒田官兵衛": "知略", "武田信玄": "知略", "伊達政宗": "武＋知", "立花誾千代": "武勇", "豊臣秀吉": "知略", "柿崎景家": "速度＋武", "真田昌幸": "知略", "北条氏康": "統率", "馬場信春": "統率", "ねね": "統率＋魅力", "立花道雪": "武勇", "三好実休": "知略", "北条綱成": "速度＋武", "島津義久": "知略", "上杉謙信": "武勇", "山本勘助": "速度＋知", "山県昌景": "武勇", "毛利元就": "知略", "徳川家康": "統率", "明智光秀": "知略", "長宗我部元親": "統率", "本多忠勝": "武勇", "今川義元": "統率", "柴田勝家": "速度＋武", "織田信長": "統率", "宇佐美定満": "知略", "帰蝶": "知略", "まつ": "知略", "本願寺顕如": "知略", "柳生宗厳": "武勇", "榊原康政": "速度＋武", "内藤昌豊": "知略", "本多正信": "知略", "上泉信綱": "武勇", "長宗我部国親": "知略", "福島正則": "武勇", "足利義輝": "武勇", "高橋紹運": "統率", "お初": "知略", "松永久秀": "知略", "太田資正": "武勇", "長野業正": "統率", "佐竹義重": "武勇", "島津貴久": "知略", "竹中半兵衛": "知略", "伊達晴宗": "速度＋武", "酒井忠次": "統率", "前田慶次": "武勇", "安宅冬康": "知略", "龍造寺隆信": "統率", "妻木熙子": "知略", "飯富虎昌": "速度＋武", "お江": "知略", "前田利家": "武勇", "石川数正": "知略", "成田甲斐": "武勇", "佐々成政": "武勇", "真柄直隆": "武勇", "鈴木佐大夫": "統率", "土居清良": "知略", "寿桂尼": "知略", "加藤清正": "武勇", "浅井長政": "速度＋武", "お市": "知略", "大祝鶴": "武勇", "小早川秀包": "武勇", "十河一存": "速度＋武", "堀直政": "知略", "仙桃院": "統率", "大内義隆": "統率", "毛利隆元": "知略", "松平信康": "武勇", "高力清長": "統率", "吉岡妙林": "知略", "宮部継潤": "知略", "相良義陽": "武勇", "原虎胤": "武勇", "大久保長安": "知略", "里見義堯": "知略", "佐久間信盛": "統率", "種子島時尭": "知略", "蜂須賀小六": "知略", "尼子晴久": "統率", "岡部元信": "知略", "藤林正保": "武勇", "小島弥太郎": "武勇", "相馬盛胤": "武勇", "朝倉義景": "知略", "斎藤義龍": "統率", "安東愛季": "統率", "板垣信方": "知略", "森可成": "武勇", "甘粕景持": "武勇", "瑞渓院": "知略", "加藤嘉明": "知略", "津田算長": "武勇", "伊達輝宗": "統率", "一条信龍": "武勇", "諏訪姫": "知略", "可児才蔵": "武勇", "陶晴賢": "武勇", "稲葉一鉄": "統率", "浦上宗景": "知略", "明智秀満": "知略", "荒木村重": "知略", "河田長親": "知略", "千坂景親": "統率", "樋口兼豊": "知略", "南部晴政": "武勇", "甘利虎泰": "武勇"};
+ function allocOfName(name){return ALLOC_TYPE[ALLOC_RECOMMENDED[name]]||{};}
+ function statsWithAlloc(b){
+  var a=allocOfName(b.name),out={};
+  Object.keys(b.stats||{}).forEach(function(k){out[k]=(b.stats[k]||0)+(a[k]||0);});
+  return out;
+ }
  function load(){
   if(senpoMap)return Promise.resolve(senpoMap);
   if(loading)return loading;
@@ -1266,12 +1281,12 @@
      if(t.kind!=='固有'){r.fire*=0.92;r.heal*=0.92;r.ctrl*=0.92;r.def*=0.92;r.dot*=0.92;r.support*=0.92;}
      return r;});
     var traitCount=(typeof window.__simUnlockedTraits==='function')?window.__simUnlockedTraits(b,s.totsu||0).length:0;
-    var baseFire=620+(b.stats['武勇']||0)*0.9; /* 通常攻撃分 */
+    var baseFire=620+(statsWithAlloc(b)['武勇']||0)*0.9; /* 通常攻撃分（推奨振り込み） */
     var agg={fire:baseFire,heal:0,ctrl:0,def:(b.stats['統率']||0)*0.55,dot:0,aux:0,support:0};
     raws.forEach(function(r){agg.fire+=r.fire;agg.heal+=r.heal;agg.ctrl+=r.ctrl;agg.def+=r.def;agg.dot+=r.dot;agg.aux+=r.aux;agg.support+=r.support;});
     agg.fire*=1+(s.totsu||0)*0.03;agg.heal*=1+(s.totsu||0)*0.03;agg.support*=1+(s.totsu||0)*0.03;
     return {x:x,tacs:raws,agg:agg,traitCount:traitCount,baseFire:baseFire,
-     speed:(b.stats['速度']||0)+(((s.alloc||{})['速度'])||0)};
+     speed:(statsWithAlloc(b)['速度']||0),stats:statsWithAlloc(b)};
    });
    var fireA=allocate(per.map(function(p){return p.agg.fire;}),ev.fire||0);
    var healA=allocate(per.map(function(p){return p.agg.heal;}),ev.healEff||ev.heal||0);
@@ -1342,7 +1357,8 @@
     var s=p.x.s,b=p.x.b;
     var weak=(per.length>1&&i===minIdx&&p.contrib<avg*0.78&&!p.roleFulfilled);
     var advice=[];
-    var allocTxt='（現在 統率+'+(((s.alloc||{})['統率'])||0)+' 武勇+'+(((s.alloc||{})['武勇'])||0)+' 知略+'+(((s.alloc||{})['知略'])||0)+' 速度+'+(((s.alloc||{})['速度'])||0)+'）';
+    var _ra=allocOfName(s.name);
+    var allocTxt='（推奨振り 統率+'+(_ra['統率']||0)+' 武勇+'+(_ra['武勇']||0)+' 知略+'+(_ra['知略']||0)+' 速度+'+(_ra['速度']||0)+'）';
     if(p.roleFulfilled&&p.roleKey==='heal'){
      advice.push(p.healStable?'回復量は知略・兵学・凸で伸ばす。':'回復戦法の追加か発動率補助で安定性を上げる。');
      if(rank[i]>1)advice.push('速度振りで先手に寄せる（現在'+rank[i]+'番手・速度'+p.speed+'）。');
@@ -1434,7 +1450,7 @@
       var agg={fire:620+(b.stats['武勇']||0)*0.9,heal:0,ctrl:0,def:(b.stats['統率']||0)*0.55,dot:0,support:0};
       raws.forEach(function(r){agg.fire+=r.fire;agg.heal+=r.heal;agg.ctrl+=r.ctrl;agg.def+=r.def;agg.dot+=r.dot;agg.support+=r.support;});
       agg.fire*=1+(sl.totsu||0)*0.03;agg.heal*=1+(sl.totsu||0)*0.03;
-      return {name:sl.name,totsu:sl.totsu||0,heishu:es.heishu||'',stats:b.stats,tacs:raws,agg:agg,baseFire:620+(b.stats['武勇']||0)*0.9};
+      return {name:sl.name,totsu:sl.totsu||0,heishu:es.heishu||'',stats:statsWithAlloc(b),tacs:raws,agg:agg,baseFire:620+(statsWithAlloc(b)['武勇']||0)*0.9};
      }).filter(Boolean);
      if(eraw.length){
       var ef=allocate(eraw.map(function(p){return p.agg.fire;}),out.enemyEv.fire||0);
@@ -1445,7 +1461,7 @@
     }
     window.__simBattleData={
      own:per.map(function(p,pi){return {name:p.x.s.name,slotIdx:p.x.i,totsu:p.x.s.totsu||0,heishu:st.heishu||'',role:p.role,ctrlResist:ctrlResistOf(p.x.s.name,p.x.s.totsu||0),
-      stats:p.x.b.stats,speed:p.speed,v:p.v,agg:p.agg,baseFire:p.baseFire,
+      stats:p.stats,speed:p.speed,v:p.v,agg:p.agg,baseFire:p.baseFire,
       tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0,healPct:t.healPct||0,dmgParts:t.dmgParts||null,dmgTargetMode:t.dmgTargetMode||null,dmgCondPct:t.dmgCondPct||0,dmgAttrShift:t.dmgAttrShift||null,dmgLeaderExtra:t.dmgLeaderExtra||null};})};}),
      enemy:enemyPer?enemyPer.map(function(p,pi){return {name:p.name,slotIdx:pi,totsu:p.totsu,heishu:p.heishu,stats:p.stats,ctrlResist:ctrlResistOf(p.name,p.totsu||0),
       v:p.v,agg:p.agg,baseFire:p.baseFire,

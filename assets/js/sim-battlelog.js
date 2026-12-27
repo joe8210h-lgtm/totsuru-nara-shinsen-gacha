@@ -1561,14 +1561,31 @@
          normalHits.push({attacker:x.name,attackerIdx:x.slotIdx,target:e.name});
        });
       });
-      /* 三河魂: 友軍が通常攻撃を受けたら攻撃者へ全属性低下（累計最大8回）、
-         大将自身が受けたら80%で武勇最高の友軍が援護 */
+      /* 三河魂: 友軍が通常攻撃を受けたら攻撃者へ全属性2.5%低下を付与
+         （累計最大8回＝合計20%低下、2026-12-27 J確認）。大将自身が
+         受けたら80%で武勇最高の友軍が援護。常時効果集約で2ターン目
+         以降は三河魂行自体が生成されず、付与が1ターン目で止まって
+         いた（実配信で累計1回のまま）。付与があるターンは行を補う。 */
       var mikawaHolder=defMembers.filter(function(m){
        return (m.tacs||[]).some(function(tc){return tc.name==='三河魂';});})[0];
       if(mikawaHolder){
        var mikawaLine=defLines.filter(function(x){
         return x.name===mikawaHolder.name&&x.what==='三河魂';})[0];
+       var mikawaAllyHit=normalHits.some(function(h){
+        return h.target!==mikawaHolder.name;});
+       var mikawaHolderHit=normalHits.some(function(h){
+        return h.target===mikawaHolder.name;});
+       if(!mikawaLine&&(mikawaAllyHit||mikawaHolderHit)){
+        mikawaLine={side:defLabel,name:mikawaHolder.name,
+         slotIdx:defMembers.indexOf(mikawaHolder),what:'三河魂',cls:'指揮',
+         fire:0,heal:0,rate:100,tgFire:1,tgHeal:1,
+         speed:(mikawaHolder.stats||{})['速度']||0,
+         effSpeed:(mikawaHolder.stats||{})['速度']||0,
+         effects:[],dmgTroops:0,healTroops:0,seq:seq++};
+        defLines.push(mikawaLine);
+       }
        if(mikawaLine&&!mikawaLine.afterEnd){
+        mikawaLine.effects=mikawaLine.effects||[];
         var seenAtk={};
         normalHits.forEach(function(h){
          if(h.target===mikawaHolder.name||seenAtk[h.attacker])return;
@@ -1577,7 +1594,8 @@
          var cnt=Math.min(8,(applyTroops._mikawa[key]||0)+1);
          applyTroops._mikawa[key]=cnt;
          mikawaLine.effects.push({kind:'debuff',side:atkLabel,name:h.attacker,
-          text:'全属性2.5%低下（累計'+cnt+'回）',tactic:'三河魂',grantSide:defLabel});
+          text:'全属性'+(2.5*cnt)+'%低下（累計'+cnt+'回）',
+          tactic:'三河魂',grantSide:defLabel,grantTurn:t});
         });
         var holderHit=normalHits.some(function(h){return h.target===mikawaHolder.name;});
         var holderIdx=defMembers.indexOf(mikawaHolder);

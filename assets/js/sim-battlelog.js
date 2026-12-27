@@ -726,6 +726,12 @@
      function synthBuffRows(x){
       (x.effectSpec||[]).forEach(function(sp){
        if(sp.staticSupport)return;
+       /* 制御付与行は annotateEffects が付与対象・持続・行動停止と
+          一体で生成する正本。ここで合成すると、付与行だけ表示され
+          制御停止が伴わない（無策・威圧付与後に行動する）表示になる
+          （2026-12-27 J指摘・総当たり監査 control_violation） */
+       if(sp.kind==='debuff'
+        &&/^(無策|封撃|麻痺|威圧|混乱|挑発|牽制|疲弊|通常攻撃不可|能動発動阻止)/.test(sp.label||''))return;
        var poolNames=(sp.targetSide==='enemy'
         ?(sd.label==='自軍'?data.enemy:data.own)
         :(sd.label==='自軍'?data.own:data.enemy))||[];
@@ -3212,6 +3218,19 @@
         targets=[assaultTargetMap[ownLabel+'|'+x.name+'|'+t]];
        }else if(/突撃/.test(tacType(x.cls))&&!pcfg.isOwn&&assaultTarget){
         targets=[assaultTarget];
+       }else if(sp.kind==='debuff'&&!pcfg.isOwn
+        &&/^(無策|封撃|麻痺|威圧|混乱|挑発|牽制|疲弊|通常攻撃不可|能動発動阻止)/.test(sp.label)
+        &&(x.effects||[]).some(function(e){return e.kind==='loss'
+          &&pcfg.pool.some(function(m){return m.name===e.name;});})){
+        /* 制御付与は同発動のダメージ対象へ付く（啄木鳥の威圧等）。
+           対象を独立抽選すると、付与行の対象とダメージ対象・制御停止
+           対象がずれ、付与された武将がそのまま行動する表示になる
+           （2026-12-27総当たり監査 control_violation 検出） */
+        targets=[];
+        (x.effects||[]).forEach(function(e){
+         if(e.kind==='loss'&&targets.indexOf(e.name)<0
+          &&pcfg.pool.some(function(m){return m.name===e.name;}))targets.push(e.name);});
+        targets=targets.slice(0,sp.count||1);
        }else targets=pcfg.selfOnly?[x.name]:targetsIn(pcfg.pool,pcfg.isOwn);
        if(/突撃/.test(tacType(x.cls))&&!pcfg.isOwn&&targets.length)
         assaultTarget=targets[0];
@@ -3387,19 +3406,24 @@
            ?'挑発の効果：通常攻撃の対象が['+x.name+']へ集中する'
            :stateName?STATE_EFFECT_TEXT[stateName]
            :text.replace(/付与.*$/,'')+'継続中';
-          /* 封撃は止める通常攻撃の回数で数える: 付与ターン内に
-             付与者より遅い対象の通常攻撃を止めた分は持続1回分として
-             数え、翌ターン以降は残り回数だけ有効にする
-             （従来は付与ターン＋持続ターンで1回多く止めていた） */
+          /* 制御（無策・封撃・麻痺・威圧・混乱）は止める行動の回数で
+             数える: 付与ターン内に付与者より遅い対象の行動を止めた分は
+             持続1回分として数え、翌ターン以降は残り回数だけ有効にする
+             （従来は封撃以外、付与ターン＋持続ターンで1回多く止めていた。
+             2026-12-27 J指摘: 無策付与後に能動発動）。
+             同ターン分は noStateRow の pending で保持し、速度判定
+             （付与者より遅い対象のみ）で効かせる。durLeft=0 でも
+             同ターン判定が消えないよう必ず積む。 */
+          var isCtrlState=/^(無策|封撃|麻痺|威圧|混乱)$/.test(stateName||'');
           var durLeft=dur;
-          if(stateName==='封撃'){
+          if(isCtrlState){
            var tgtMem=pcfg.pool.filter(function(m){return m.name===n;})[0];
            var tgtSpeed=tgtMem&&tgtMem.stats?(tgtMem.stats['速度']||0):0;
            if((x.speed||0)>tgtSpeed)durLeft=Math.max(0,dur-1);
+           pendingState.push({turn:t,side:pcfg.label,name:n,
+            text:effText,state:stateName,kind:'debuff',grantTurn:t,grantLine:x,
+            grantSide:ownLabel,item:stateName,noStateRow:true});
           }
-          if(stateName==='封撃')pendingState.push({turn:t,side:pcfg.label,name:n,
-           text:effText,state:'封撃',kind:'debuff',grantTurn:t,grantLine:x,
-           grantSide:ownLabel,item:'封撃',noStateRow:true});
           for(var dd=1;dd<=durLeft;dd++){
            if(t+dd<8)pendingState.push({turn:t+dd,side:pcfg.label,name:n,text:effText,state:stateName||'',kind:'debuff',grantTurn:t,grantLine:x,grantSide:ownLabel,
             item:stateName||text.replace(/付与.*$/,'').replace(/（.*?）/g,'')});
@@ -3427,13 +3451,29 @@
      「複数弱体から一部をランダムに消す」期待値と一致させている。 */
   purifyEvents.sort(function(a,b){return a.turn-b.turn;});
   purifyEvents.forEach(function(ev){
+   /* 浄化は行動順序で判定する: 同ターンに浄化者より遅い付与者が
+      後から付けた弱体まで遡って解除しない（2026-12-27 J指摘:
+      無策付与後に能動発動。回天転運が同ターン後付与の無策を
+      速度順序を無視して消し、付与行だけ残っていた） */
+   var grantBeforePurify=function(p){
+    return p.grantTurn<ev.turn
+     ||(p.grantTurn===ev.turn&&p.grantLine&&ev.grantLine
+      &&(p.grantLine.speed||0)>(ev.grantLine.speed||0));};
    var cand={};
    pendingState.forEach(function(p){
     if(p.kind!=='debuff'||p.side!==ev.side||p.name!==ev.name||!p.item)return;
     if(ev.insight){
      if(p.grantTurn>=(ev.permanent?ev.turn:ev.turn+1)&&p.grantTurn<=ev.endTurn)cand[p.item]=true;
-    }else if(p.turn>=ev.turn&&p.grantTurn<=ev.turn)cand[p.item]=true;
+    }else if(p.turn>=ev.turn&&grantBeforePurify(p))cand[p.item]=true;
    });
+   /* 自分を止める制御は自分の能動浄化で解除できない（威圧・麻痺中は
+      行動不能、無策中は能動発動不可。回天転運が威圧を消して発動する
+      表示の是正） */
+   if(!ev.insight&&ev.grantLine&&ev.name===ev.grantLine.name){
+    var pType=tacType(ev.grantLine.cls);
+    ['麻痺','威圧'].forEach(function(st){delete cand[st];});
+    if(/能動/.test(pType))delete cand['無策'];
+   }
    var items=Object.keys(cand).sort(function(a,b){
     return hash01(ev.seed+'|'+b)-hash01(ev.seed+'|'+a);});
    var chosen=ev.insight?items:items.slice(0,ev.count);
@@ -3442,7 +3482,7 @@
      return !(p.kind==='debuff'&&p.side===ev.side&&p.name===ev.name
       &&chosen.indexOf(p.item)>=0
       &&(ev.insight?(p.grantTurn>=(ev.permanent?ev.turn:ev.turn+1)&&p.grantTurn<=ev.endTurn)
-                   :(p.turn>=ev.turn&&p.grantTurn<=ev.turn)));});
+                   :(p.turn>=ev.turn&&grantBeforePurify(p))));});
     if(!ev.insight)ev.row.text=ev.row.text.replace(/弱体\d+個浄化/,'弱体'+chosen.length+'個浄化');
     ev.row.text+='（'+(ev.insight?'無効化：':'')+chosen.join('・')+'）';
    }else if(!ev.insight){
@@ -3459,7 +3499,9 @@
   for(var iter=0;iter<4;iter++){
    var blocked={};
    pendingState.forEach(function(p){
-    if(!p.state)return;
+    /* 同ターン分（noStateRow）は速度判定でのみ効かせる。blocked mapへ
+       入れると、付与者より速く行動済みの対象まで遡って止めてしまう */
+    if(!p.state||p.noStateRow)return;
     var key=p.turn+'|'+p.side+'|'+p.name;
     (blocked[key]=blocked[key]||{})[p.state]=true;
    });
@@ -3623,7 +3665,8 @@
      if(x.what!=='通常攻撃')return;
      var active=provokes.filter(function(pr){
       if(pr.targetSide!==sideLabel||pr.target!==x.name)return false;
-      var on=(t>pr.gt&&t<=pr.gt+pr.dur)
+      /* 付与ターン内に止めた分は持続1回分として数える（制御と同文法） */
+      var on=(t>pr.gt&&t<=pr.gt+pr.dur-(pr.grantSpeed>(x.speed||0)?1:0))
        ||(t===pr.gt&&pr.grantSpeed>(x.speed||0));
       if(!on)return false;
       return !purifies.some(function(pu){

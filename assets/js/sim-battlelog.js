@@ -1973,7 +1973,9 @@
         speed:(atkMember2.stats||{})['速度']||0,effSpeed:(atkMember2.stats||{})['速度']||0,
         effects:[{kind:'loss',side:atkLabel,name:job.attacker,
          delta:aDelta,remain:tm2.remain,
-         subLabel:'['+job.actorName+']の反撃による突撃'}],
+         subLabel:'['+job.actorName+']の反撃による突撃（'
+          +(job.tc.dmgKind==='計略'?'計略':'兵刃')
+          +(job.tc.dmgPct||160)+'%）'}],
         dmgTroops:aDelta,healTroops:0,seq:seq++,extraLine:'counterAssault',
         _phase:37,dmgSide:defLabel});
        /* 反撃時突撃が発動したターンは通常の突撃不発行を隠し二重判定を解消 */
@@ -2353,18 +2355,17 @@
    var healScale=p.agg&&p.agg.heal? p.v.heal/p.agg.heal:0;
    var base=(p.baseFire||0)*fireScale;
    /* 受動・発動率100%の常時連撃（東国無双の麗）は毎ターン通常攻撃2回。
-      戦法寄与として配分された追加1回分を2回目の通常攻撃へ移し、
-      合計火力を変えずに行数だけ実仕様へ合わせる（2026-12-22 J指示）。 */
+      通常攻撃イベントは1件だけ生成し、rengeki フラグで描画側が
+      1回目＋連撃（2回目）へ分割する。イベントを2件生成すると
+      各イベントがさらに分割され1ターン4回表示になる
+      （2026-12-27 総当たり＋ミラー監査で確定）。 */
    var permRen=(p.tacs||[]).filter(function(tc){
     return tc.rate>=100&&/受動/.test(tc.cls||'')
      &&(tc.effectSpec||tc.supportSpec||[]).some(function(sp){
       return /連撃2回付与（戦闘中）/.test(sp.label||'');});})[0];
    var normalFire=base+(permRen?(permRen.fire||0)*fireScale:0);
-   var normalCount=permRen?2:1;
    for(var t=0;t<8;t++){
-    for(var na=0;na<normalCount;na++){
-     if(normalFire>10)turns[t].push({side:side,name:p.name,slotIdx:pIdx,what:'通常攻撃',cls:'',fire:normalFire/8/normalCount,heal:0,rate:100,tgFire:1,tgHeal:1,speed:(p.stats||{})['速度']||0,effSpeed:(p.stats||{})['速度']||0,rengeki:!!permRen,rengekiTactic:permRen?permRen.name:null});
-    }
+    if(normalFire>10)turns[t].push({side:side,name:p.name,slotIdx:pIdx,what:'通常攻撃',cls:'',fire:normalFire/8,heal:0,rate:100,tgFire:1,tgHeal:1,speed:(p.stats||{})['速度']||0,effSpeed:(p.stats||{})['速度']||0,rengeki:!!permRen,rengekiTactic:permRen?permRen.name:null});
    }
    (p.tacs||[]).forEach(function(tc){
     var prep=Math.min(7,tc.prep||0),w=[],sum=0;

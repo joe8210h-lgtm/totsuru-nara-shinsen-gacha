@@ -612,6 +612,26 @@
       var cap=normalCapFor(sd.label,x,actor0?actor0.remain:START_TROOPS);
       if(x.what==='通常攻撃')
        return cap*0.9*(x.rengeki?1.94:1);
+      if(x.dmgParts&&x.dmgParts.length){
+       /* 兵刃＋計略同時戦法: 部品ごとに基礎値を分離して合算する。
+          兵刃=武勇vs統率（cap）、計略=知略vs知略。従来は最大率1部品分
+          しか計上されず、海道一563（1射分水準）の過小表示になっていた。 */
+       var atkList2=(sd.label==='自軍'?data.own:data.enemy)||[];
+       var foeList2=(sd.label==='自軍'?data.enemy:data.own)||[];
+       var atk2=atkList2[x.slotIdx]||atkList2.filter(function(q){return q.name===x.name;})[0]||{};
+       var foeChi=foeList2.length?foeList2.reduce(function(a,q){
+        return a+(((q.stats||{})['知略'])||175);},0)/foeList2.length:175;
+       var troops2=actor0?actor0.remain:START_TROOPS;
+       var troopTerm2=(0.037*troops2+175)*Math.pow(Math.min(1,troops2/START_TROOPS),0.22);
+       var stratCap=Math.max(150,1.37*(((atk2.stats||{})['知略']||150)-foeChi)+troopTerm2);
+       var parts2=x.dmgParts.slice();
+       if(x.dmgLeaderExtra&&t>=x.dmgLeaderExtra.fromTurn)
+        parts2=parts2.concat(x.dmgLeaderExtra.parts);
+       x._mixedWeights=parts2.map(function(pt){
+        return (pt.kind==='計略'?stratCap:cap)*0.87*pt.pct/100;});
+       x._mixedParts=parts2;
+       return x._mixedWeights.reduce(function(a,v){return a+v;},0);
+      }
       var pct=x.dmgPct>0?x.dmgPct:160;
       var ren=(x.effectSpec||[]).filter(function(sp){
        return /^連動攻撃/.test(sp.label||'');})[0];
@@ -623,11 +643,7 @@
         return e.kind==='debuff'&&/(計略|兵刃)ダメージ\d+%/.test(e.text||'');}).length;
        if(dn)targets=dn;
       }
-      /* 複数段突撃は段数分を水準へ入れる（海道一: 射撃2回・各134%なのに
-         1射分の563に合算されていた 2026-12-27 J指摘。乱世の華: 兵刃158%＋
-         計略158%の2段）。分布は不変で表示配分のみ。 */
-      var hits=['海道一','乱世の華','戦々恐々','岐阜侍従'].indexOf(x.what)>=0?2:1;
-      return cap*0.87*pct/100*targets*hits; /* 154%全体のper対象が通常攻撃と同水準になる0.6係数の是正（2026-12-26） */
+      return cap*0.87*pct/100*targets; /* 154%全体のper対象が通常攻撃と同水準になる0.6係数の是正（2026-12-26） */
      }
      function synthBuffRows(x){
       (x.effectSpec||[]).forEach(function(sp){
@@ -753,10 +769,30 @@
      fireLines.forEach(function(x){
       if(x.what==='通常攻撃')return;
       var foeMembers=(sd.label==='自軍'?data.enemy:data.own)||[];
-      if(x.what==='海道一'){
-       /* 射撃2回はそれぞれランダムな敵単体。通常攻撃対象へ固定しない
-          （2026-12-27 J指摘）。対象は兵損反映時に射ごとに独立抽選する。 */
-       x._dmgTargets=[];
+      if(x.dmgParts&&x.dmgParts.length){
+       /* 部品ごとの対象選定（正本ルール targetMode）。突撃でも通常攻撃
+          対象へ固定しない（海道一・乱世の華は仕様どおり部品別対象）。 */
+       var aliveIdx=sd.foe.map(function(m,i){return i;})
+        .filter(function(i){return sd.foe[i].remain>0;});
+       if(!aliveIdx.length)aliveIdx=[0];
+       var baseIdx=(normalTargetByActor[x.name]||[aliveIdx[0]])[0];
+       var parts3=x._mixedParts||x.dmgParts;
+       x._partTargets=parts3.map(function(pt,pi){
+        if(x.dmgTargetMode==='random'){
+         var cand=aliveIdx.slice().sort(function(a,b){
+          return hash01(sd.label+'|mixed|'+x.name+'|'+x.what+'|'+t+'|'+pi+'|'+b)
+           -hash01(sd.label+'|mixed|'+x.name+'|'+x.what+'|'+t+'|'+pi+'|'+a);});
+         return cand[0];
+        }
+        if(x.dmgTargetMode==='minStat'&&pt.stat){
+         return aliveIdx.slice().sort(function(a,b){
+          var sa=((foeMembers[a]||{}).stats||{})[pt.stat]||175;
+          var sb=((foeMembers[b]||{}).stats||{})[pt.stat]||175;
+          return sa-sb;})[0];
+        }
+        return baseIdx; /* same / ally は同対象 */
+       });
+       x._dmgTargets=x._partTargets.slice();
       }else if(/突撃/.test(tacType(x.cls))&&normalTargetByActor[x.name]){
        x._dmgTargets=normalTargetByActor[x.name].slice();
       }else if(x.extraLine==='rendou'){
@@ -1063,39 +1099,72 @@
      }
      var actor=memberOf(sd.mine,x);
      if(actor&&actor.remain<=0){x.dead=true;x.inactive=true;return;}
-     if(['海道一','乱世の華','戦々恐々','岐阜侍従'].indexOf(x.what)>=0){
-      /* 複数段突撃を段ごとに分離表示する。海道一は射撃2回・対象独立抽選、
-         乱世の華は同一対象へ兵刃→計略の2段（2026-12-27 J指摘）。 */
-      var mhLabels=x.what==='海道一'
-       ?['射撃1・兵刃134%','射撃2・計略134%（知略依存）']
-       :x.what==='乱世の華'?['兵刃158%','計略158%（知略依存）']
-       :x.what==='戦々恐々'?['兵刃166%','計略166%（知略依存）']
-       :['兵刃148%','計略148%（知略依存）'];
-      var mhFirst=Math.round(x._dmgTotal/2);
-      [mhFirst,x._dmgTotal-mhFirst].forEach(function(amt,hi){
-       if(amt<1)return;
-       var cand=sd.foe.map(function(m,i){return i;})
-        .filter(function(i){return sd.foe[i].remain>0;});
-       if(!cand.length)return;
-       var mi=(x.what!=='海道一'&&(x._dmgTargets||[]).length
-        &&sd.foe[x._dmgTargets[0]]&&sd.foe[x._dmgTargets[0]].remain>0)
-        ?x._dmgTargets[0]
-        :cand[Math.floor(hash01(sd.label+'|multihit|'+x.name+'|'+x.what+'|'+t+'|'+hi)*cand.length)];
-       var mm=sd.foe[mi],dd=Math.min(amt,mm.remain);
-       if(dd<1)return;
-       mm.remain-=dd;mm.taken+=dd;x.dmgTroops+=dd;
-       x.effects.push({kind:'loss',side:sd.foeLabel,name:mm.name,delta:dd,
-        remain:mm.remain,subLabel:mhLabels[hi]});
+     if(x.dmgParts&&x.dmgParts.length){
+      /* 兵刃＋計略同時戦法: 部品ごとに1行ずつ兵損を出す。鉄壁・回避も
+         部品ごとに判定し、無効化分は他部品へ移さない（種別分離）。
+         岐阜侍従は武勇>対象統率かつ知略>対象知略で率170%へ置換する。 */
+      var mParts=x._mixedParts||x.dmgParts;
+      var mWeights=(x._mixedWeights&&x._mixedWeights.length===mParts.length)
+       ?x._mixedWeights.slice():mParts.map(function(pt){return pt.pct;});
+      var atkList3=(sd.label==='自軍'?data.own:data.enemy)||[];
+      var foeList3=(sd.label==='自軍'?data.enemy:data.own)||[];
+      var atk3=atkList3[x.slotIdx]||{};
+      mParts.forEach(function(pt,pi){
+       var ti=(x._partTargets||[])[pi];
+       if(ti==null||!sd.foe[ti]||sd.foe[ti].remain<=0){
+        var alive3=sd.foe.map(function(m,i){return i;})
+         .filter(function(i){return sd.foe[i].remain>0;});
+        if(!alive3.length)return; ti=alive3[0];
+       }
+       var pctShow=pt.pct;
+       if(x.dmgCondPct){
+        var foeSt=((foeList3[ti]||{}).stats||{});
+        if(((atk3.stats||{})['武勇']||0)>(foeSt['統率']||175)
+         &&((atk3.stats||{})['知略']||0)>(foeSt['知略']||175)){
+         pctShow=x.dmgCondPct;
+         mWeights[pi]*=x.dmgCondPct/pt.pct;
+        }
+       }
+       pt._pctShow=pctShow;
       });
-      if(x.what==='海道一'){
-       /* 射撃後に統率6%低下し、その分武勇・知略上昇（最大8回・解除不可）。
-          累積回数を属性変動行で表示する。 */
+      var mAlloc=allocInt(x._dmgTotal,mWeights);
+      mParts.forEach(function(pt,pi){
+       var ti=(x._partTargets||[])[pi];
+       if(ti==null||!sd.foe[ti])return;
+       var m=sd.foe[ti];
+       var sub=pt.kind+'ダメージ'+(pt._pctShow||pt.pct)+'%'
+        +(pt.actor==='allyMaxBuyou'?'（連動攻撃・武勇最高の味方）':'');
+       var tkey2=sd.foeLabel+'|'+m.name;
+       var tlist2=(teppekiCharges[tkey2]||[])
+        .filter(function(c){return c.left>0&&t<=c.until;});
+       if(tlist2.length&&hash01('teppeki|'+tkey2+'|'+t+'|'+x.name+'|'+x.what+'|'+pi+'|'+m.taken)>=tlist2[0].prob){
+        x._teppekiFail={name:m.name,tactic:tlist2[0].tactic,before:tlist2[0].left};
+        tlist2.forEach(function(c){c.left=0;});
+       }else if(tlist2.length){
+        var ch2=tlist2[0],before2=ch2.left;ch2.left--;
+        x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:0,
+         remain:m.remain,subLabel:sub,
+         teppeki:{tactic:ch2.tactic,before:before2,left:ch2.left}});
+        return;
+       }
+       var delta=Math.min(mAlloc[pi],m.remain);
+       if(delta<1&&mAlloc[pi]>=1&&m.remain>0)delta=1;
+       if(delta<1)return;
+       m.remain-=delta;m.taken+=delta;x.dmgTroops+=delta;
+       if(sd._takenQuota)sd._takenQuota[ti]=Math.max(0,sd._takenQuota[ti]-delta);
+       x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:delta,
+        remain:m.remain,subLabel:sub,branchLabel:null,
+        teppekiFail:(x._teppekiFail&&x._teppekiFail.name===m.name)?x._teppekiFail:null});
+      });
+      /* 海道一の属性変動: 射撃ごとに統率-6%分を武勇・知略へ（最大8回）。
+         累積回数は発動ターン数で近似し、表示行として残す。 */
+      if(x.dmgAttrShift){
        applyTroops._kaido=applyTroops._kaido||{};
-       var kk=sd.label+'|'+x.name;
-       var kc=Math.min(8,(applyTroops._kaido[kk]||0)+1);
-       applyTroops._kaido[kk]=kc;
+       var kk2=sd.label+'|'+x.name;
+       applyTroops._kaido[kk2]=(applyTroops._kaido[kk2]||0)+1;
+       var stacks=Math.min(x.dmgAttrShift.max,applyTroops._kaido[kk2]*x.dmgParts.length);
        x.effects.push({kind:'buff',side:sd.label,name:x.name,
-        text:'統率6%低下・武勇/知略上昇（累積'+kc+'回・最大8回）',
+        text:'統率'+(x.dmgAttrShift.pct*stacks)+'%低下・武勇/知略同量上昇（累積'+stacks+'回）',
         tactic:x.what,grantSide:sd.label,grantTurn:t});
       }
       if(actor)actor.kills+=x.dmgTroops;
@@ -1942,7 +2011,7 @@
       :staticOnly?(t3===0||specNow)
       :(f>5||h>5||(tc.ctrl||0)>5||(tc.support||0)>5||(tc.def||0)>5||specNow||isActiveTac(tc.cls))){
       var renSpec=specs.filter(function(sp){return /^連動攻撃/.test(sp.label||'');})[0];
-      turns[t3].push({side:side,name:p.name,slotIdx:pIdx,what:tc.name,cls:tc.cls||'',fire:f,heal:h,ctrl:tc.ctrl||0,def:tc.def||0,support:tc.support||0,effectSpec:specs,supportSpec:specs,rate:tc.rate||0,tgFire:renSpec?(renSpec.count||2):(tc.tgFire||1),tgHeal:tc.tgHeal||1,tgPick:tc.tgPick||'',tgHealSelf:tc.tgHealSelf||0,tgHealExcludeSelf:tc.tgHealExcludeSelf||0,conditional:!!tc.conditional,counterOnly:!!tc.counterOnly,dmgPct:tc.dmgPct||0,healPct:tc.healPct||0,cooldown:tc.cooldown||0,speed:(p.stats||{})['速度']||0,effSpeed:(p.stats||{})['速度']||0,actBoost:actBoost,
+      turns[t3].push({side:side,name:p.name,slotIdx:pIdx,what:tc.name,cls:tc.cls||'',fire:f,heal:h,ctrl:tc.ctrl||0,def:tc.def||0,support:tc.support||0,effectSpec:specs,supportSpec:specs,rate:tc.rate||0,tgFire:renSpec?(renSpec.count||2):(tc.tgFire||1),tgHeal:tc.tgHeal||1,tgPick:tc.tgPick||'',tgHealSelf:tc.tgHealSelf||0,tgHealExcludeSelf:tc.tgHealExcludeSelf||0,conditional:!!tc.conditional,counterOnly:!!tc.counterOnly,dmgPct:tc.dmgPct||0,healPct:tc.healPct||0,dmgParts:tc.dmgParts||null,dmgTargetMode:tc.dmgTargetMode||null,dmgCondPct:tc.dmgCondPct||0,dmgAttrShift:tc.dmgAttrShift||null,dmgLeaderExtra:tc.dmgLeaderExtra||null,cooldown:tc.cooldown||0,speed:(p.stats||{})['速度']||0,effSpeed:(p.stats||{})['速度']||0,actBoost:actBoost,
        prep:prep,prepCompleted:seq[t3]==='on'&&t3>0&&seq[t3-1]==='prep',cooldownPhase:seq[t3]==='cooldown',rateUpLines:(rateBoostSrc[p.name+'|'+tc.name]||[]).slice(),
        inactive:seq[t3]!=='on'});
      }

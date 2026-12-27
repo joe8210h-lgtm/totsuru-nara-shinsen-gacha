@@ -158,7 +158,7 @@
   '破天の轟':'火傷','一切皆空':'一揆','上州の黄斑':'消沈',
   '梅雪縦横':'水攻め','武者の覚え':'潰走','攻めの三左':'潰走',
   '満ちゆく月':'潰走','回山倒海':'潰走','五龍城忠弓':'潰走'};
- function dotSourceLabel(attackerMembers,targetName,foeLines){
+ function dotSourceLabel(attackerMembers,targetName,foeLines,seedIdx){
   var states=[];
   (foeLines||[]).forEach(function(x){
    if(!x||!x.stateEffect||x.name!==targetName)return;
@@ -170,7 +170,7 @@
     if(m&&states.indexOf(m[1])<0)states.push(m[1]);
    });
   });
-  if(states.length)return states.join('・')+'による継続ダメージ';
+  if(states.length)return states[(seedIdx||0)%states.length]+'による継続ダメージ';
   var sources=[];
   (attackerMembers||[]).forEach(function(m){
    (m.tacs||[]).forEach(function(tc){
@@ -184,7 +184,14 @@
     if(src&&sources.indexOf(src)<0)sources.push(src);
    });
   });
-  if(sources.length)return sources.join('・')+'による継続ダメージ';
+  /* 付与状態が特定できない代表過程でも、全状態を並べた汎用名にしない。
+     対象ごとに継続中の状態を1つ選び、発生源を単一状態で示す
+     （2026-12-27 J指摘）。総量・分布は変えない。 */
+  if(sources.length){
+   var flat=[];
+   sources.forEach(function(src){src.split('・').forEach(function(st){
+    if(flat.indexOf(st)<0)flat.push(st);});});
+   return flat[(seedIdx||0)%flat.length]+'による継続ダメージ';}
   return '付与済み継続状態による継続ダメージ';
  }
  /* DOT_SOURCE_END */
@@ -836,8 +843,8 @@
        if(credit)credit.kills+=delta;
       });
      }
-     applyTaken(sd.dotTaken,function(m){
-      return dotSourceLabel(sd.label==='自軍'?data.own:data.enemy,m.name,foeTurns);
+     applyTaken(sd.dotTaken,function(m,i){
+      return dotSourceLabel(sd.label==='自軍'?data.own:data.enemy,m.name,foeTurns,i+t);
      },'',999,'dot',true);
      applyTaken(sd.counterTaken,'剣圧（反撃）','指揮',500,'counter',true);
      sd._planGun=function(){
@@ -1661,7 +1668,11 @@
      だけ出て判定は基礎35%のままで、表示と判定が食い違っていた
      （2026-12-27 J指摘）。tc.rateは基礎値のまま残し、判定専用の
      実効発動率を別に持つ（合算表示の二重加算防止）。 */
-  var rateBoost={};
+  var rateBoost={},rateBoostSrc={};
+  function addRateBoost(k,src,up){rateBoost[k]=(rateBoost[k]||0)+up;
+   rateBoostSrc[k]=rateBoostSrc[k]||[];
+   var ex=rateBoostSrc[k].filter(function(r){return r.src===src;})[0];
+   if(ex)ex.up+=up;else rateBoostSrc[k].push({src:src,up:up});}
   (list||[]).forEach(function(holder){
    (holder.tacs||[]).forEach(function(src){
     if(src.invalid||src.dupInvalid)return;
@@ -1674,7 +1685,7 @@
         firstActive=tc;firstHolder=m.name;}});});
      if(firstActive){
       var fk=firstHolder+'|'+firstActive.name;
-      rateBoost[fk]=(rateBoost[fk]||0)+((firstActive.prep||0)>0?12:8);}
+      addRateBoost(fk,'甲斐弓騎兵',(firstActive.prep||0)>0?12:8);}
      return;
     }
     (src.effectSpec||src.supportSpec||[]).forEach(function(sp){
@@ -1694,7 +1705,7 @@
       else ok=isActiveTac(tc.cls);
       if(!ok)return;
       var k=holder.name+'|'+tc.name;
-      rateBoost[k]=(rateBoost[k]||0)+parseFloat(rm[1]);
+      addRateBoost(k,src.name,parseFloat(rm[1]));
      });
     });
    });
@@ -1746,7 +1757,7 @@
     }
     if(!sum)return;
     for(var t3=0;t3<8;t3++){
-     if(seq[t3]==='prep'){turns[t3].push({side:side,name:p.name,slotIdx:pIdx,what:tc.name,cls:tc.cls||'',fire:0,heal:0,rate:tc.rate||0,tgFire:tc.tgFire||1,tgHeal:tc.tgHeal||1,speed:(p.stats||{})['速度']||0,prepPhase:true});continue;}
+     if(seq[t3]==='prep'){turns[t3].push({side:side,name:p.name,slotIdx:pIdx,what:tc.name,cls:tc.cls||'',fire:0,heal:0,rate:tc.rate||0,rateUpLines:(rateBoostSrc[p.name+'|'+tc.name]||[]).slice(),tgFire:tc.tgFire||1,tgHeal:tc.tgHeal||1,speed:(p.stats||{})['速度']||0,prepPhase:true});continue;}
      if(!w[t3]&&seq[t3]!=='cooldown')continue;
      /* 剣圧（公方之太刀）は付与のみで即時ダメージが無いため、
         義輝ブロックへ兵損配分を付けない。反撃は敵の通常攻撃時の
@@ -1788,7 +1799,7 @@
       :(f>5||h>5||(tc.ctrl||0)>5||(tc.support||0)>5||(tc.def||0)>5||specNow||isActiveTac(tc.cls))){
       var renSpec=specs.filter(function(sp){return /^連動攻撃/.test(sp.label||'');})[0];
       turns[t3].push({side:side,name:p.name,slotIdx:pIdx,what:tc.name,cls:tc.cls||'',fire:f,heal:h,ctrl:tc.ctrl||0,def:tc.def||0,support:tc.support||0,effectSpec:specs,supportSpec:specs,rate:tc.rate||0,tgFire:renSpec?(renSpec.count||2):(tc.tgFire||1),tgHeal:tc.tgHeal||1,tgPick:tc.tgPick||'',tgHealSelf:tc.tgHealSelf||0,tgHealExcludeSelf:tc.tgHealExcludeSelf||0,conditional:!!tc.conditional,counterOnly:!!tc.counterOnly,dmgPct:tc.dmgPct||0,healPct:tc.healPct||0,cooldown:tc.cooldown||0,speed:(p.stats||{})['速度']||0,effSpeed:(p.stats||{})['速度']||0,actBoost:actBoost,
-       cooldownPhase:seq[t3]==='cooldown',
+       cooldownPhase:seq[t3]==='cooldown',rateUpLines:(rateBoostSrc[p.name+'|'+tc.name]||[]).slice(),
        inactive:seq[t3]!=='on'});
      }
     }
@@ -1837,7 +1848,8 @@
     &&(e.kind==='buff'||e.kind==='debuff');}
   function rowVisible(x){
    if(x.afterEnd||x.dead)return false;
-   if(x.inactive&&!x.blockedBy&&/(能動|突撃)/.test(tacType(x.cls)))return false;
+   if(x.inactive&&!x.blockedBy&&/(能動|突撃)/.test(tacType(x.cls))
+    &&!(x.rateUpLines&&x.rateUpLines.length))return false;
    if(isStaticTac(x.cls)&&!(x.effects||[]).some(function(e){
     return !movedGrant(x,e)&&(e.kind==='buff'||e.kind==='debuff'
      ||((e.kind==='loss'||e.kind==='heal'||e.kind==='healFull')&&(e.delta||0)>0));}))return false;
@@ -1856,7 +1868,8 @@
   var rows=lines.map(function(x){
    if(x.dead&&x.stateEffect)return '';
    if(x.inactive&&!x.blockedBy&&!x.dead
-    &&/(能動|突撃)/.test(tacType(x.cls)))return '';
+    &&/(能動|突撃)/.test(tacType(x.cls))
+    &&!(x.rateUpLines&&x.rateUpLines.length))return '';
    if(isStaticTac(x.cls)&&!x.dead&&!(x.effects||[]).some(function(e){
     return !movedGrant(x,e)&&(e.kind==='buff'||e.kind==='debuff'
      ||((e.kind==='loss'||e.kind==='heal'||e.kind==='healFull')&&(e.delta||0)>0));}))
@@ -1904,11 +1917,27 @@
    /* 制御付与（封撃等）はダメージ判定の後に付くため兵損・回復行より
       後へ置く（付与行が兵損行より先に出る順序逆転の是正） */
    var effList=(x.dead?[]:(x.effects||[])).filter(function(e){
+    if(x.inactive&&(e.kind==='loss'||e.kind==='heal'||e.kind==='healFull'))return false;
     return !e.omit&&!movedGrant(x,e);});
    effList=effList.filter(function(e){
      return !(e.kind==='debuff'&&/^(混乱|無策|封撃|麻痺|威圧|挑発|牽制|疲弊)/.test(e.text||''));})
     .concat(effList.filter(function(e){
      return e.kind==='debuff'&&/^(混乱|無策|封撃|麻痺|威圧|挑発|牽制|疲弊)/.test(e.text||'');}));
+   /* 実ゲーム文型: 発動確率増加は対象能動戦法の判定前に毎ターン表示され、
+      不発でも消えない（2026-12-27 J提示画像）。 */
+   var rateHtml='';
+   if(x.rateUpLines&&x.rateUpLines.length&&!x.dead&&!x.cooldownPhase){
+    var cum=(typeof x.rate==='number'?x.rate:0);
+    var whoCls=side==='own'?'bl-own':'bl-enemy';
+    rateHtml=x.rateUpLines.map(function(r){
+     cum=Math.min(100,cum+r.up);
+     return '<div class="bl-log-eff"><span class="bl-eff-who '+whoCls+'">['+esc(name)+']</span>'
+      +'<span class="bl-eff-delta '+whoCls+'">「'+esc(r.src)+'」による「能動戦法発動確率増加」効果を発動</span></div>'
+      +'<div class="bl-log-eff"><span class="bl-eff-who '+whoCls+'">['+esc(name)+']</span>'
+      +'<span class="bl-eff-delta '+whoCls+'">「'+esc(x.what)+'」発動確率「'+r.up.toFixed(2)+'%」'
+      +'（'+cum.toFixed(2)+'%）上昇</span></div>';
+    }).join('');
+   }
    var eff=effList.map(function(e){
     /* 実ゲーム文型（NPC攻城ログ動画で確認）:
        バフ・デバフ「[対象]「戦法」による「効果」効果を発動」
@@ -1988,7 +2017,8 @@
       +(e.branchLabel?'<span class="bl-eff-sub">'+esc(e.branchLabel)+'</span>':'')
       +(e.subLabel?'<span class="bl-eff-sub">'+esc(e.subLabel)+'</span>':'')
       +who+'<span class="bl-eff-delta '+targetCls+'">'
-      +(x.what==='通常攻撃'?'は兵力を'
+      +(x.extraLine==='dot'?'は「'+esc(String(x.what).replace(/による継続ダメージ$/,''))+'」により、兵力'
+        :x.what==='通常攻撃'?'は兵力を'
         :'は['+esc(x.actorName||x.name)+']の『'+esc(x.what)+'』のダメージにより、兵力')
       +'<span class="bl-loss-num">'+fmt(e.delta)+remainHtml+'</span>損失</span></div>';
     if(!(e.delta>0))return '';
@@ -2017,7 +2047,8 @@
       ?'<span class="bl-chip '+((x.dmgSide||x.side)==='自軍'?'bl-chip-own':'bl-chip-enemy')+'"><i>A</i>通常攻撃</span>'
       :/(継続ダメージ・常時効果)$/.test(x.what)?'':chipOf(x))
     +(x.what==='通常攻撃'&&!x.diverted&&!x.inactive?''
-      :'<span class="bl-log-act '+actCls+'">'+act+'</span>')+'</div>'+eff;
+      :x.inactive&&x.rateUpLines&&x.rateUpLines.length?''
+      :'<span class="bl-log-act '+actCls+'">'+act+'</span>')+'</div>'+rateHtml+eff;
   }).join('');
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img
    +(isLeaderBlock?'<span class="bl-res-leader">大将</span>':'')
@@ -2162,7 +2193,8 @@
     (x.effects||[]).forEach(function(e){
      if(!e.staticGrant||e.omit||(e.kind!=='buff'&&e.kind!=='debuff'))return;
      var body;
-     if(e.rateUp){
+     if(e.rateUp)return; /* 発動確率増加は実ゲーム同様ターン内の対象戦法判定前に表示 */
+     if(false){
       var agg=rateAgg[e.name+'|'+e.rateUp.tac];
       var akey='rate|'+e.name+'|'+e.rateUp.tac;
       if(seen[akey])return;seen[akey]=true;

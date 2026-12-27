@@ -760,14 +760,22 @@
      戦法は全てLv10前提。理非曲直「兵刃192%」のように「ダメージ」の語が
      無い表記も拾う。被ダメージ低下・与ダメージ上昇等の割合は拾わない） */
   var dmgPct=0,healPct=0;
+  /* ダメージ部品リスト化（2026-12-27）: 最大率1つだけでは笹の才蔵522%が
+     上限400で欠落し、複数部品（仁者の沈勇184+154等）の後段も消えた。
+     部品ごとに種別（兵刃=武勇vs統率／計略=知略vs知略）と率を持ち、
+     ログ配分の基礎値を部品ごとに切り替える。分布・EV総量は不変。 */
+  var dmgPartList=[];
   effBase.split('。').forEach(function(sent){
-   var dm=sent.match(/(?:兵刃|計略)(?:ダメージ)?\s*[（(]?\s*(\d+(?:\.\d+)?)%/g)||[];
-   dm.forEach(function(v){var n=parseFloat(v.replace(/[^0-9.]/g,''));
-    if(n>dmgPct&&n<=400)dmgPct=n;});
+   var dm=sent.match(/(兵刃|計略)(?:ダメージ)?\s*[（(]?\s*(\d+(?:\.\d+)?)%(?!\s*(?:上昇|低下|増加|減少))/g)||[];
+   dm.forEach(function(v){
+    var mm=v.match(/(兵刃|計略)(?:ダメージ)?\s*[（(]?\s*(\d+(?:\.\d+)?)%/);
+    var n=parseFloat(mm[2]);
+    if(n>dmgPct&&n<=600)dmgPct=n;
+    if(n>0&&n<=600)dmgPartList.push({kind:mm[1],pct:n});});
    if(/連動攻撃|反撃/.test(sent)){
     var rm=sent.match(/(\d+(?:\.\d+)?)%/g)||[];
     rm.forEach(function(v){var n=parseFloat(v);
-     if(n>dmgPct&&n<=400)dmgPct=n;});
+     if(n>dmgPct&&n<=600)dmgPct=n;});
    }
    var hm=sent.match(/回復(?:する)?\s*[（(]?\s*(\d+(?:\.\d+)?)%/g)||[];
    hm.forEach(function(v){var n=parseFloat(v.replace(/[^0-9.]/g,''));
@@ -798,12 +806,37 @@
     leaderExtra:{fromTurn:4,parts:[{kind:'兵刃',pct:134},{kind:'計略',pct:134}]}}
   };
   var mixed=MIXED_DAMAGE[name]||null;
+  /* 配分基礎値の種別（2026-12-27）: 計略のみ38種は兵刃基礎値で配分されて
+     いた。高い方依存（武勇・知略の高い方）と継続知略依存（火傷・水攻め等
+     の知略依存持続）も計略式へ切り替える。風林火山は旗ターンで種別が
+     変わるためログ側でターン別に判定する。 */
+  var dmgKind=mixed?'mixed'
+   :/高い方依存/.test(effBase)?'高い方'
+   :(dmgPartList.length&&dmgPartList.every(function(pt){return pt.kind==='計略';}))?'計略'
+   :(!dmgPartList.length&&/(火傷|水攻め|中毒|恐慌|潰走|消沈|疲弊|一揆)[^。]*知略依存/.test(effBase))?'計略'
+   :(dmgPartList.length?'兵刃':'');
+  var effSpecsAll=effectSpecOf(name,effFull,cls,isLeader);
+  /* 被ダメ減・与ダメ増プール（2026-12-27）: 効果ラベルから種別限定つきで
+     抽出し、ログ配分重みへ加算プール・合計90%頭打ち・相殺後判定で適用する。
+     対象側・対象人数・自己限定を保持し、総量は再正規化で保存する。 */
+  var poolSpec=[];
+  effSpecsAll.forEach(function(sp){
+   var label=String(sp.label||'');
+   var pm=label.match(/^(兵刃|計略|通常攻撃|能動戦法|突撃戦法)?(与ダメージ|被ダメージ)(\d+(?:\.\d+)?)%(上昇|低下)/);
+   if(!pm)return;
+   poolSpec.push({kind:pm[1]||'',side:pm[2],pct:parseFloat(pm[3]),
+    dir:pm[4],targetSide:sp.targetSide||'own',count:sp.count||1,
+    selfOnly:sp.selfOnly?1:0,excludeSelf:sp.excludeSelf?1:0,
+    minTurn:sp.minTurn||0,maxTurn:(typeof sp.maxTurn==='number'?sp.maxTurn:-1),
+    turnList:sp.turnList||null,staticSupport:sp.staticSupport?1:0});});
   var out={name:name,fire:0,heal:0,ctrl:0,def:0,dot:0,aux:0,support:0,eff:effFull,rate:0,cls:cls,tgFire:1,tgHeal:1,dmgPct:dmgPct,healPct:healPct,
-   dmgParts:mixed?mixed.parts:null,dmgTargetMode:mixed?mixed.targetMode:null,
+   dmgParts:mixed?mixed.parts:(name==='風林火山'?null:(dmgPartList.length>1?dmgPartList:null)),
+   dmgKind:dmgKind,poolSpec:poolSpec,
+   dmgTargetMode:mixed?mixed.targetMode:null,
    dmgCondPct:mixed?(mixed.condPct||0):0,dmgAttrShift:mixed?(mixed.attrShift||null):null,
    dmgLeaderExtra:(mixed&&isLeader)?(mixed.leaderExtra||null):null,
    supportSpec:supportSpecOf(name,effFull,cls,isLeader),
-   effectSpec:effectSpecOf(name,effFull,cls,isLeader)};
+   effectSpec:effSpecsAll};
   if(/^内政/.test(cls)){out.supportSpec=[];out.effectSpec=[];return out;}
   if(TROOP_TACTICS[name]&&heishu&&TROOP_TACTICS[name]!==heishu){
    out.invalid=TROOP_TACTICS[name];out.supportSpec=[];out.effectSpec=[];
@@ -828,7 +861,7 @@
    if(isLeader&&LEADER_RAW_EV[name]){
     out.def+=LEADER_RAW_EV[name][2];out.ctrl+=LEADER_RAW_EV[name][3];
    }
-   out.supportSpec=[];out.effectSpec=[];
+   out.supportSpec=[];out.effectSpec=[];out.poolSpec=[];
    return out;
   }
   /* 指揮・条件発動で効果文に発動率表記が無い2戦法は、指揮100%＋
@@ -1462,10 +1495,10 @@
     window.__simBattleData={
      own:per.map(function(p,pi){return {name:p.x.s.name,slotIdx:p.x.i,totsu:p.x.s.totsu||0,heishu:st.heishu||'',role:p.role,ctrlResist:ctrlResistOf(p.x.s.name,p.x.s.totsu||0),
       stats:p.stats,speed:p.speed,v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0,healPct:t.healPct||0,dmgParts:t.dmgParts||null,dmgTargetMode:t.dmgTargetMode||null,dmgCondPct:t.dmgCondPct||0,dmgAttrShift:t.dmgAttrShift||null,dmgLeaderExtra:t.dmgLeaderExtra||null};})};}),
+      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0,dmgKind:t.dmgKind||'',poolSpec:t.poolSpec||[],healPct:t.healPct||0,dmgParts:t.dmgParts||null,dmgTargetMode:t.dmgTargetMode||null,dmgCondPct:t.dmgCondPct||0,dmgAttrShift:t.dmgAttrShift||null,dmgLeaderExtra:t.dmgLeaderExtra||null};})};}),
      enemy:enemyPer?enemyPer.map(function(p,pi){return {name:p.name,slotIdx:pi,totsu:p.totsu,heishu:p.heishu,stats:p.stats,ctrlResist:ctrlResistOf(p.name,p.totsu||0),
       v:p.v,agg:p.agg,baseFire:p.baseFire,
-      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0,healPct:t.healPct||0,dmgParts:t.dmgParts||null,dmgTargetMode:t.dmgTargetMode||null,dmgCondPct:t.dmgCondPct||0,dmgAttrShift:t.dmgAttrShift||null,dmgLeaderExtra:t.dmgLeaderExtra||null};})};}):null
+      tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0,dmgKind:t.dmgKind||'',poolSpec:t.poolSpec||[],healPct:t.healPct||0,dmgParts:t.dmgParts||null,dmgTargetMode:t.dmgTargetMode||null,dmgCondPct:t.dmgCondPct||0,dmgAttrShift:t.dmgAttrShift||null,dmgLeaderExtra:t.dmgLeaderExtra||null};})};}):null
     };
    }catch(e){}
    panel.innerHTML='<h3>武将別期待値（計算上の寄与目安）</h3>'

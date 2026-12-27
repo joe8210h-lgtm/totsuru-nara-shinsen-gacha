@@ -1375,6 +1375,8 @@ function render(){
     var enemy=enemySel?parseInt(enemySel.value,10):-1;
     var trialsEl=document.getElementById('sim-mc-trials');
     var body={state:st,enemy:isNaN(enemy)?-1:enemy};
+    /* 代表1戦ログのアンカー方式（限定公開）の旧経路復帰スイッチ */
+    if(/[?&]anchor=0(?:&|$)/.test(location.search))body.anchorLog=false;
     var enemyIncomplete=false;
     if(enemyMode==='free'){
       body.enemy=-1;

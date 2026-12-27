@@ -4253,7 +4253,11 @@
   }
   function sigOf(list){return (list||[]).map(function(p){
    return [p.name,p.totsu,p.heishu||'',(p.tacs||[]).map(function(tc){return tc.name;}).join('/')].join('|');});}
-  var sig=JSON.stringify([out.total,out.distribution||null,sigOf(data.own),
+  var distSig=out.distribution?Object.assign({},out.distribution):null;
+  var anchorLog=distSig&&distSig.anchorLog&&distSig.anchorLog.logHtml
+   ?distSig.anchorLog:null;
+  if(distSig)delete distSig.anchorLog;
+  var sig=JSON.stringify([out.total,distSig,sigOf(data.own),
    data.enemy?sigOf(data.enemy):null,
    Math.round(out.ev.fire||0),out.enemyEv?Math.round(out.enemyEv.fire||0):0]);
   if(sig===lastSig)return;lastSig=sig;
@@ -4307,9 +4311,27 @@
     +'<div class="bl-totev">総期待値 '+fmt(totEv)+'pt</div>'
     +'<div class="bl-note">総合評価・総期待値は編成比較用の計算スコアです。相手編成を選ぶとシミュレーション勝率と対戦結果を表示します。</div></div>';
   }
-  log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ（代表1戦）</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
-   +'<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-heal-num">回復量は緑</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
-   +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の代表1戦のログです。勝率・残兵は全試行の平均です。</div>';
+  if(anchorLog){
+   /* 代表1戦ログ限定公開（段階3）: サーバー生成のアンカー方式ログ。
+      勝率・残兵（平均）は上部バナーのv590分布のまま。ターンタブは
+      ペインIDから合成し、旧ログと同じ表示切替を使う。 */
+   var paneIds=[];
+   anchorLog.logHtml.replace(/data-log-pane="([^"]+)"/g,function(m,id){
+    if(paneIds.indexOf(id)<0)paneIds.push(id);return m;});
+   if(!paneIds.some(function(id){return id===logTab;}))logTab='start';
+   var tabHtml='<div class="bl-log-tabs" role="tablist">'+paneIds.map(function(id){
+    var label=id==='start'?'合戦開始':'ターン'+id.slice(1);
+    return '<button type="button" role="tab" data-log-tab="'+id+'" class="bl-tab-'+id+(id===logTab?' on':'')+'" aria-selected="'+(id===logTab)+'">'+label+'</button>';
+   }).join('')+'</div>';
+   log.innerHTML=anchorLog.logHtml.replace('<div class="bl-log-panes">',
+     '<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-heal-num">回復量は緑</span></div>'
+     +tabHtml+'<div class="bl-log-panes">')
+    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の代表1戦のログです。勝率・残兵は全試行の平均です。</div>';
+  }else{
+   log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ（代表1戦）</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
+    +'<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-heal-num">回復量は緑</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
+    +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の代表1戦のログです。勝率・残兵は全試行の平均です。</div>';
+  }
   bindLogTabs(log);
  }
  organize();render();

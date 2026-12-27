@@ -644,7 +644,7 @@
          return e.kind===(sp.kind||'buff')&&e.name===n&&e.text===sp.label;}))return;
         x.effects.push({kind:sp.kind||'buff',
          side:sp.targetSide==='enemy'?sd.foeLabel:sd.label,
-         name:n,text:sp.label,tactic:x.what,grantSide:sd.label});
+         name:n,text:sp.label,tactic:x.what,grantSide:sd.label,grantTurn:t});
        });
       });
      }
@@ -678,7 +678,8 @@
      while(desiredSumOf(activeDmg)*1.15<takenTotal&&flipGuard++<4){
       var lastFired0=applyTroops._lastFired||{};
       var cand=dmgLines.filter(function(x){
-       if(!x.inactive||x.blockedBy||x.dead||x._sagamiOff||activeDmg.indexOf(x)>=0)return false;
+       /* 準備戦法は判定成功ターンに即発動化しない（準備→翌ターン発動） */
+       if(!x.inactive||x.blockedBy||x.dead||x._sagamiOff||(x.prep||0)>0||activeDmg.indexOf(x)>=0)return false;
        var lk=sd.label+'|'+x.name+'|'+x.what;
        return !(typeof lastFired0[lk]==='number'
         &&t-lastFired0[lk]<=(x.cooldown||0));
@@ -693,8 +694,9 @@
      var deactGuard=0;
      while(desiredSumOf(activeDmg)*0.4>takenTotal&&deactGuard++<8){
       var dcand=activeDmg.filter(function(x){
+       /* 準備完了ターンの発動は不発化しない（前ターン発動準備と矛盾する） */
        return x.what!=='通常攻撃'&&!(x.heal>0)&&!isStaticTac(x.cls)
-        &&x.extraLine!=='rendou';})
+        &&!x.prepCompleted&&x.extraLine!=='rendou';})
        .sort(function(a,b){
         function rank(x){
          var hasEff=(x.effects||[]).some(function(e){
@@ -832,7 +834,7 @@
      while(activeHeal.reduce(function(a,x){return a+desiredHeal(x);},0)*1.15
        <healedTotal&&healFlipGuard++<3){
       var hcand=healLines.filter(function(x){
-       return x.inactive&&x.what!=='鬼美濃'&&!x.blockedBy&&!x.dead&&activeHeal.indexOf(x)<0;})
+       return x.inactive&&x.what!=='鬼美濃'&&!x.blockedBy&&!x.dead&&!(x.prep>0)&&activeHeal.indexOf(x)<0;})
        .sort(function(a,b){
         return hash01(sd.label+'|healFlip|'+b.name+'|'+b.what+'|'+t)
          -hash01(sd.label+'|healFlip|'+a.name+'|'+a.what+'|'+t);})[0];
@@ -887,7 +889,7 @@
     }
     sides.forEach(function(sd){
      var foeTurns=sd.label==='自軍'?enemyTurns[t]:ownTurns[t];
-     function applyTaken(arr,what,cls,speed,extra,inFoeBlock){
+     function applyTaken(arr,what,cls,speed,extra,inFoeBlock,grantLabelFn){
       (arr||[]).forEach(function(v,i){
        var m=sd.foe[i];if(!m||!(v>0))return;
        var delta=Math.min(v,m.remain);if(delta<1)return;
@@ -898,8 +900,12 @@
        line.dmgSide=sd.label;line.dmgTroops=delta;line._extraApplied=true;
        line.slotIdx=inFoeBlock?i:0;
        if(extra==='dot')line.prepEffect=true;
-       line.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,
-        delta:delta,remain:m.remain});
+       var effLoss={kind:'loss',side:sd.foeLabel,name:m.name,
+        delta:delta,remain:m.remain};
+       if(grantLabelFn){
+        var gl=grantLabelFn(m,line.what);
+        if(gl)effLoss.subLabel=gl;}
+       line.effects.push(effLoss);
        (inFoeBlock?foeTurns:sd.lines).push(line);
        var credit=extra==='counter'
         ?sd.mine.filter(function(y){return y.name==='足利義輝';})[0]
@@ -907,9 +913,34 @@
        if(credit)credit.kills+=delta;
       });
      }
+     /* 継続ティックへ付与元戦法・付与ターンを残す（2026-12-27 J指摘:
+        2ターン目の継続ダメージがどの付与から来たか追えなかった）。
+        前々ターンまでの付与行を優先し、無ければ付与側の継続戦法から引く。
+        分布側の継続分と代表ログの発動判定がずれる場合は残件（二重構造）。 */
+     function dotGrantLabel(m,label){
+      var state=String(label||'').replace(/による継続ダメージ$/,'');
+      var atkTurns=sd.label==='自軍'?ownTurns:enemyTurns;
+      for(var gt=t-1;gt>=Math.max(0,t-2);gt--){
+       var found=null;
+       (atkTurns[gt]||[]).forEach(function(x){
+        if(found||x.inactive||x.prepPhase)return;
+        (x.effects||[]).forEach(function(e){
+         if(!found&&e.kind==='debuff'&&e.name===m.name
+          &&String(e.text||'').indexOf(state)===0)found=x.what;});});
+       if(found)return '付与: '+found+'・'+(gt+1)+'ターン目';
+      }
+      var atkMembers=sd.label==='自軍'?data.own:data.enemy;
+      var tacName=null;
+      (atkMembers||[]).forEach(function(mm){
+       (mm.tacs||[]).forEach(function(tc){
+        if(tacName)return;
+        var src=DOT_SOURCE_STATE[tc.name];
+        if(src&&src.split('・').indexOf(state)>=0)tacName=tc.name;});});
+      return tacName?'付与: '+tacName+'・'+Math.max(1,t)+'ターン目':'';
+     }
      applyTaken(sd.dotTaken,function(m,i){
       return dotSourceLabel(sd.label==='自軍'?data.own:data.enemy,m.name,foeTurns,i+t);
-     },'',999,'dot',true);
+     },'',999,'dot',true,dotGrantLabel);
      applyTaken(sd.counterTaken,'剣圧（反撃）','指揮',500,'counter',true);
      sd._planGun=function(){
       var leader=sd.mine[0];if(!leader)return;
@@ -1822,7 +1853,9 @@
     if(!sum)return;
     for(var t3=0;t3<8;t3++){
      if(seq[t3]==='prep'){turns[t3].push({side:side,name:p.name,slotIdx:pIdx,what:tc.name,cls:tc.cls||'',fire:0,heal:0,rate:tc.rate||0,rateUpLines:(rateBoostSrc[p.name+'|'+tc.name]||[]).slice(),tgFire:tc.tgFire||1,tgHeal:tc.tgHeal||1,speed:(p.stats||{})['速度']||0,prepPhase:true});continue;}
-     if(!w[t3]&&seq[t3]!=='cooldown')continue;
+     /* 能動・突撃は配分重み0のターンでも判定行を生成する
+        （毎ターン発動／不発／発動準備を1行表示、2026-12-27 J指摘） */
+     if(!w[t3]&&seq[t3]!=='cooldown'&&!isActiveTac(tc.cls))continue;
      /* 剣圧（公方之太刀）は付与のみで即時ダメージが無いため、
         義輝ブロックへ兵損配分を付けない。反撃は敵の通常攻撃時の
         イベント行で表示する（2026-12-23 J指摘）。 */
@@ -1863,7 +1896,7 @@
       :(f>5||h>5||(tc.ctrl||0)>5||(tc.support||0)>5||(tc.def||0)>5||specNow||isActiveTac(tc.cls))){
       var renSpec=specs.filter(function(sp){return /^連動攻撃/.test(sp.label||'');})[0];
       turns[t3].push({side:side,name:p.name,slotIdx:pIdx,what:tc.name,cls:tc.cls||'',fire:f,heal:h,ctrl:tc.ctrl||0,def:tc.def||0,support:tc.support||0,effectSpec:specs,supportSpec:specs,rate:tc.rate||0,tgFire:renSpec?(renSpec.count||2):(tc.tgFire||1),tgHeal:tc.tgHeal||1,tgPick:tc.tgPick||'',tgHealSelf:tc.tgHealSelf||0,tgHealExcludeSelf:tc.tgHealExcludeSelf||0,conditional:!!tc.conditional,counterOnly:!!tc.counterOnly,dmgPct:tc.dmgPct||0,healPct:tc.healPct||0,cooldown:tc.cooldown||0,speed:(p.stats||{})['速度']||0,effSpeed:(p.stats||{})['速度']||0,actBoost:actBoost,
-       cooldownPhase:seq[t3]==='cooldown',rateUpLines:(rateBoostSrc[p.name+'|'+tc.name]||[]).slice(),
+       prep:prep,prepCompleted:seq[t3]==='on'&&t3>0&&seq[t3-1]==='prep',cooldownPhase:seq[t3]==='cooldown',rateUpLines:(rateBoostSrc[p.name+'|'+tc.name]||[]).slice(),
        inactive:seq[t3]!=='on'});
      }
     }
@@ -1912,8 +1945,8 @@
     &&(e.kind==='buff'||e.kind==='debuff');}
   function rowVisible(x){
    if(x.afterEnd||x.dead)return false;
-   if(x.inactive&&!x.blockedBy&&/(能動|突撃)/.test(tacType(x.cls))
-    &&!(x.rateUpLines&&x.rateUpLines.length))return false;
+   /* 能動・突撃は不発でも判定行を必ず出す（2026-12-27 J指摘:
+      不発行を隠すと発動したか分からず、継続ダメージの付与元も追えない） */
    if(isStaticTac(x.cls)&&!(x.effects||[]).some(function(e){
     return !movedGrant(x,e)&&(e.kind==='buff'||e.kind==='debuff'
      ||((e.kind==='loss'||e.kind==='heal'||e.kind==='healFull')&&(e.delta||0)>0));}))return false;
@@ -1931,9 +1964,6 @@
   var hasActLine=lines.some(function(x){return !x.dead&&!x.stateEffect&&!x.afterEnd;});
   var rows=lines.map(function(x){
    if(x.dead&&x.stateEffect)return '';
-   if(x.inactive&&!x.blockedBy&&!x.dead
-    &&/(能動|突撃)/.test(tacType(x.cls))
-    &&!(x.rateUpLines&&x.rateUpLines.length))return '';
    if(isStaticTac(x.cls)&&!x.dead&&!(x.effects||[]).some(function(e){
     return !movedGrant(x,e)&&(e.kind==='buff'||e.kind==='debuff'
      ||((e.kind==='loss'||e.kind==='heal'||e.kind==='healFull')&&(e.delta||0)>0));}))
@@ -2049,9 +2079,12 @@
      var ctrlM=String(e.text||'').match(/^(混乱|無策|封撃|麻痺|威圧|挑発|牽制|疲弊)付与/);
      if(ctrlM)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
       +'『<span class="bl-eff-name">'+ctrlM[1]+'</span>』効果付与済み</span></div>';
+     var dotGrant=/^(火傷|水攻め|中毒|恐慌|潰走|消沈|一揆|破壊|乱兵)/.test(e.text||'')
+      &&typeof e.grantTurn==='number'
+      ?'<span class="bl-eff-sub">付与: '+esc(e.tactic||x.what)+'・'+(e.grantTurn+1)+'ターン目</span>':'';
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +(e.tactic?'「'+esc(e.tactic)+'」による':'')
-      +'「'+esc(e.text||'弱体付与')+'」効果を発動</span></div>';}
+      +'「'+esc(e.text||'弱体付与')+'」効果を発動</span>'+dotGrant+'</div>';}
     if(e.kind==='healFull'){
      if(e.delta>0)return ''; /* 超過分は回復量に数えず表示もしない */
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
@@ -2111,7 +2144,6 @@
       ?'<span class="bl-chip '+((x.dmgSide||x.side)==='自軍'?'bl-chip-own':'bl-chip-enemy')+'"><i>A</i>通常攻撃</span>'
       :/(継続ダメージ・常時効果)$/.test(x.what)?'':chipOf(x))
     +(x.what==='通常攻撃'&&!x.diverted&&!x.inactive?''
-      :x.inactive&&x.rateUpLines&&x.rateUpLines.length?''
       :'<span class="bl-log-act '+actCls+'">'+act+'</span>')+'</div>'+rateHtml+eff;
   }).join('');
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img
@@ -2722,7 +2754,7 @@
         }else{
          if(selection)selection.successful=true;
          if(sp.onceOnly)onceShown[actKey+'|'+sp.label]=true;
-         var row={kind:kind,side:pcfg.label,name:n,text:text,tactic:x.what,grantSide:ownLabel,staticGrant:!!sp.staticSupport};
+         var row={kind:kind,side:pcfg.label,name:n,text:text,tactic:x.what,grantSide:ownLabel,staticGrant:!!sp.staticSupport,grantTurn:t};
          rows.push(row);
          /* 三方挟撃の連動攻撃は次ターン開始時（Lv10仕様）。発生源
             （友軍複数）と対象を1対1で出すため、付与先を記録し
@@ -2965,7 +2997,10 @@
     stateOrder.push(stateGroups[key]);}
    if(stateGroups[key].texts.indexOf(p.text)<0){
     stateGroups[key].texts.push(p.text);
-    stateGroups[key].parts.push({text:p.text,grantSide:p.grantSide||p.side});}
+    var dotPart=/^(火傷|水攻め|中毒|恐慌|潰走|消沈|一揆|破壊|乱兵)/.test(p.item||p.text||'')
+     &&p.grantLine&&typeof p.grantTurn==='number'
+     ?p.text+'（付与: '+p.grantLine.what+'・'+(p.grantTurn+1)+'ターン目）':p.text;
+    stateGroups[key].parts.push({text:dotPart,grantSide:p.grantSide||p.side});}
   });
   /* 僧兵の自己損失: 継続弱体が付いているターンに条件行を出す。
      兵損数値は代表過程の総量に含まれていないため捏造せず、

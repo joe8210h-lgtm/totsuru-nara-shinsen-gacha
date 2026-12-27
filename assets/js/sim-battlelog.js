@@ -688,7 +688,9 @@
         return (pt.kind==='計略'?stratCap:cap)*0.87*pt.pct/100
          *poolFactor(x,pt.kind);});
        x._mixedParts=parts2;
-       return x._mixedWeights.reduce(function(a,v){return a+v;},0);
+       var renFactorM=x._rengekiAssault&&/突撃/.test(tacType(x.cls))
+        ?(x._rengekiSecondOnly?1:2):1;
+       return x._mixedWeights.reduce(function(a,v){return a+v;},0)*renFactorM;
       }
       var pct=x.dmgPct>0?x.dmgPct:160;
       var ren=(x.effectSpec||[]).filter(function(sp){
@@ -715,7 +717,11 @@
       else if(x.dmgKind==='高い方'){
        var sc=stratCapFor(x,actor0);
        baseCap=Math.max(cap,sc);poolKind=sc>cap?'計略':'兵刃';}
-      return baseCap*0.87*pct/100*targets*poolFactor(x,poolKind);
+      /* 連撃時は突撃を2回判定するため期待配分重みは2倍
+         （2回目のみ発動の場合は1回分）。総量は再正規化で保存し分布不変。 */
+      var renFactor=x._rengekiAssault&&/突撃/.test(tacType(x.cls))
+       ?(x._rengekiSecondOnly?1:2):1;
+      return baseCap*0.87*pct/100*targets*poolFactor(x,poolKind)*renFactor;
      }
      function synthBuffRows(x){
       (x.effectSpec||[]).forEach(function(sp){
@@ -750,6 +756,23 @@
         &&g.targetName===x.name
         &&(t===g.gt||g.dur>=8);})[0];
       if(rg){x.rengeki=true;x.rengekiTactic=rg.tactic;}
+     });
+     /* 連撃時ルール（2026-12-27実ゲーム戦報で確定）: 連撃は通常攻撃として
+        再判定され対象は再抽選、突撃戦法も連撃時に独立に再判定される。
+        1回目判定が不発でも連撃時の2回目判定で発動しうる。 */
+     var rengekiActors={};
+     fireLines.forEach(function(x){
+      if(x.what==='通常攻撃'&&x.rengeki&&!x.inactive)
+       rengekiActors[x.name]=x.rengekiTactic||true;});
+     fireLines.forEach(function(x){
+      if(x.what==='通常攻撃'||!/突撃/.test(tacType(x.cls)))return;
+      if(!rengekiActors[x.name]||x.dead||x.blockedBy)return;
+      x._rengekiAssault=true;
+      if(x.inactive&&hash01(sd.label+'|rengekiAssault2|'+x.name+'|'+x.what+'|'+t)
+        <(x.rate||35)/100){
+       x.inactive=false;x._rengekiSecondOnly=true;x._flipped=true;
+       synthBuffRows(x);
+      }
      });
      var dmgLines=fireLines.filter(isDamageLine);
      /* 相模の獅子の計略178%は鉄壁残存時のみ（従来仕様を維持） */
@@ -1181,6 +1204,9 @@
        .filter(function(i){return sd.foe[i].remain>0&&i!==firstIdx;});
       var secondIdx=x._provokeTarget||!secondCands.length?firstIdx
        :secondCands[Math.floor(hash01(sd.label+'|rengeki|'+x.name+'|'+t)*secondCands.length)];
+      applyTroops._rengekiTargets=applyTroops._rengekiTargets||{};
+      applyTroops._rengekiTargets[sd.label+'|'+x.name+'|'+t]
+       ={first:firstIdx,second:secondIdx};
       var firstAmt=Math.round(x._dmgTotal/1.94);
       [[firstIdx,firstAmt,null],[secondIdx,x._dmgTotal-firstAmt,'['+x.name+']の連撃'+(x.rengekiTactic?'（'+x.rengekiTactic+'）':'')]].forEach(function(pair){
        var rm=sd.foe[pair[0]];if(!rm||pair[1]<1)return;
@@ -1195,6 +1221,33 @@
      }
      var actor=memberOf(sd.mine,x);
      if(actor&&actor.remain<=0){x.dead=true;x.inactive=true;return;}
+     if(x._rengekiAssault&&/突撃/.test(tacType(x.cls))
+       &&!(x.dmgParts&&x.dmgParts.length)){
+      /* 連撃時突撃再判定: 1回目は通常攻撃対象、2回目は連撃の再抽選対象へ。
+         割り込み（反撃・予備）は突撃より前に置く（phase34<35）。 */
+      var rt=(applyTroops._rengekiTargets||{})[sd.label+'|'+x.name+'|'+t]||{};
+      var firstT=rt.first!=null?rt.first:(x._dmgTargets||[0])[0];
+      var secondT=rt.second!=null?rt.second:firstT;
+      var hits=x._rengekiSecondOnly
+       ?[[secondT,x._dmgTotal,'連撃時突撃再判定']]
+       :[[firstT,Math.round(x._dmgTotal/2),'突撃（通常攻撃時）'],
+         [secondT,x._dmgTotal-Math.round(x._dmgTotal/2),'連撃時突撃再判定']];
+      hits.forEach(function(pair){
+       var rm2=sd.foe[pair[0]];
+       if(!rm2||pair[1]<1)return;
+       if(rm2.remain<=0){
+        var aliveR=sd.foe.map(function(m,i){return i;})
+         .filter(function(i){return sd.foe[i].remain>0;});
+        if(!aliveR.length)return; rm2=sd.foe[aliveR[0]];}
+       var rd2=Math.min(pair[1],rm2.remain);if(rd2<1)return;
+       rm2.remain-=rd2;rm2.taken+=rd2;x.dmgTroops+=rd2;
+       x.effects.push({kind:'loss',side:sd.foeLabel,name:rm2.name,delta:rd2,
+        remain:rm2.remain,subLabel:pair[2]});
+      });
+      if(actor)actor.kills+=x.dmgTroops;
+      if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
+      return;
+     }
      if(x.dmgParts&&x.dmgParts.length&&x.dmgTargetMode){
       /* 兵刃＋計略同時戦法7種のみ部品ごとに1行ずつ兵損を出す。
          その他の複数部品（表裏比興等）は部品リストで配分重みだけ合算し、
@@ -1771,7 +1824,7 @@
         cls:'受動',fire:0,heal:0,rate:100,tgFire:aliveTargets.length,tgHeal:1,
         speed:(atkMember.stats||{})['速度']||0,effSpeed:(atkMember.stats||{})['速度']||0,
         effects:[],dmgTroops:0,healTroops:0,seq:seq++,
-        extraLine:'counter2',_phase:36,dmgSide:defLabel};
+        extraLine:'counter2',_phase:34,dmgSide:defLabel};
        aliveTargets.forEach(function(tn,ti){
         var tm=atkState.filter(function(m){return m.name===tn;})[0];
         if(!tm||perTarget[ti]<1)return;
@@ -1794,6 +1847,36 @@
        }
        atkLines.push(line);
       });
+      /* 三河武士-予備: 各通常攻撃・連撃の後に判定され、不発時は
+         「[攻撃者][保持者]の「三河武士」の「三河武士-予備」効果が
+         確率により不発」と表示される（2026-12-27実ゲーム戦報）。
+         サイクル到達ターン（回復/82%反撃が出るターン）は不発行を出さない。 */
+      (function mikawaBushiYobi(){
+       var holder=atkMembers.filter(function(m){
+        return (m.tacs||[]).some(function(tc){return tc.name==='三河武士';});})[0];
+       if(!holder)return;
+       var seen={};
+       atkLines.filter(function(x){
+        return x.what==='通常攻撃'&&!x.inactive&&!x.afterEnd;})
+       .forEach(function(x){
+        var count=x.rengeki?2:1;
+        for(var i=0;i<count;i++){
+         var key=x.name+'|'+i;
+         if(seen[key])continue;seen[key]=true;
+         var atkM=atkMembers.filter(function(m){return m.name===x.name;})[0]||{};
+         atkLines.push({side:atkLabel,name:x.name,
+          slotIdx:atkMembers.indexOf(atkM),actorName:holder.name,
+          what:'三河武士-予備',cls:'兵種',fire:0,heal:0,rate:100,
+          tgFire:1,tgHeal:1,speed:(atkM.stats||{})['速度']||0,
+          effSpeed:(atkM.stats||{})['速度']||0,
+          effects:[{kind:'buff',side:atkLabel,name:x.name,
+           text:'三河武士-予備不発',tactic:'三河武士',grantSide:atkLabel}],
+          dmgTroops:0,healTroops:0,seq:seq++,
+          extraLine:'mikawaYobi',_phase:38,dmgSide:atkLabel,
+          _yobiHolder:holder.name,_yobiRen:i===1});
+        }
+       });
+      })();
       assaultJobs.forEach(function(job){
        var tm2=atkState.filter(function(m){return m.name===job.attacker;})[0];
        if(!tm2||tm2.remain<=0)return;
@@ -2462,6 +2545,11 @@
      if(/^連動攻撃/.test(e.text||'')&&e.tactic)
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
        +'『<span class="bl-eff-name">'+esc(e.text)+'</span>』効果付与済み</span></div>';
+     if(e.text==='三河武士-予備不発')
+      return '<div class="bl-log-eff">'+who
+       +'<span class="bl-eff-delta '+grantCls+'">['
+       +esc(x._yobiHolder||'')+']の「三河武士」の「三河武士-予備」'
+       +'効果が確率により不発</span></div>';
      var renGrantM=String(e.text||'').match(/^連撃(\d+(?:\.\d+)?%|\d+回)?付与(（[^）]+）)?$/);
      if(renGrantM)
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
@@ -2569,7 +2657,7 @@
     +(x.what==='通常攻撃'&&!x.diverted&&!x.inactive
       ?(x.rengeki?'<span class="bl-log-act bl-act-on '
         +((x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy')
-        +'">連撃発動'+(x.rengekiTactic?'（'+esc(x.rengekiTactic)+'）':'')+'</span>':'')
+        +'">['+esc(x.name)+']「'+esc(x.rengekiTactic||'連撃')+'」による「連撃」効果を発動</span>':'')
       :'<span class="bl-log-act '+actCls+'">'+act+'</span>')+'</div>'+rateHtml+eff;
   }).join('');
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img

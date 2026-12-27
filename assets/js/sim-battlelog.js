@@ -744,11 +744,12 @@
         翌ターンの準備期間に消失する（2026-12-26実ゲーム動画）。
         戦闘中持続の常時連撃は毎ターン。 */
      fireLines.forEach(function(x){
-      if(x.what==='通常攻撃'&&grants.some(function(g){
+      if(x.what!=='通常攻撃')return;
+      var rg=grants.filter(function(g){
        return g.kind==='rengeki'&&g.targetSide===sd.label
         &&g.targetName===x.name
-        &&(t===g.gt||g.dur>=8);}))
-       x.rengeki=true;
+        &&(t===g.gt||g.dur>=8);})[0];
+      if(rg){x.rengeki=true;x.rengekiTactic=rg.tactic;}
      });
      var dmgLines=fireLines.filter(isDamageLine);
      /* 相模の獅子の計略178%は鉄壁残存時のみ（従来仕様を維持） */
@@ -1181,7 +1182,7 @@
       var secondIdx=x._provokeTarget||!secondCands.length?firstIdx
        :secondCands[Math.floor(hash01(sd.label+'|rengeki|'+x.name+'|'+t)*secondCands.length)];
       var firstAmt=Math.round(x._dmgTotal/1.94);
-      [[firstIdx,firstAmt,null],[secondIdx,x._dmgTotal-firstAmt,'連撃']].forEach(function(pair){
+      [[firstIdx,firstAmt,null],[secondIdx,x._dmgTotal-firstAmt,'['+x.name+']の連撃'+(x.rengekiTactic?'（'+x.rengekiTactic+'）':'')]].forEach(function(pair){
        var rm=sd.foe[pair[0]];if(!rm||pair[1]<1)return;
        var rd=Math.min(pair[1],rm.remain);if(rd<1)return;
        rm.remain-=rd;rm.taken+=rd;x.dmgTroops+=rd;
@@ -1443,7 +1444,7 @@
       -appliedSum('loss',sd.foeLabel);
      if(dmgDiff<0){ /* 丸め超過分は最大の兵損行から差し引いて総量一致 */
       var trim=-dmgDiff;
-      allLines.filter(function(x){return !x.afterEnd&&(x.effects||[]).some(function(e){
+      allLines.filter(function(x){return !x.afterEnd&&!x.rengeki&&(x.effects||[]).some(function(e){
         return e.kind==='loss'&&e.side===sd.foeLabel&&e.delta>trim;});})
        .sort(function(a,b){return (b.dmgTroops||0)-(a.dmgTroops||0);})
        .slice(0,1).forEach(function(x){
@@ -1518,7 +1519,10 @@
        /* ドナー行から削るのは予算分まで。超過分は上乗せ枠で賄う */
        var left=Math.min(amount,carveBudget);
        var donors=defLines.filter(function(x){
-        return !x.afterEnd&&!x.extraLine&&(x.effects||[]).some(function(e){
+        /* 連撃付き通常攻撃は1回目・連撃の対で水準が決まるため、
+           反撃切り分けのドナーにしない（1回目だけ削られて
+           通常306＜連撃483と逆転した2026-12-27 J指摘の是正）。 */
+        return !x.afterEnd&&!x.extraLine&&!x.rengeki&&(x.effects||[]).some(function(e){
          return e.kind==='loss'&&e.side===atkLabel&&e.delta>0&&!e.teppeki;});})
         .sort(function(a,b){
          function rank(x){
@@ -2178,7 +2182,7 @@
    var normalCount=permRen?2:1;
    for(var t=0;t<8;t++){
     for(var na=0;na<normalCount;na++){
-     if(normalFire>10)turns[t].push({side:side,name:p.name,slotIdx:pIdx,what:'通常攻撃',cls:'',fire:normalFire/8/normalCount,heal:0,rate:100,tgFire:1,tgHeal:1,speed:(p.stats||{})['速度']||0,effSpeed:(p.stats||{})['速度']||0,rengeki:!!permRen});
+     if(normalFire>10)turns[t].push({side:side,name:p.name,slotIdx:pIdx,what:'通常攻撃',cls:'',fire:normalFire/8/normalCount,heal:0,rate:100,tgFire:1,tgHeal:1,speed:(p.stats||{})['速度']||0,effSpeed:(p.stats||{})['速度']||0,rengeki:!!permRen,rengekiTactic:permRen?permRen.name:null});
     }
    }
    (p.tacs||[]).forEach(function(tc){
@@ -2440,9 +2444,12 @@
      if(/^連動攻撃/.test(e.text||'')&&e.tactic)
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
        +'『<span class="bl-eff-name">'+esc(e.text)+'</span>』効果付与済み</span></div>';
-     if(/^連撃(\d+(?:\.\d+)?%)?付与$/.test(e.text||''))
+     var renGrantM=String(e.text||'').match(/^連撃(\d+(?:\.\d+)?%|\d+回)?付与(（[^）]+）)?$/);
+     if(renGrantM)
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
-       +'「<span class="bl-eff-name">連撃</span>」効果付与済み</span></div>';
+       +((e.tactic||(x.what!=='通常攻撃'?x.what:''))?'「'+esc(e.tactic||x.what)+'」による':'')
+       +'「<span class="bl-eff-name">連撃'+(renGrantM[1]||'')+(renGrantM[2]||'')
+       +'</span>」効果付与済み</span></div>';
      var tgm=String(e.text||'').match(/^鉄壁(\d+(?:\.\d+)?)%・(\d+)回分付与$/);
      if(tgm)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +'「<span class="bl-eff-name">鉄壁（'+tgm[2]+'）</span>」効果付与済み</span></div>';
@@ -2541,7 +2548,10 @@
     +(x.what==='通常攻撃'
       ?'<span class="bl-chip '+((x.dmgSide||x.side)==='自軍'?'bl-chip-own':'bl-chip-enemy')+'"><i>A</i>通常攻撃</span>'
       :/(継続ダメージ・常時効果)$/.test(x.what)?'':chipOf(x))
-    +(x.what==='通常攻撃'&&!x.diverted&&!x.inactive?''
+    +(x.what==='通常攻撃'&&!x.diverted&&!x.inactive
+      ?(x.rengeki?'<span class="bl-log-act bl-act-on '
+        +((x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy')
+        +'">連撃発動'+(x.rengekiTactic?'（'+esc(x.rengekiTactic)+'）':'')+'</span>':'')
       :'<span class="bl-log-act '+actCls+'">'+act+'</span>')+'</div>'+rateHtml+eff;
   }).join('');
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img

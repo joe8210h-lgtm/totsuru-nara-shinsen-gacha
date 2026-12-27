@@ -1470,6 +1470,10 @@
        ||(blockFirst[a.side+'|'+a.name]||0)-(blockFirst[b.side+'|'+b.name]||0)
        ||linePhase(a)-linePhase(b)||(a.seq||0)-(b.seq||0);
      }).forEach(function(x){
+      /* 大将潰走の時点で戦闘終了。以降の行動行は表示しない
+         （2026-12-27 共有リンク解析: 潰走後に大将・副将が行動していた） */
+      if(state['自軍'][0].remain<=0||state['相手軍'][0].remain<=0){
+       x.afterEnd=true;return;}
       var snapKey=x.side+'|'+x.name;
       if(!replayDisplay._snapDone||replayDisplay._snapTurn!==rt2){
        replayDisplay._snapDone={};replayDisplay._snapTurn=rt2;}
@@ -2093,19 +2097,42 @@
   /* 常時効果の付与行（対象・効果量・発動率の基礎/上昇/合算）は
      ターン1行動ブロックでなく合戦開始へ集約する。 */
   function grantLines(turns,sideCls){
-   var seen={},out=[];
+   var seen={},out=[],rateAgg={};
+   /* 発動率上昇は付与元が複数でも対象戦法ごとに合算して1行で出す
+      （2026-12-27 共有リンク解析: 一行三昧+14と甲斐弓騎兵+12が
+       別行で49%/47%と表示され合算61%が見えなかった） */
+   ((turns&&turns[0])||[]).forEach(function(x){
+    if(!isStaticTac(x.cls)||x.inactive||x.blockedBy||x.afterEnd)return;
+    (x.effects||[]).forEach(function(e){
+     if(!e.staticGrant||e.omit||!e.rateUp)return;
+     var k=e.name+'|'+e.rateUp.tac;
+     if(!rateAgg[k])rateAgg[k]={name:e.name,side:e.side,tac:e.rateUp.tac,
+      base:e.rateUp.base,up:0,src:[]};
+     rateAgg[k].up+=e.rateUp.up;
+     if(rateAgg[k].src.indexOf(x.what)<0)rateAgg[k].src.push(x.what);
+    });
+   });
    ((turns&&turns[0])||[]).forEach(function(x){
     if(!isStaticTac(x.cls)||x.inactive||x.blockedBy||x.afterEnd)return;
     (x.effects||[]).forEach(function(e){
      if(!e.staticGrant||e.omit||(e.kind!=='buff'&&e.kind!=='debuff'))return;
      var body;
      if(e.rateUp){
-      var ru=e.rateUp;
-      body='「'+esc(ru.tac)+'」発動確率上昇'
-       +(typeof ru.base==='number'
-        ?'（基礎'+ru.base+'%＋'+ru.up+'%→'+Math.min(100,ru.base+ru.up)+'%）'
-        :'（＋'+ru.up+'%）');
-     }else body=esc(e.text||'効果付与');
+      var agg=rateAgg[e.name+'|'+e.rateUp.tac];
+      var akey='rate|'+e.name+'|'+e.rateUp.tac;
+      if(seen[akey])return;seen[akey]=true;
+      body='「'+esc(agg.tac)+'」発動確率上昇'
+       +(typeof agg.base==='number'
+        ?'（基礎'+agg.base+'%＋'+agg.up+'%→'+Math.min(100,agg.base+agg.up)+'%）'
+        :'（＋'+agg.up+'%）');
+      out.push('<span class="bl-doc-warlord '
+       +(agg.side==='自軍'?'bl-own':'bl-enemy')+'">['+esc(agg.name)+']</span>'
+       +agg.src.map(function(src){return '<span class="bl-doc-tacname '
+        +sideCls+'">「'+esc(src)+'」</span>';}).join('・')+'による'
+       +body+'効果付与済み');
+      return;
+     }
+     body=esc(e.text||'効果付与');
      var key=e.name+'|'+x.what+'|'+body;
      if(seen[key])return;seen[key]=true;
      out.push('<span class="bl-doc-warlord '
@@ -2589,6 +2616,17 @@
            if(/^能動/.test(text))return /能動/.test(tacType(tc.cls));
            return isActiveTac(tc.cls);
           }
+          function pushRateUp(holder,tacName,up,base){
+           var prev=rows.filter(function(b){return b.rateUp
+            &&b.name===holder&&b.rateUp.tac===tacName;})[0];
+           if(prev){prev.rateUp.up+=up;
+            if(prev.tactic.split('・').indexOf(x.what)<0)
+             prev.tactic+='・'+x.what;return;}
+           rows.push({kind:'buff',side:pcfg.label,name:holder,
+            text:'発動確率上昇',tactic:x.what,grantSide:ownLabel,
+            staticGrant:!!sp.staticSupport,
+            rateUp:{tac:tacName,up:up,base:base}});
+          }
           if(x.what==='甲斐弓騎兵'){
            var firstActive=null,firstHolder=null;
            pcfg.pool.forEach(function(m){
@@ -2597,22 +2635,13 @@
              if(!firstActive&&/能動/.test(tacType(tc.cls))
               &&!tc.invalid&&!tc.dupInvalid){
               firstActive=tc;firstHolder=m.name;}});});
-           if(firstActive&&!rows.some(function(b){
-             return b.rateUp&&b.rateUp.tac===firstActive.name
-              &&b.name===firstHolder;})){
-            rows.push({kind:'buff',side:pcfg.label,name:firstHolder,
-             text:'発動確率上昇',tactic:x.what,grantSide:ownLabel,
-             staticGrant:!!sp.staticSupport,
-             rateUp:{tac:firstActive.name,
-              up:(firstActive.prep||0)>0?12:parseFloat(rum[1]),
-              base:(typeof firstActive.rate==='number'?firstActive.rate:null)}});
-           }
+           if(firstActive)pushRateUp(firstHolder,firstActive.name,
+            (firstActive.prep||0)>0?12:parseFloat(rum[1]),
+            (typeof firstActive.rate==='number'?firstActive.rate:null));
           }else{
            ((rmem&&rmem.tacs)||[]).filter(rateScopeOk).forEach(function(tc){
-            rows.push({kind:'buff',side:pcfg.label,name:n,text:'発動確率上昇',
-             tactic:x.what,grantSide:ownLabel,staticGrant:!!sp.staticSupport,
-             rateUp:{tac:tc.name,up:parseFloat(rum[1]),
-              base:(typeof tc.rate==='number'?tc.rate:null)}});
+            pushRateUp(n,tc.name,parseFloat(rum[1]),
+             (typeof tc.rate==='number'?tc.rate:null));
            });
           }
          }

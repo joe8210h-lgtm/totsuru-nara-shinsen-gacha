@@ -798,7 +798,10 @@
    &&/戦闘中、自身に洞察を付与/.test(effBase)){out.def+=240;out.support+=160;}
   out.rateDecay=rateDecay;out.rateDecayMax=rateDecayMax;
   /* 有効窓・周期・条件発動（ターン配分と表示ラベル用） */
-  var fromM=effBase.match(/(\d+)ターン目(?:以降|から)/);
+  /* 「5ターン目以降の発動では…」（梟雄の計の追加効果条件）は
+     戦法自体の有効開始ターンではない。誤読すると代表ログで
+     5ターン目より前の発動行が消え、発動×0に見える（2026-12-27 J指摘）。 */
+  var fromM=effBase.match(/(\d+)ターン目(?:以降(?!の発動では)|から)/);
   if(fromM)out.fromTurn=parseInt(fromM[1],10)-1;
   var untilM=effBase.match(/(\d+)ターン目(?:終了)?まで/);
   if(untilM)out.untilTurn=parseInt(untilM[1],10)-1;

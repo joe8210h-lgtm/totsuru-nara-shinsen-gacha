@@ -1655,6 +1655,50 @@
  function turnLines(list,side){
   /* 戦法寄与を準備ターン以降へ配分。合計は武将別与ダメ・回復へそろえる推定。 */
   var turns=[[],[],[],[],[],[],[],[]];
+  /* 常時発動率上昇（一行三昧+14・会盟の陣+13・独立独歩等）と
+     甲斐弓騎兵（配置順一番目の能動1件、準備+12/通常+8）を
+     代表1戦の発動判定へ反映する。従来は合算表示（基礎35+26→61%）
+     だけ出て判定は基礎35%のままで、表示と判定が食い違っていた
+     （2026-12-27 J指摘）。tc.rateは基礎値のまま残し、判定専用の
+     実効発動率を別に持つ（合算表示の二重加算防止）。 */
+  var rateBoost={};
+  (list||[]).forEach(function(holder){
+   (holder.tacs||[]).forEach(function(src){
+    if(src.invalid||src.dupInvalid)return;
+    if(src.name==='甲斐弓騎兵'){
+     var firstActive=null,firstHolder=null;
+     (list||[]).forEach(function(m){
+      if(firstActive)return;
+      (m.tacs||[]).forEach(function(tc){
+       if(!firstActive&&/能動/.test(tacType(tc.cls))&&!tc.invalid&&!tc.dupInvalid){
+        firstActive=tc;firstHolder=m.name;}});});
+     if(firstActive){
+      var fk=firstHolder+'|'+firstActive.name;
+      rateBoost[fk]=(rateBoost[fk]||0)+((firstActive.prep||0)>0?12:8);}
+     return;
+    }
+    (src.effectSpec||src.supportSpec||[]).forEach(function(sp){
+     if(!sp.staticSupport||sp.kind!=='buff'||sp.targetSide!=='own')return;
+     var rm=String(sp.label||'').match(/発動率(\d+(?:\.\d+)?)%上昇$/);
+     if(!rm)return;
+     var label=String(sp.label||'');
+     (holder.tacs||[]).forEach(function(tc){
+      if(tc.name===src.name||tc.invalid||tc.dupInvalid)return;
+      var ok;
+      if(/^突撃/.test(label))ok=/突撃/.test(tacType(tc.cls));
+      else if(/^固有以外の能動/.test(label))ok=/能動/.test(tacType(tc.cls))&&tc.kind!=='固有';
+      else if(/^固有準備能動/.test(label))ok=tc.kind==='固有'&&/能動/.test(tacType(tc.cls))&&(tc.prep||0)>0;
+      else if(/^固有/.test(label))ok=tc.kind==='固有'&&isActiveTac(tc.cls);
+      else if(/^準備/.test(label))ok=(tc.prep||0)>0&&isActiveTac(tc.cls);
+      else if(/^能動/.test(label))ok=/能動/.test(tacType(tc.cls));
+      else ok=isActiveTac(tc.cls);
+      if(!ok)return;
+      var k=holder.name+'|'+tc.name;
+      rateBoost[k]=(rateBoost[k]||0)+parseFloat(rm[1]);
+     });
+    });
+   });
+  });
   (list||[]).forEach(function(p,pi){
    var pIdx=(typeof p.slotIdx==='number'?p.slotIdx:pi);
    var tacFire=(p.tacs||[]).reduce(function(a,t){return a+(t.fire||0);},0);
@@ -1678,7 +1722,8 @@
    }
    (p.tacs||[]).forEach(function(tc){
     var prep=Math.min(7,tc.prep||0),w=[],sum=0;
-    var seq=activationSequence(side,p.name,tc.name,tc.cls,tc.rate,prep,
+    var effRate=Math.min(100,(tc.rate||0)+(rateBoost[p.name+'|'+tc.name]||0));
+    var seq=activationSequence(side,p.name,tc.name,tc.cls,effRate,prep,
      tc.cooldown||0,tc.rateDecay||0,tc.rateDecayMax||0);
     /* 指揮・発動率30%（樽俎折衝）等、常時分類でも発動率が100未満なら
        ターンごとに発動判定する。条件発動の指揮は表示ラベルで明示する。 */
@@ -1686,9 +1731,9 @@
      seq=seq.map(function(v,t4){
       return hash01(side+'|'+p.name+'|'+tc.name+'|'+t4)<tc.rate/100?'on':'off';});
     }
-    var expAct=expectedActivations(tc.rate,prep,tc.cooldown||0,
+    var expAct=expectedActivations(effRate,prep,tc.cooldown||0,
      tc.rateDecay||0,tc.rateDecayMax||0);
-    var actBoost=expAct>0?Math.max(1,8*Math.min(100,tc.rate||35)/100/expAct):1;
+    var actBoost=expAct>0?Math.max(1,8*Math.min(100,effRate||35)/100/expAct):1;
     for(var t2=0;t2<8;t2++){
      var v=t2<prep?0:1+(tc.dot>0?(t2-prep)*0.35:0);
      if(typeof tc.fromTurn==='number'&&t2<tc.fromTurn)v=0;
@@ -2302,7 +2347,7 @@
     +'<col class="bl-col-num"><col class="bl-col-act"><col class="bl-col-num"></colgroup>'
     +'<thead><tr>'
     +'<th class="bl-th-name">武将</th><th class="bl-th-dealt">与ダメージ</th><th class="bl-th-taken">被ダメージ</th>'
-    +'<th class="bl-th-heal">回復量</th><th class="bl-th-act">戦法発動</th><th class="bl-th-remain">残兵</th>'
+    +'<th class="bl-th-heal">回復量</th><th class="bl-th-act">戦法発動（代表1戦）</th><th class="bl-th-remain">残兵</th>'
     +'</tr></thead><tbody>'+rows(members,turns,sideCls,srcList)+'</tbody></table></div></div>';
   }
   return '<section class="bl-result" aria-label="合戦結果">'

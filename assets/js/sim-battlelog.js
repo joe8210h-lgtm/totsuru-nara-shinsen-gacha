@@ -2434,7 +2434,9 @@
      turnDealt+=e.delta||0;
     if(e.kind==='heal'&&e.side===blockLabel&&(x.side===blockLabel))
      turnHeal+=e.delta||0;});});
-  var speed=Math.max.apply(null,lines.filter(function(x){return !x.extraLine;}).map(function(x){return x.speed||0;}).concat([0]));
+  var speedLines=lines.filter(function(x){return !x.extraLine&&x.name===name;});
+  var speed=Math.max.apply(null,speedLines.map(function(x){return x.effSpeed||x.speed||0;}).concat([0]));
+  var baseSpeed=Math.max.apply(null,speedLines.map(function(x){return x.speed||0;}).concat([0]));
   var seenDead=false;
   var hasActLine=lines.some(function(x){return !x.dead&&!x.stateEffect&&!x.afterEnd;});
   var rows=lines.map(function(x){
@@ -2643,11 +2645,20 @@
      .filter(function(pt){return !/^連撃継続中$/.test(pt.text||'');});
     if(!parts.length)return '';
     var partsHtml=parts.map(function(pt){
-     /* 表記ルール: 状態行の発生源側の色で出す（付与側が相手軍なら赤）。
-        ブロック側の色で一律に塗ると同名・付与元を取り違える。 */
+     /* 表記ルール1: 武将名は所属色（自軍青・相手軍赤）で統一する。
+        状態文自体は発生源側の色でも、対象名・挑発先名を付与側の色へ
+        継承させない（実配信照合で消失行の自軍名が赤・相手名が青）。 */
      var gCls=(pt.grantSide||(side==='own'?'自軍':'相手軍'))==='自軍'?'bl-own':'bl-enemy';
+     var roster=(window.__simBattleData||{});
      var txt=esc(pt.text).replace(/\[([^\]]+)\]/g,function(m,nm){
-      return '<span class="'+gCls+'">['+nm+']</span>';});
+      var nmCls=gCls;
+      if(nm===pt.targetName)nmCls=pt.targetSide==='自軍'?'bl-own':'bl-enemy';
+      else if(nm===pt.grantName)nmCls=gCls;
+      else if((roster.own||[]).some(function(q){return q.name===nm;})
+       &&!(roster.enemy||[]).some(function(q){return q.name===nm;}))nmCls='bl-own';
+      else if((roster.enemy||[]).some(function(q){return q.name===nm;})
+       &&!(roster.own||[]).some(function(q){return q.name===nm;}))nmCls='bl-enemy';
+      return '<span class="'+nmCls+'">['+nm+']</span>';});
      return '<span class="bl-state-eff '+gCls+'">'+txt+'</span>';
     }).join('<span class="bl-state-sep">／</span>');
     return '<div class="bl-log-row"><span class="bl-prep-label">準備期間</span>'+partsHtml+'</div>';}
@@ -2666,7 +2677,7 @@
    +(isLeaderBlock?'<span class="bl-res-leader">大将</span>':'')
    +'<span class="bl-log-name">['+esc(name)+']</span>'
    +'<span class="bl-side bl-'+side+'">'+(side==='own'?'自軍':'相手軍')+'</span>'
-   +(snap?'<span class="bl-log-stats">Lv50　兵力 <b>'+fmt(snap.remain)+'</b>　撃破数 <b class="bl-num-fire">'+fmt(turnDealt)+'</b>　救援 <b class="bl-num-heal">'+fmt(turnHeal)+'</b>'+(speed?'　行動開始 速度 <b>'+fmt(speed)+'</b>':'')+'</span>':'')
+   +(snap?'<span class="bl-log-stats">Lv50　兵力 <b>'+fmt(snap.remain)+'</b>　撃破数 <b class="bl-num-fire">'+fmt(turnDealt)+'</b>　救援 <b class="bl-num-heal">'+fmt(turnHeal)+'</b>'+(speed?'　行動開始 速度 <b>'+fmt(speed)+'</b>'+(baseSpeed&&baseSpeed!==speed?'（基礎'+fmt(baseSpeed)+'）':''):'')+'</span>':'')
    +'</div>'+rows+'</div>';
  }
  function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex,events){
@@ -3006,7 +3017,7 @@
    +table('自軍',troops.own,ownTurns,'bl-res-own',ownRem,data.own)
    +table('相手軍',troops.enemy,enemyTurns,'bl-res-enemy',foeRem,data.enemy)
    +'</div>'
-   +'<div class="bl-note">表示の分離: 上部の勝率・引分率・敗率・残兵（平均）は全試行の平均です。合戦結果表とターンログは代表1戦（平均残兵に最も近い1戦）の内訳で、全試行平均とは一致しません。戦法発動は代表1戦での能動・突撃の発動回数（反撃時突撃は発動した武将へ帰属）で、×0は代表1戦で不発だった戦法です。指揮・受動・兵種・陣形は常時効果のため回数に含めず、名前だけ記載します。</div>'
+   +'<div class="bl-note">表示の分離: 上部の勝率・引分率・敗率・残兵（平均）は全試行の平均です。合戦結果表とターンログは代表1戦（平均残兵に最も近い1戦）の内訳で、全試行平均とは一致しません。戦法発動は代表1戦での能動・突撃の発動回数（反撃時突撃は発動した武将へ帰属）で、×0は代表1戦で不発だった戦法です。指揮・受動・兵種・陣形は常時効果のため回数に含めず、名前だけ記載します。混乱で同軍へ逸れた兵損は被ダメージに含み、与ダメージ・撃破数には含めません。</div>'
    +'</section>';
  }
  /* バフ・デバフは発動したら対象武将名と効果量を明示する。
@@ -3519,7 +3530,9 @@
     var dotPart=/^(火傷|水攻め|中毒|恐慌|潰走|消沈|一揆|破壊|乱兵)/.test(p.item||p.text||'')
      &&p.grantLine&&typeof p.grantTurn==='number'
      ?p.text+'（付与: '+p.grantLine.what+'・'+(p.grantTurn+1)+'ターン目）':p.text;
-    stateGroups[key].parts.push({text:dotPart,grantSide:p.grantSide||p.side});}
+    stateGroups[key].parts.push({text:dotPart,grantSide:p.grantSide||p.side,
+     targetSide:p.side,targetName:p.name,
+     grantName:p.grantLine?p.grantLine.name:''});}
   });
   /* 僧兵の自己損失: 継続弱体が付いているターンに条件行を出す。
      兵損数値は代表過程の総量に含まれていないため捏造せず、

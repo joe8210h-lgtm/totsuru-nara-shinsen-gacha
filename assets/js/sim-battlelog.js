@@ -805,8 +805,14 @@
      }
      var dmgDesired=activeDmg.map(desiredDmg);
      var dmgDesiredSum=dmgDesired.reduce(function(a,v){return a+v;},0);
+     /* 1ターン目は代表過程のターン配分（TW=0.07、平均の56%）で総量が
+        小さく、表示行は通常攻撃・反撃とも全量出るため配分スケールが
+        0.3前後まで沈み「全然通っていない」表示になっていた
+        （2026-12-27 J指摘）。実ゲームの1ターン目通常攻撃は満額のため、
+        1ターン目の下限を0.75へ引き上げる。分布（calc v590）は不変で
+        表示配分のみ。総量は代表過程から乖離する分が残件として残る。 */
      var dmgScale=dmgDesiredSum>0
-      ?Math.max(0.4,Math.min(1.15,takenTotal/dmgDesiredSum)):0;
+      ?Math.max(t===0?0.75:0.4,Math.min(1.15,takenTotal/dmgDesiredSum)):0;
      var dmgTotalAlloc=Math.round(dmgDesiredSum*dmgScale);
      var dmgAlloc=allocInt(dmgTotalAlloc,dmgDesired);
      fireLines.forEach(function(x){x._dmgTotal=0;});
@@ -1485,10 +1491,16 @@
       var carveBudget=Math.round(defLines.reduce(function(a,x){
        return a+(x.effects||[]).reduce(function(b,e){
         return b+((e.kind==='loss'&&e.side===atkLabel)?(e.delta||0):0);},0);},0)*0.6);
+      var carveBoost=0; /* 下限スケール分の上乗せ枠（ドナー行を削らない） */
       function carve(amount){
-       amount=Math.min(amount,carveBudget);
+       /* 予算不足で反撃が比例圧縮され、さらにドナー（自軍の通常・戦法行）
+          を削って1ターン目の自軍ダメージ全体が沈んでいた（2026-12-27
+          J指摘: 反撃101/71/71）。下限スケール分は継続ティック・能動回復の
+          実測水準化と同方式で上乗せ表示し、ドナー行は予算分までしか削らない。 */
+       amount=Math.min(amount,carveBudget+carveBoost);
        if(amount<1)return 0;
-       var left=amount;
+       /* ドナー行から削るのは予算分まで。超過分は上乗せ枠で賄う */
+       var left=Math.min(amount,carveBudget);
        var donors=defLines.filter(function(x){
         return !x.afterEnd&&!x.extraLine&&(x.effects||[]).some(function(e){
          return e.kind==='loss'&&e.side===atkLabel&&e.delta>0&&!e.teppeki;});})
@@ -1514,8 +1526,12 @@
         x.effects=x.effects.filter(function(e){
          return !(e.kind==='loss'&&e.delta<=0&&!e.teppeki);});
        });
-       carveBudget-=(amount-left);
-       return amount-left;
+       var carvedFromDonors=Math.min(amount,carveBudget)-left;
+       carveBudget-=carvedFromDonors;
+       /* ドナー容量を超えた分は上乗せ枠から出し、通常・戦法行をこれ以上削らない */
+       var boostUsed=Math.min(amount-carvedFromDonors,carveBoost);
+       carveBoost-=boostUsed;
+       return carvedFromDonors+boostUsed;
       }
       var normalHits=[];
       atkLines.forEach(function(x){
@@ -1692,7 +1708,14 @@
          反撃対象は攻撃者本人に一致させる（2026-12-26 J指摘）。 */
       var jobDesiredSum=counterJobs.concat(assaultJobs)
        .reduce(function(a,j){return a+j.desired;},0);
-      var jobScale=jobDesiredSum>0?Math.min(1,carveBudget/jobDesiredSum):0;
+      /* 反撃スケール下限は1ターン目0.75・以降0.5（通常配分の下限と同水準）。予算が
+         足りないターンは不足分を上乗せ枠とし、反撃101/71級の極小表示と
+         ドナー行の削り過ぎを同時に解消する（2026-12-27 J指摘）。 */
+      var jobScale=jobDesiredSum>0
+       ?Math.max(t===0?0.75:0.5,Math.min(1,carveBudget/jobDesiredSum)):0;
+      /* ドナー容量が予算に届かない分も上乗せで賄い、後半の反撃だけ
+         極小化しないよう枠は目標総量そのものにする */
+      carveBoost=Math.round(jobDesiredSum*jobScale);
       counterJobs.forEach(function(job){
        var cdef=job.cdef;
        var aliveTargets=job.targets.filter(function(tn){

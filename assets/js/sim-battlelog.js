@@ -942,6 +942,8 @@
         inFoeBlock?m.name:(sd.mine[0]||m).name,
         typeof what==='function'?what(m,i):what,cls,speed,extra);
        line.dmgSide=sd.label;line.dmgTroops=delta;line._extraApplied=true;
+       /* 剣圧反撃の攻撃者は対象武将でなく義輝（対象名を攻撃側名として出さない） */
+       if(extra==='counter')line.actorName='足利義輝';
        line.slotIdx=inFoeBlock?i:0;
        if(extra==='dot')line.prepEffect=true;
        var effLoss={kind:'loss',side:sd.foeLabel,name:m.name,
@@ -1132,17 +1134,18 @@
        var ti=(x._partTargets||[])[pi];
        if(ti==null||!sd.foe[ti])return;
        var m=sd.foe[ti];
-       var maxBuyouName='';
+       /* 表記ルール: 対象選定は選定基準＋対象名を明示する
+          （曖昧表記は使わない） */
+       var maxBuyouName=x.name;
        if(pt.actor==='allyMaxBuyou'){
-        var mb=null;
+        var bestBuyou=-1;
         atkList3.forEach(function(q){
          var bv=((q.stats||{})['武勇'])||0;
-         if(!mb||bv>mb.v)mb={name:q.name,v:bv};});
-        maxBuyouName=mb?mb.name:'';
+         if(bv>bestBuyou){bestBuyou=bv;maxBuyouName=q.name||x.name;}});
        }
        var sub=pt.kind+'ダメージ'+(pt._pctShow||pt.pct)+'%'
         +(pt.actor==='allyMaxBuyou'
-         ?'（連動攻撃・武勇最高値'+(maxBuyouName?' '+maxBuyouName:'')+'）':'');
+          ?'（連動攻撃・武勇最高値'+(maxBuyouName?' '+maxBuyouName:'')+'）':'');
        var tkey2=sd.foeLabel+'|'+m.name;
        var tlist2=(teppekiCharges[tkey2]||[])
         .filter(function(c){return c.left>0&&t<=c.until;});
@@ -1530,7 +1533,7 @@
         if(delta<1)return;
         tm.remain-=delta;tm.taken+=delta;line.dmgTroops+=delta;
         line.effects.push({kind:'loss',side:atkLabel,name:tn,delta:delta,remain:tm.remain,
-         subLabel:'「'+job.actorName+'」の反撃'});
+         subLabel:'['+job.actorName+']の反撃'});
        });
        if(!line.effects.length)return;
        var actorState=defState[job.actorIdx];
@@ -1561,7 +1564,7 @@
         speed:(atkMember2.stats||{})['速度']||0,effSpeed:(atkMember2.stats||{})['速度']||0,
         effects:[{kind:'loss',side:atkLabel,name:job.attacker,
          delta:aDelta,remain:tm2.remain,
-         subLabel:'「'+job.actorName+'」の反撃による突撃'}],
+         subLabel:'['+job.actorName+']の反撃による突撃'}],
         dmgTroops:aDelta,healTroops:0,seq:seq++,extraLine:'counterAssault',
         _phase:37,dmgSide:defLabel});
        /* 反撃時突撃が発動したターンは通常の突撃不発行を隠し二重判定を解消 */
@@ -2030,6 +2033,19 @@
   });
   return turns;
  }
+ /* 戦闘ログ表記ルール（正本: tools/BATTLELOG_RULES.md、2026-12-27 J指示で最適化）
+    1) 武将名の色は所属で統一: 自軍=青(bl-own)・相手軍=赤(bl-enemy)。
+       攻撃側・対象側・付与元・発生源・肩代わり・反撃者の全役割で同じ。
+       同名武将が両軍にいる場合も色で区別する（対象側の色を継承させない）。
+    2) 対象選定の副ラベルは選定基準＋対象名（例: 武勇最高値 武田信玄）。
+       「味方」「敵」等の曖昧表記は使わない。
+    3) 実ゲーム文型・対象・順序・数値・発生源を明示する。回復は兵数部分のみ緑。
+    4) 能動・突撃は毎ターン判定行（発動/確率により不発/発動準備/
+       再発動不可で不発/制御で不発）を出す。
+    5) 継続ダメージは単一状態文型＋付与元戦法と付与ターンを明示する。
+    6) 兵刃/計略部品は部品ごとに行分離し種別・率の副ラベルを付ける。
+    7) 発動率上昇は対象戦法ごとに合算し基礎+上昇=合算を表示する。
+    違反は tools/battlelog_rules_test.js と総当たり監査で機械検出する。 */
  /* 実ゲーム戦報の文法: 合戦開始＋ターン別タブ、武将別ブロック（顔・[名前]色分け・戦法チップ・発動行）。
     チップのランク文字はデータが無いため分類（能動・指揮等）を出す。捏造しない。 */
  var logTab='start';
@@ -2097,7 +2113,7 @@
    var act,actCls;
    if(x.dead){act='潰走（行動不可）';actCls='bl-act-off';}
    else if(x.prepPhase){act='発動準備';actCls='bl-act-prep';}
-   else if(x.diverted){act='（混乱で味方へ）';actCls='bl-act-off';}
+   else if(x.diverted){act='（混乱で同軍の武将へ）';actCls='bl-act-off';}
    else if(x.what==='通常攻撃'&&!x.inactive){act='通常攻撃';actCls='bl-act-normal';}
    else if(x.inactive){
     /* 実ゲーム文型: 無策=能動戦法発動不可、封撃=通常攻撃不可、
@@ -2182,6 +2198,8 @@
       '$1<span class="bl-eff-who '+atkCls+'">$2</span>');
      h=h.replace(/「([^」]+)」の反撃/,
       '「<span class="bl-eff-who '+atkCls+'">$1</span>」の反撃');
+     h=h.replace(/\[([^\]]+)\]/g,
+      '<span class="bl-eff-who '+atkCls+'">[$1]</span>');
      return '<span class="bl-eff-sub">'+h+'</span>';
     }
     var remainHtml=typeof e.remain==='number'
@@ -2237,12 +2255,24 @@
       +'）</span>」効果を発動</span></div>'
       +'<div class="bl-log-eff">'
       +''
-      +subHtml(e.subLabel)
+      +(e.subLabel?'<span class="bl-eff-sub">'+esc(e.subLabel).replace(/\[([^\]]+)\]/g,
+        '<span class="'+((x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy')+'">[$1]</span>')+'</span>':'')
       +who+'<span class="bl-eff-delta '+targetCls+'">は兵力を<span class="bl-loss-num">0'
       +remainHtml+'</span>損失</span></div>'
       +(e.teppeki.left<=0?'<div class="bl-log-eff">'+who
        +'<span class="bl-eff-delta '+targetCls+'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'');
-    if(e.kind==='loss')
+    if(e.kind==='loss'){
+     /* 表記ルール: 武将名の色は所属で統一（自軍青・相手軍赤）。
+        攻撃側名は対象側の色を継承させず、攻撃側の所属色で出す。
+        同名武将が両軍にいる場合も色で区別できる。 */
+     var actorCls=(x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy';
+     var subHtml=function(lbl){
+      if(!lbl)return '';
+      var h=esc(lbl).replace(/\[([^\]]+)\]/g,
+       '<span class="'+actorCls+'">[$1]</span>');
+      h=h.replace(/(武勇最高値 )([^）]+)/,
+       '$1<span class="'+actorCls+'">$2</span>');
+      return '<span class="bl-eff-sub">'+h+'</span>';};
      return (e.teppekiFail?'<div class="bl-log-eff">'+who
        +'<span class="bl-eff-delta '+targetCls+'">「'+esc(e.teppekiFail.tactic)
        +'」による「<span class="bl-eff-name">鉄壁（'+e.teppekiFail.before
@@ -2251,13 +2281,12 @@
        +'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'')
       +'<div class="bl-log-eff">'
       +''
-      +subHtml(e.branchLabel)
-      +subHtml(e.subLabel)
+      +subHtml(e.branchLabel)+subHtml(e.subLabel)
       +who+'<span class="bl-eff-delta '+targetCls+'">'
       +(x.extraLine==='dot'?'は「'+esc(String(x.what).replace(/による継続ダメージ$/,''))+'」により、兵力'
         :x.what==='通常攻撃'?'は兵力を'
-        :'は'+atkNameHtml+'の『'+esc(x.what)+'』のダメージにより、兵力')
-      +'<span class="bl-loss-num">'+fmt(e.delta)+remainHtml+'</span>損失</span></div>';
+        :'は<span class="'+actorCls+'">['+esc(x.actorName||x.name)+']</span>の『'+esc(x.what)+'』のダメージにより、兵力')
+      +'<span class="bl-loss-num">'+fmt(e.delta)+remainHtml+'</span>損失</span></div>';}
     if(!(e.delta>0))return '';
     return '<div class="bl-log-eff">'+who
      +'<span class="bl-eff-delta '+targetCls+'">'
@@ -2272,9 +2301,11 @@
      .filter(function(pt){return !/^連撃継続中$/.test(pt.text||'');});
     if(!parts.length)return '';
     var partsHtml=parts.map(function(pt){
-     var gCls=side==='own'?'bl-own':'bl-enemy';
+     /* 表記ルール: 状態行の発生源側の色で出す（付与側が相手軍なら赤）。
+        ブロック側の色で一律に塗ると同名・付与元を取り違える。 */
+     var gCls=(pt.grantSide||(side==='own'?'自軍':'相手軍'))==='自軍'?'bl-own':'bl-enemy';
      var txt=esc(pt.text).replace(/\[([^\]]+)\]/g,function(m,nm){
-      return '<span class="'+(side==='own'?'bl-own':'bl-enemy')+'">['+nm+']</span>';});
+      return '<span class="'+gCls+'">['+nm+']</span>';});
      return '<span class="bl-state-eff '+gCls+'">'+txt+'</span>';
     }).join('<span class="bl-state-sep">／</span>');
     return '<div class="bl-log-row"><span class="bl-prep-label">準備期間</span>'+partsHtml+'</div>';}
@@ -2368,7 +2399,10 @@
    var text=e.replace(/（約\d+兵の損失、残(\d+)）/,'（残$1スタック）');
    var html=esc(text)
     .replace(/\[([^\]]+)\]/g,function(mm,nm){
-     var sd=sideMap[nm]||targetSide;
+     /* 同名ミラーでも色で区別する: 軍が特定できない名前は
+        このイベントの帰属側（付与行は付与側、それ以外は対象側）で塗る */
+     var sd=sideMap[nm];
+     if(!sd||sd==='both')sd=(nm==='足利義輝'?grantSide:(targetSide||blockSide));
      return '<span class="bl-'+sd+'">['+nm+']</span>';})
     .replace(/「(公方之太刀|剣圧|与ダメージ低下)」/g,
      '<span class="bl-'+grantSide+'">「$1」</span>')
@@ -2598,7 +2632,7 @@
      +(invalidNames.length?'<span class="bl-res-tacs bl-res-static">無効：'
        +invalidNames.join('・')+'</span>':'');
     return '<tr class="'+sideCls+'"><td class="bl-res-name"><span class="bl-res-nameline">'
-     +(i===0?'<span class="bl-res-leader">大将</span>':'')+esc(m.name)+'</span>'
+     +(i===0?'<span class="bl-res-leader">大将</span>':'')+'<span class="'+(sideCls==='bl-res-own'?'bl-own':'bl-enemy')+'">'+esc(m.name)+'</span></span>'
      +(listing||'<span class="bl-res-tacs">発動した戦法なし</span>')+'</td>'
      +numCell('bl-res-dealt',m.kills)
      +numCell('bl-res-taken',m.taken)

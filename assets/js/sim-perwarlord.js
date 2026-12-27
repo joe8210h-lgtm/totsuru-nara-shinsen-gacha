@@ -1363,7 +1363,7 @@
     else if(p.roleKey==='def'){mainStat='統率';statWhy='被ダメージを抑えるため';}
     else if(p.roleKey==='aux'){mainStat=(b.stats['統率']||0)>=(b.stats['知略']||0)?'統率':'知略';statWhy='支援効果に直結するため';}
     else{mainStat=(b.stats['知略']||0)>(b.stats['武勇']||0)+25?'知略':(b.stats['武勇']||0)>(b.stats['知略']||0)+25?'武勇':'統率';statWhy='主火力に直結するため';}
-    advice.push('属性振りは'+mainStat+'優先が目安です（'+statWhy+'）。'+allocTxt);
+    advice.push('ステ振りは推奨振りをあらかじめ振った数値で計算しています。');
     if(rank[i]>1&&p.roleKey==='ctrl')advice.push('速度'+p.speed+'で'+rank[i]+'番手です。速度振りで先手にすると制御の価値が上がります。');
     if((s.totsu||0)<5)advice.push('凸+1で寄与は約3%（約'+fmt(p.contrib*0.03)+'分）伸びる目安です。特性解放は凸1・3・5です。');
     var cands=Object.keys(window.__simByName||{}).map(function(n){return window.__simByName[n];})

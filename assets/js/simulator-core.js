@@ -228,12 +228,7 @@ return '<div class="sim-slot" data-slot="'+i+'"><div class="sim-head"><div class
 
  +'<label for="sim-busho-input-'+i+'">武将</label><div class="sim-busho-wrap"><div class="sim-busho-search"><input class="sim-busho-input" id="sim-busho-input-'+i+'" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sim-busho-suggest-'+i+'" aria-autocomplete="list" placeholder="武将名・読み・戦法・勢力"><button type="button" class="sim-busho-clear" aria-label="武将検索をクリア" hidden>×</button></div><div class="busho-suggest sim-busho-suggest" id="sim-busho-suggest-'+i+'" role="listbox" aria-label="武将検索候補" hidden></div></div><select class="sim-busho" hidden aria-hidden="true" tabindex="-1"><option value="">未選択</option>'+bushoOpts+'</select></div><figure class="sim-thumb" aria-hidden="true"><img class="sim-thumb-img" alt="" width="54" height="72" loading="lazy" decoding="async"><span class="sim-thumb-empty">武将</span></figure></div>'
 +'<div class="sim-subrow"><div class="sim-mini"><label>凸数</label><select class="sim-totsu">'+opts(['0','1','2','3','4','5'],'0','')+'</select></div>'
-+'<div class="sim-alloc-cell"><label>属性振り（目安・統/武/知/速）</label><div class="sim-alloc">'
-+'<input class="sim-alloc-in" data-k="統率" type="number" min="0" max="200" placeholder="統" aria-label="統率への属性振り">'
-+'<input class="sim-alloc-in" data-k="武勇" type="number" min="0" max="200" placeholder="武" aria-label="武勇への属性振り">'
-+'<input class="sim-alloc-in" data-k="知略" type="number" min="0" max="200" placeholder="知" aria-label="知略への属性振り">'
-+'<input class="sim-alloc-in" data-k="速度" type="number" min="0" max="200" placeholder="速" aria-label="速度への属性振り">'
-+'</div></div></div>'
++'</div>'
 +'<label class="sim-koyu-label">固有戦法</label><div class="sim-koyu"></div>'
 +'<div class="sim-tacrow"><div class="sim-tac-cell">'+tacField(i,1)+'</div><div class="sim-tac-cell">'+tacField(i,2)+'</div></div>'
 +'<div class="sim-heigaku"><label>兵学メイン（奇）</label>'+heiField('sim-hei')+'<div class="sim-hei-note"></div>'
@@ -264,9 +259,7 @@ function enemyFreeRaw(){
   return {heishu:document.getElementById('sim-enemy-heishu').value,
     corrections:enemyCorrections(),
     slots:[].slice.call(enemyFreeEl.querySelectorAll('.sim-enemy-slot')).map(function(el){
-      var alloc={};
-      [].slice.call(el.querySelectorAll('.sim-enemy-alloc-in')).forEach(function(inp){
-        var v=parseInt(inp.value,10);if(v>0)alloc[inp.getAttribute('data-k')]=Math.min(200,v);});
+      var alloc={}; /* 推奨ステ振りはサーバー側で正本化。旧入力値は無視 */
       var heiEl=el.querySelector('.sim-enemy-hei');
       return {name:el.querySelector('.sim-enemy-busho').value.trim(),
         totsu:parseInt(el.querySelector('.sim-enemy-totsu').value,10)||0,lv:50,
@@ -301,9 +294,7 @@ function setEnemyFree(data){
     var heiEl=el.querySelector('.sim-enemy-hei');if(heiEl)heiEl.value=s.hei||'';
     [1,2,3].forEach(function(n){var e=el.querySelector('.sim-enemy-hi'+n);
       if(e)e.value=(s.hi&&s.hi[n-1])||'';});
-    [].slice.call(el.querySelectorAll('.sim-enemy-alloc-in')).forEach(function(inp){
-      var v=s.alloc&&s.alloc[inp.getAttribute('data-k')];
-      inp.value=v?String(v):'';});
+
   });
 }
 function setEnemyMode(mode){
@@ -364,17 +355,13 @@ function applyEnemyShare(data){
         +'<span class="sim-enemy-wrap sim-enemy-tac1-wrap"><input class="sim-enemy-tac1" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="戦法1・読み" aria-label="相手'+role+'の戦法1"><span class="busho-suggest sim-enemy-suggest sim-enemy-tac-suggest" role="listbox" aria-label="相手'+role+'の戦法1検索候補" hidden></span></span>'
         +'<span class="sim-enemy-wrap sim-enemy-tac2-wrap"><input class="sim-enemy-tac2" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="戦法2・読み" aria-label="相手'+role+'の戦法2"><span class="busho-suggest sim-enemy-suggest sim-enemy-tac-suggest" role="listbox" aria-label="相手'+role+'の戦法2検索候補" hidden></span></span>'
         +'<span class="sim-enemy-sub">'
-        +'<span class="sim-enemy-alloc" aria-label="相手'+role+'の属性振り（統率・武勇・知略・速度）">'
-        +['統率','武勇','知略','速度'].map(function(k){
-           return '<input class="sim-enemy-alloc-in" data-k="'+k+'" type="number" min="0" max="200" placeholder="'+k[0]+'" aria-label="相手'+role+'の'+k+'への属性振り">';
-         }).join('')+'</span>'
         +'<select class="sim-enemy-hei" aria-label="相手'+role+'の兵学メイン（奇）">'+enemyHeiOpts('ki','兵学メイン（奇）')+'</select>'
         +[1,2,3].map(function(n){
            return '<select class="sim-enemy-hi'+n+'" aria-label="相手'+role+'の兵学'+n+'（正）">'+enemyHeiOpts('sei','兵学'+n+'（正）')+'</select>';
          }).join('')
         +'</span></div>';
     }).join('')
-    +'<p class="mu-note">相手3名がそろうとシミュレーション勝率・引き分け率・敗率と兵損を表示します（Lv50想定）。相手の兵学・属性振りも設定分を反映します。</p>';
+    +'<p class="mu-note">相手3名がそろうとシミュレーション勝率・引き分け率・敗率と兵損を表示します（Lv50想定）。相手の兵学も設定分を反映します。ステ振りは推奨振りをあらかじめ振った数値で計算します。</p>';
   enemySel.parentNode.insertBefore(enemyFreeEl,document.getElementById('sim-matchup-result'));
   var style=document.createElement('style');
   style.textContent='.sim-enemy-lv-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}'
@@ -391,7 +378,6 @@ function applyEnemyShare(data){
     +'.sim-enemy-wrap .sim-enemy-suggest{width:min(320px,calc(100vw - 104px));max-height:min(46vh,340px);overflow-y:auto}'
     +'.sim-enemy-tac2-wrap .sim-enemy-suggest{left:auto;right:0;width:min(340px,calc(100vw - 40px))}'
     +'.sim-enemy-sub{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}'
-    +'.sim-enemy-alloc{display:flex;gap:4px}.sim-enemy-alloc-in{width:3.4em!important}'
     +'.sim-enemy-sub select{width:auto!important;flex:1 1 8em}'
     +'@media(max-width:640px){.sim-enemy-slot{grid-template-columns:3em minmax(0,1fr) minmax(0,1fr) 4.8em}'
     +'.sim-enemy-slot .sim-enemy-role{grid-column:1;grid-row:1}'
@@ -1029,7 +1015,7 @@ tac:[el.querySelector('.sim-tac1').value,el.querySelector('.sim-tac2').value],
 hei:s1?'':el.querySelector('.sim-hei').value,
 hi:s1?['','','']:[el.querySelector('.sim-hi1').value,el.querySelector('.sim-hi2').value,el.querySelector('.sim-hi3').value],
 apt:'',
-alloc:(function(){var a={};el.querySelectorAll('.sim-alloc-in').forEach(function(inp){var v=parseInt(inp.value,10);if(v>0)a[inp.getAttribute('data-k')]=v;});return a;})()};})};
+alloc:{}};})}; /* 推奨ステ振りはサーバー側で正本化 */
 }
 function setState(st){
 if(!st)return;
@@ -1055,7 +1041,7 @@ el.querySelector('.sim-hi1').value=heiItem(s.hi&&s.hi[0]);
 el.querySelector('.sim-hi2').value=heiItem(s.hi&&s.hi[1]);
 el.querySelector('.sim-hi3').value=heiItem(s.hi&&s.hi[2]);
 var aptEl=el.querySelector('.sim-apt');if(aptEl)aptEl.value=s.apt||'';
-el.querySelectorAll('.sim-alloc-in').forEach(function(inp){var v=s.alloc&&s.alloc[inp.getAttribute('data-k')];inp.value=v?String(v):'';});});
+});
 applySeason();
 render();
 }
@@ -1077,7 +1063,7 @@ function unlockedTraits(b,totsu){
 }
 
 /* ===== 評価はサーバーAPIで計算（係数・重み・探索ロジックはクライアントに置かない） ===== */
-(function(){var s=document.createElement('style');s.textContent='.sim-alloc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.sim-alloc-in{width:100%;box-sizing:border-box;min-width:0}';document.head.appendChild(s);})();
+
 var EXPECTED_CALC_VERSION='v590';
 var CALC_UPDATED_LABEL='計算式 2026-12-24更新';
 var API_BASE=(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app')?'':'https://totsuru-nara-shinsen-gacha.vercel.app';
@@ -2030,7 +2016,7 @@ function shareEncodeShort(payload,version){
    var idx=SHARE_SEI_IDS.indexOf(base);if(idx<0)return null;
    put(idx*2+lvl+1,7);
   }
-  var alloc=s.alloc||{},akeys=Object.keys(alloc).filter(function(k){return Number(alloc[k])>0;});
+  var alloc={},akeys=[]; /* 共有リンクへ旧allocを乗せない（復元時は推奨振り） */
   if(!akeys.length){put(0,1);}
   else{
    put(1,1);
@@ -2099,7 +2085,7 @@ function shareEncodeShort(payload,version){
      var fidx=SHARE_SEI_IDS.indexOf(fbase);if(fidx<0)return null;
      put(fidx*2+flvl+1,7);
     }
-    var falloc=fs.alloc||{},fakeys=Object.keys(falloc).filter(function(k){return Number(falloc[k])>0;});
+    var falloc={},fakeys=[];
     if(!fakeys.length){put(0,1);}
     else{
      put(1,1);
@@ -2382,8 +2368,7 @@ function autosaveCollect(){
  slotEls().forEach(function(el,i){
   var slot=st.slots[i];if(!slot)return;
   if(el.querySelector('.sim-totsu').value==='')slot.totsu='';
-  slot.allocRaw={};
-  el.querySelectorAll('.sim-alloc-in').forEach(function(inp){slot.allocRaw[inp.getAttribute('data-k')]=inp.value;});
+
  });
  var trials=document.getElementById('sim-mc-trials');
  return {v:1,lvDefault:1,state:st,
@@ -2422,11 +2407,6 @@ function autosaveApply(data){
  if(tplSel&&data.template!==undefined)tplSel.value=String(data.template)==='3'?'4':(data.template||'');
  if(data.enemyData)applyEnemyShare(data.enemyData);
  setState(data.state);
- slotEls().forEach(function(el,i){
-  var slot=data.state.slots[i];
-  if(slot&&slot.allocRaw)el.querySelectorAll('.sim-alloc-in').forEach(function(inp){
-   var v=slot.allocRaw[inp.getAttribute('data-k')];if(v!==undefined)inp.value=v;});
- });
  return true;
 }
 function autosaveRestore(){

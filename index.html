@@ -347,10 +347,6 @@ if(innerWidth<=760){var dock=document.getElementById('adv-dock');
 
 
 <script>document.addEventListener('error',function(e){var img=e.target;if(!img||img.tagName!=='IMG'||!img.dataset.b64||img.dataset.b64Done)return;img.dataset.b64Done='1';fetch(img.dataset.b64).then(function(r){return r.text();}).then(function(t){img.src='data:image/webp;base64,'+t.trim();}).catch(function(){});},true);</script><script>document.addEventListener('error',function(e){var img=e.target;if(!img||img.tagName!=='IMG'||!img.dataset.b64||img.dataset.b64Done)return;img.dataset.b64Done='1';fetch(img.dataset.b64).then(function(r){return r.text();}).then(function(t){img.src='data:image/webp;base64,'+t.trim();}).catch(function(){});},true);</script><script>document.addEventListener('error',function(e){var img=e.target;if(!img||img.tagName!=='IMG'||!img.dataset.b64||img.dataset.b64Done)return;img.dataset.b64Done='1';fetch(img.dataset.b64).then(function(r){return r.text();}).then(function(t){img.src='data:image/webp;base64,'+t.trim();}).catch(function(){});},true);</script>
-<script>/* sim-alloc-live-20261216 */
-(function(){var g=document.getElementById('sim-grid');if(!g)return;var t=null;
-g.addEventListener('input',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('sim-alloc-in')){clearTimeout(t);t=setTimeout(function(){if(typeof render==='function')render();},350);}});})();
-</script>
 <script>/* anti-meta-panel-20261216 */
 (function(){
  function renderPanel(){

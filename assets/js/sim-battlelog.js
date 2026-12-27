@@ -2603,7 +2603,8 @@
      turnDealt+=e.delta||0;
     if(e.kind==='heal'&&e.side===blockLabel&&(x.side===blockLabel))
      turnHeal+=e.delta||0;});});
-  var speedLines=lines.filter(function(x){return !x.extraLine&&x.name===name;});
+  var speedLines=lines.filter(function(x){return !x.extraLine&&!x.stateEffect&&x.name===name;});
+  if(!speedLines.length)speedLines=lines.filter(function(x){return !x.extraLine&&x.name===name;});
   var speed=Math.max.apply(null,speedLines.map(function(x){return x.effSpeed||x.speed||0;}).concat([0]));
   var baseSpeed=Math.max.apply(null,speedLines.map(function(x){return x.speed||0;}).concat([0]));
   var seenDead=false;
@@ -3724,37 +3725,137 @@
      制御全種を含む弱体付与を全期間無効化する（2026-12-22 J指示）。
      計算側（_battle.js）は制御状態割合を逓減で削る平均効果で、
      「複数弱体から一部をランダムに消す」期待値と一致させている。 */
-  /* 速度低下を制御・浄化の順序判定前に反映する。基礎速度で判定すると
-     速度低下で後手になった付与者が先手扱いになり、既に行動した対象を
-     遡って止めて持続も1回分短くなる（1:20 T4 啄木鳥威圧）。 */
-  [[ownTurns],[enemyTurns]].forEach(function(cfg){
-   cfg[0].forEach(function(lines){
-    lines.forEach(function(x){
-     if(typeof x.effSpeed!=='number')x.effSpeed=x.speed||0;});});
-  });
-  pendingState.forEach(function(p){
-   var sm=String(p.item||'').match(/速度(\d+)低下/);
-   if(!sm||/効果が消失/.test(p.text||''))return;
-   var turns=p.side==='自軍'?ownTurns:enemyTurns;
-   var amt=parseInt(sm[1],10);
-   (turns[p.turn]||[]).forEach(function(x){
-    if(x.name===p.name)x.effSpeed=Math.min(x.effSpeed,Math.max(1,(x.speed||0)-amt));});
-   if(p.grantLine)(turns[p.grantTurn]||[]).forEach(function(x){
-    if(x.name===p.name&&(p.grantLine.speed||0)>(x.speed||0))
-     x.effSpeed=Math.min(x.effSpeed,Math.max(1,(x.speed||0)-amt));});
-  });
+  /* 制御・浄化・速度低下の固定点反復（2026-12-27 control_violation 57件）。
+     従来は速度低下反映→制御持続→浄化→制御停止の順に1回だけ処理して
+     いたため、(A)地黄八幡等の複数状態同時付与で無策により不発になる
+     能動浄化（回天転運）が封撃だけを先に消し、通常攻撃が通っていた。
+     (B)制御で不発になる付与行の速度低下が先に反映され、実効速度・
+     行動順・制御持続がずれて、行動済み対象を遡って止める/止めない
+     判定が表示順と食い違っていた。
+     付与状態の初期集合を保存し、不発行集合が安定するまで
+     「実効速度再計算（不発行の付与を除く）→制御持続→浄化
+     （不発行の浄化・付与を除く）→制御停止」を繰り返す。
+     分布・EV（calc v590）は変えない表示側のみの機構修正。 */
+  /* 行動順序の正本: 実効速度→同速度は自軍先行→配置順。
+     ブロック表示順（turnPane）と同じ規則で制御・浄化・速度低下の
+     同ターン有効判定を行う。同速度で先に表示される付与者の制御が
+     同ターンに効かず、付与後に行動する表示になっていた是正
+     （0:19 T5 ねね61→徳川家康61混乱、1:1 山本勘助142同士の威圧）。 */
+  var actsBeforeLine=function(a,b){
+   if(!a||!b)return false;
+   var ae=a.effSpeed||a.speed||0,be=b.effSpeed||b.speed||0;
+   if(ae!==be)return ae>be;
+   if(a.side!==b.side)return a.side==='自軍';
+   return (typeof a.slotIdx==='number'?a.slotIdx:99)
+    <(typeof b.slotIdx==='number'?b.slotIdx:99);};
+  var pendingSnapshot=pendingState.map(function(p){
+   return Object.assign({},p);});
+  purifyEvents.forEach(function(ev){
+   ev._rowText0=ev.row.text;ev._rowOmit0=!!ev.row.omit;});
+  var prevFixSig=null;
+  /* 実効速度の再計算。浄化で消えた速度低下を残さないため、
+     浄化の前後で呼ぶ（洞察で無効化された速度低下が付与者の
+     実効速度だけ下げ、制御の同ターン判定・持続をずらしていた。
+     5:17 T2 五里霧中混乱）。 */
+  var applySpeedDown=function(){
+   [[ownTurns],[enemyTurns]].forEach(function(cfg){
+    cfg[0].forEach(function(lines){
+     lines.forEach(function(x){
+      x.effSpeed=x.speed||0;});});
+   });
+   pendingState.forEach(function(p){
+    var sm=String(p.item||'').match(/速度(\d+)低下/);
+    if(!sm||/効果が消失/.test(p.text||''))return;
+    if(p.grantLine&&p.grantLine.blockedBy)return;
+    var turns=p.side==='自軍'?ownTurns:enemyTurns;
+    var amt=parseInt(sm[1],10);
+    (turns[p.turn]||[]).forEach(function(x){
+     if(x.name===p.name)x.effSpeed=Math.min(x.effSpeed,Math.max(1,(x.speed||0)-amt));});
+    if(p.grantLine)(turns[p.grantTurn]||[]).forEach(function(x){
+     if(x.name===p.name&&actsBeforeLine(p.grantLine,x))
+      x.effSpeed=Math.min(x.effSpeed,Math.max(1,(x.speed||0)-amt));});
+   });
+  };
+  for(var fixIter=0;fixIter<6;fixIter++){
+  pendingState=pendingSnapshot.map(function(p){
+   return Object.assign({},p);});
+  purifyEvents.forEach(function(ev){
+   ev.row.text=ev._rowText0;ev.row.omit=ev._rowOmit0;});
+  applySpeedDown();
   var effOf=function(side,name,turn){
    var turns=side==='自軍'?ownTurns:enemyTurns;
    var ln=(turns[turn]||[]).filter(function(x){return x.name===name;})[0];
    return ln?(ln.effSpeed||ln.speed||0):0;};
+  purifyEvents.sort(function(a,b){return a.turn-b.turn;});
+  purifyEvents.forEach(function(ev){
+   /* 制御で不発になる浄化行は解除しない（無策中の回天転運が
+      同時付与された封撃だけを消していた是正） */
+   if(ev.grantLine&&ev.grantLine.blockedBy)return;
+   /* 浄化は行動順序で判定する: 同ターンに浄化者より遅い付与者が
+      後から付けた弱体まで遡って解除しない（2026-12-27 J指摘:
+      無策付与後に能動発動。回天転運が同ターン後付与の無策を
+      速度順序を無視して消し、付与行だけ残っていた） */
+   var grantBeforePurify=function(p){
+    return p.grantTurn<ev.turn
+     ||(p.grantTurn===ev.turn&&p.grantLine&&ev.grantLine
+      &&actsBeforeLine(p.grantLine,ev.grantLine));};
+   /* 対象が行動済みの同ターン状態は、後から来た浄化で遡って消さない
+      （4:10 T4付与の混乱がT5に効く前に、同ターン後半の回天転運が
+      状態行ごと消して通常攻撃が逸れなくなっていた）。浄化者が対象より
+      先に行動する場合と、自身の戦法フェーズ浄化（通常攻撃前）のみ
+      同ターン分も解除できる。 */
+   var purifyTurns=ev.side==='自軍'?ownTurns:enemyTurns;
+   var purifyTargetLine=(purifyTurns[ev.turn]||[])
+    .filter(function(x){return x.name===ev.name;})[0];
+   var purifyBeforeAction=!!ev.grantLine
+    &&((ev.grantLine.name===ev.name&&ev.grantLine.side===ev.side)
+     ||actsBeforeLine(ev.grantLine,purifyTargetLine));
+   var purifyApplies=function(p){
+    return grantBeforePurify(p)
+     &&(p.turn>ev.turn||(p.turn===ev.turn&&purifyBeforeAction));};
+   var cand={};
+   pendingState.forEach(function(p){
+    if(p.kind!=='debuff'||p.side!==ev.side||p.name!==ev.name||!p.item)return;
+    if(p.grantLine&&p.grantLine.blockedBy)return;
+    if(ev.insight){
+     if(p.grantTurn>=(ev.permanent?ev.turn:ev.turn+1)&&p.grantTurn<=ev.endTurn)cand[p.item]=true;
+    }else if(purifyApplies(p))cand[p.item]=true;
+   });
+   /* 自分を止める制御は自分の能動浄化で解除できない（威圧・麻痺中は
+      行動不能、無策中は能動発動不可。回天転運が威圧を消して発動する
+      表示の是正） */
+   if(!ev.insight&&ev.grantLine&&ev.name===ev.grantLine.name){
+    var pType=tacType(ev.grantLine.cls);
+    ['麻痺','威圧'].forEach(function(st){delete cand[st];});
+    if(/能動/.test(pType))delete cand['無策'];
+   }
+   var items=Object.keys(cand).sort(function(a,b){
+    return hash01(ev.seed+'|'+b)-hash01(ev.seed+'|'+a);});
+   var chosen=ev.insight?items:items.slice(0,ev.count);
+   if(chosen.length){
+    pendingState=pendingState.filter(function(p){
+     return !(p.kind==='debuff'&&p.side===ev.side&&p.name===ev.name
+      &&chosen.indexOf(p.item)>=0
+      &&(ev.insight?(p.grantTurn>=(ev.permanent?ev.turn:ev.turn+1)&&p.grantTurn<=ev.endTurn)
+                   :purifyApplies(p)));});
+    if(!ev.insight)ev.row.text=ev.row.text.replace(/弱体\d+個浄化/,'弱体'+chosen.length+'個浄化');
+    ev.row.text+='（'+(ev.insight?'無効化：':'')+chosen.join('・')+'）';
+   }else if(!ev.insight){
+    ev.row.omit=true; /* 浄化対象なしは実ゲーム表記でないため行を出さない */
+   }
+  });
+  applySpeedDown();
   var ctrlSeen={};
   pendingState.slice().forEach(function(p){
    if(!p.state||!p.grantLine||typeof p.dur!=='number')return;
+   if(p.grantLine.blockedBy)return;
    var key=p.grantTurn+'|'+p.side+'|'+p.name+'|'+p.state+'|'+p.grantLine.name+'|'+p.grantLine.what;
    if(ctrlSeen[key])return;ctrlSeen[key]=true;
-   var grantorEff=p.grantLine.effSpeed||p.grantLine.speed||0;
-   var targetEff=effOf(p.side,p.name,p.grantTurn);
-   var shouldLeft=grantorEff>targetEff?Math.max(0,p.dur-1):p.dur;
+   var targetTurns=p.side==='自軍'?ownTurns:enemyTurns;
+   var targetLine=(targetTurns[p.grantTurn]||[])
+    .filter(function(x){return x.name===p.name;})[0];
+   var shouldLeft=actsBeforeLine(p.grantLine,targetLine)
+    ?Math.max(0,p.dur-1):p.dur;
    var group=pendingState.filter(function(q){
     return q.state===p.state&&q.side===p.side&&q.name===p.name
      &&q.grantTurn===p.grantTurn&&q.grantLine===p.grantLine&&!q.noStateRow;});
@@ -3779,47 +3880,6 @@
      if(!q.state&&q.side===p.side&&q.name===p.name&&q.grantTurn===p.grantTurn
       &&q.grantLine===p.grantLine&&q.item===p.item
       &&/効果が消失$/.test(q.text||''))q.turn=Math.min(7,p.grantTurn+shouldLeft+1);});
-   }
-  });
-  purifyEvents.sort(function(a,b){return a.turn-b.turn;});
-  purifyEvents.forEach(function(ev){
-   /* 浄化は行動順序で判定する: 同ターンに浄化者より遅い付与者が
-      後から付けた弱体まで遡って解除しない（2026-12-27 J指摘:
-      無策付与後に能動発動。回天転運が同ターン後付与の無策を
-      速度順序を無視して消し、付与行だけ残っていた） */
-   var grantBeforePurify=function(p){
-    return p.grantTurn<ev.turn
-     ||(p.grantTurn===ev.turn&&p.grantLine&&ev.grantLine
-      &&((p.grantLine.effSpeed||p.grantLine.speed||0)
-       >(ev.grantLine.effSpeed||ev.grantLine.speed||0)));};
-   var cand={};
-   pendingState.forEach(function(p){
-    if(p.kind!=='debuff'||p.side!==ev.side||p.name!==ev.name||!p.item)return;
-    if(ev.insight){
-     if(p.grantTurn>=(ev.permanent?ev.turn:ev.turn+1)&&p.grantTurn<=ev.endTurn)cand[p.item]=true;
-    }else if(p.turn>=ev.turn&&grantBeforePurify(p))cand[p.item]=true;
-   });
-   /* 自分を止める制御は自分の能動浄化で解除できない（威圧・麻痺中は
-      行動不能、無策中は能動発動不可。回天転運が威圧を消して発動する
-      表示の是正） */
-   if(!ev.insight&&ev.grantLine&&ev.name===ev.grantLine.name){
-    var pType=tacType(ev.grantLine.cls);
-    ['麻痺','威圧'].forEach(function(st){delete cand[st];});
-    if(/能動/.test(pType))delete cand['無策'];
-   }
-   var items=Object.keys(cand).sort(function(a,b){
-    return hash01(ev.seed+'|'+b)-hash01(ev.seed+'|'+a);});
-   var chosen=ev.insight?items:items.slice(0,ev.count);
-   if(chosen.length){
-    pendingState=pendingState.filter(function(p){
-     return !(p.kind==='debuff'&&p.side===ev.side&&p.name===ev.name
-      &&chosen.indexOf(p.item)>=0
-      &&(ev.insight?(p.grantTurn>=(ev.permanent?ev.turn:ev.turn+1)&&p.grantTurn<=ev.endTurn)
-                   :(p.turn>=ev.turn&&grantBeforePurify(p))));});
-    if(!ev.insight)ev.row.text=ev.row.text.replace(/弱体\d+個浄化/,'弱体'+chosen.length+'個浄化');
-    ev.row.text+='（'+(ev.insight?'無効化：':'')+chosen.join('・')+'）';
-   }else if(!ev.insight){
-    ev.row.omit=true; /* 浄化対象なしは実ゲーム表記でないため行を出さない */
    }
   });
   /* 制御下の発動停止をログへ一致させる（2026-12-19 J指摘）。
@@ -3851,8 +3911,7 @@
       pendingState.forEach(function(p){
        if(p.state&&p.grantTurn===t&&p.side===cfg[1]&&p.name===x.name
         &&p.grantLine&&p.grantLine!==x
-        &&((p.grantLine.effSpeed||p.grantLine.speed||0)
-         >(x.effSpeed||x.speed||0)))st[p.state]=true;
+        &&actsBeforeLine(p.grantLine,x))st[p.state]=true;
       });
       var type=tacType(x.cls);
       var by='';
@@ -3876,6 +3935,16 @@
    if(pendingState.length!==before)changed=true;
    if(!changed)break;
   }
+  var fixSig=[];
+  [[ownTurns],[enemyTurns]].forEach(function(cfg){
+   cfg[0].forEach(function(lines){
+    lines.forEach(function(x){
+     fixSig.push((x.blockedBy||'')+'/'+(x.diverted?1:0)+'/'+(x.effSpeed||0));});});
+  });
+  fixSig=fixSig.join(',');
+  if(fixSig===prevFixSig)break;
+  prevFixSig=fixSig;
+  } /* 固定点反復ここまで */
   [[ownTurns],[enemyTurns]].forEach(function(cfg){
    cfg[0].forEach(function(lines){
     lines.forEach(function(x){
@@ -3949,18 +4018,29 @@
   [[ownTurns],[enemyTurns]].forEach(function(cfg){
    cfg[0].forEach(function(lines){
     lines.forEach(function(x){
-     if(typeof x.effSpeed!=='number')x.effSpeed=x.speed||0;});});
+     if(!x.stateEffect)x.effSpeed=x.speed||0;});});
   });
   pendingState.forEach(function(p){
    var sm=String(p.item||'').match(/速度(\d+)低下/);
    if(!sm||/効果が消失/.test(p.text||''))return;
+   if(p.grantLine&&p.grantLine.blockedBy)return;
    var turns=p.side==='自軍'?ownTurns:enemyTurns;
    var amt=parseInt(sm[1],10);
    (turns[p.turn]||[]).forEach(function(x){
-    if(x.name===p.name)x.effSpeed=Math.max(1,(x.speed||0)-amt);});
+    if(x.name===p.name)x.effSpeed=Math.min(x.effSpeed||x.speed||0,Math.max(1,(x.speed||0)-amt));});
    if(p.grantLine)(turns[p.grantTurn]||[]).forEach(function(x){
-    if(x.name===p.name&&(p.grantLine.speed||0)>(x.speed||0))
-     x.effSpeed=Math.max(1,(x.speed||0)-amt);});
+    if(x.name===p.name&&actsBeforeLine(p.grantLine,x))
+     x.effSpeed=Math.min(x.effSpeed||x.speed||0,Math.max(1,(x.speed||0)-amt));});
+  });
+  /* 状態効果行の表示速度を行動行の実効速度へ揃える（基礎速度の
+     状態行がヘッダ速度・ブロック順を押し上げていた是正） */
+  [[ownTurns],[enemyTurns]].forEach(function(cfg){
+   cfg[0].forEach(function(lines){
+    lines.forEach(function(x){
+     if(!x.stateEffect)return;
+     var act=lines.filter(function(y){
+      return y.name===x.name&&!y.stateEffect&&!y.extraLine;})[0];
+     if(act)x.effSpeed=act.effSpeed||act.speed||0;});});
   });
  }
  /* ANNOTATE_EFFECTS_END */

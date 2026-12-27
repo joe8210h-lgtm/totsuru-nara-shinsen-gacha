@@ -239,7 +239,7 @@
  function applyTroops(data,ownTurns,enemyTurns,out,normalTargetMap){
   /* 離反・三河魂・発動履歴は戦闘ごとに初期化（描画またぎ累積で
      ターン1に離反累計7回が出た2026-12-26 J指摘の是正） */
-  applyTroops._rihan={};applyTroops._mikawa={};applyTroops._lastFired={};applyTroops._kaido={};applyTroops._counterOnce={};applyTroops._counterCycle={};
+  applyTroops._rihan={};applyTroops._mikawa={};applyTroops._lastFired={};applyTroops._kaido={};applyTroops._counterOnce={};applyTroops._counterCycle={};applyTroops._borrow={};
   var own=troopState(data.own),enemy=troopState(data.enemy);
   /* 同名ミラー帰属: 武将名でなく配置インデックスで引く。
      同名武将が両軍にいても被弾・撃破・残兵が混ざらない。 */
@@ -811,9 +811,23 @@
         （2026-12-27 J指摘）。実ゲームの1ターン目通常攻撃は満額のため、
         1ターン目の下限を0.75へ引き上げる。分布（calc v590）は不変で
         表示配分のみ。総量は代表過程から乖離する分が残件として残る。 */
+     /* ターン間借入（2026-12-27）: 下限スケールで代表過程総量を超えた分は
+        後続ターンの総量から差し引き（各ターン最大50%減）、戦闘総量と
+        最終残兵を代表過程へ一致させたまま1ターン目を実水準にする。 */
+     var borrowKey=sd.label;
+     var borrowLeft=(applyTroops._borrow||{})[borrowKey]||0;
+     var takenAdj=takenTotal;
+     if(t>0&&borrowLeft>0){
+      var repay=Math.min(borrowLeft,Math.floor(takenTotal*0.5));
+      takenAdj=takenTotal-repay;
+      applyTroops._borrow[borrowKey]=borrowLeft-repay;
+     }
      var dmgScale=dmgDesiredSum>0
-      ?Math.max(t===0?0.75:0.4,Math.min(1.15,takenTotal/dmgDesiredSum)):0;
+      ?Math.max(t===0?0.75:0.4,Math.min(1.15,takenAdj/dmgDesiredSum)):0;
      var dmgTotalAlloc=Math.round(dmgDesiredSum*dmgScale);
+     if(dmgTotalAlloc>takenAdj)
+      applyTroops._borrow[borrowKey]=((applyTroops._borrow||{})[borrowKey]||0)
+       +(dmgTotalAlloc-takenAdj);
      var dmgAlloc=allocInt(dmgTotalAlloc,dmgDesired);
      fireLines.forEach(function(x){x._dmgTotal=0;});
      activeDmg.forEach(function(x,i){x._dmgTotal=dmgAlloc[i];});
@@ -1488,9 +1502,11 @@
      ].forEach(function(cfg){
       var defLines=cfg[0],atkLines=cfg[1],defMembers=cfg[2]||[],atkMembers=cfg[3]||[];
       var defLabel=cfg[4],atkLabel=cfg[5],defState=cfg[6],atkState=cfg[7];
+      /* ドナー負担は配分総量の25%まで（2026-12-27）。従来60%まで削り、
+         反撃を満額化しても通常・戦法行が沈んでいた。超過分は上乗せ枠。 */
       var carveBudget=Math.round(defLines.reduce(function(a,x){
        return a+(x.effects||[]).reduce(function(b,e){
-        return b+((e.kind==='loss'&&e.side===atkLabel)?(e.delta||0):0);},0);},0)*0.6);
+        return b+((e.kind==='loss'&&e.side===atkLabel)?(e.delta||0):0);},0);},0)*0.25);
       var carveBoost=0; /* 下限スケール分の上乗せ枠（ドナー行を削らない） */
       function carve(amount){
        /* 予算不足で反撃が比例圧縮され、さらにドナー（自軍の通常・戦法行）

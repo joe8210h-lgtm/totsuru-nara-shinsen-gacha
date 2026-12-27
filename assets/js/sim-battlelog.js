@@ -1132,8 +1132,17 @@
        var ti=(x._partTargets||[])[pi];
        if(ti==null||!sd.foe[ti])return;
        var m=sd.foe[ti];
+       var maxBuyouName='';
+       if(pt.actor==='allyMaxBuyou'){
+        var mb=null;
+        atkList3.forEach(function(q){
+         var bv=((q.stats||{})['武勇'])||0;
+         if(!mb||bv>mb.v)mb={name:q.name,v:bv};});
+        maxBuyouName=mb?mb.name:'';
+       }
        var sub=pt.kind+'ダメージ'+(pt._pctShow||pt.pct)+'%'
-        +(pt.actor==='allyMaxBuyou'?'（連動攻撃・武勇最高の味方）':'');
+        +(pt.actor==='allyMaxBuyou'
+         ?'（連動攻撃・武勇最高値'+(maxBuyouName?' '+maxBuyouName:'')+'）':'');
        var tkey2=sd.foeLabel+'|'+m.name;
        var tlist2=(teppekiCharges[tkey2]||[])
         .filter(function(c){return c.left>0&&t<=c.until;});
@@ -2160,6 +2169,21 @@
        武将名と「兵力を回復」の文は対象側の色のまま。 */
     var grantCls=(e.grantSide||x.side)==='自軍'?'bl-own':'bl-enemy';
     var targetCls=e.side==='自軍'?'bl-own':'bl-enemy';
+    /* 武将名の色は所属で統一する（自軍=青・相手軍=赤）。攻撃側・付与元・
+       発生源の名前が対象側の色を継承すると、同名武将編成時に区別できない
+       （2026-12-27 J指摘: 嚢沙之計欄の自軍・松永久秀が赤表示）。 */
+    var atkCls=(x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy';
+    var atkNameHtml='<span class="bl-eff-who '+atkCls+'">['
+     +esc(x.actorName||x.name)+']</span>';
+    function subHtml(label){
+     if(!label)return '';
+     var h=esc(label);
+     h=h.replace(/(武勇最高値 )([^）]+)/,
+      '$1<span class="bl-eff-who '+atkCls+'">$2</span>');
+     h=h.replace(/「([^」]+)」の反撃/,
+      '「<span class="bl-eff-who '+atkCls+'">$1</span>」の反撃');
+     return '<span class="bl-eff-sub">'+h+'</span>';
+    }
     var remainHtml=typeof e.remain==='number'
      ?'（'+fmt(e.remain)+'）':'';
     var healRemainHtml=typeof e.remain==='number'
@@ -2213,7 +2237,7 @@
       +'）</span>」効果を発動</span></div>'
       +'<div class="bl-log-eff">'
       +''
-      +(e.subLabel?'<span class="bl-eff-sub">'+esc(e.subLabel)+'</span>':'')
+      +subHtml(e.subLabel)
       +who+'<span class="bl-eff-delta '+targetCls+'">は兵力を<span class="bl-loss-num">0'
       +remainHtml+'</span>損失</span></div>'
       +(e.teppeki.left<=0?'<div class="bl-log-eff">'+who
@@ -2227,12 +2251,12 @@
        +'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'')
       +'<div class="bl-log-eff">'
       +''
-      +(e.branchLabel?'<span class="bl-eff-sub">'+esc(e.branchLabel)+'</span>':'')
-      +(e.subLabel?'<span class="bl-eff-sub">'+esc(e.subLabel)+'</span>':'')
+      +subHtml(e.branchLabel)
+      +subHtml(e.subLabel)
       +who+'<span class="bl-eff-delta '+targetCls+'">'
       +(x.extraLine==='dot'?'は「'+esc(String(x.what).replace(/による継続ダメージ$/,''))+'」により、兵力'
         :x.what==='通常攻撃'?'は兵力を'
-        :'は['+esc(x.actorName||x.name)+']の『'+esc(x.what)+'』のダメージにより、兵力')
+        :'は'+atkNameHtml+'の『'+esc(x.what)+'』のダメージにより、兵力')
       +'<span class="bl-loss-num">'+fmt(e.delta)+remainHtml+'</span>損失</span></div>';
     if(!(e.delta>0))return '';
     return '<div class="bl-log-eff">'+who

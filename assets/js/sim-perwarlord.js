@@ -61,6 +61,114 @@
     効果量（%・数値・回数・持続）を含むラベルを返す。
     回復量・ダメージ量そのものは損失／回復行に対象と量が出るため対象外。
     味方へのバフ／味方への弱体（代償）／敵へのデバフ・制御／自身強化を扱う。 */
+
+ /* 累積型ステータス増減の判定ルール正本（2026-12-27）。
+    主対象21件（戦法15+特性6）と境界・監査37件を globalRules.cumulativeStat
+    へ一元化する。状態は「対象×発生源（軍・配置）」ごとの累積回数 n で、
+    合計量=基礎量+1回量×n（減衰型は現在量）、上限到達後は新規付与なし。
+    属性型は表示配分の平均保存ターン傾斜へ、料率型は与被ダメプールへ、
+    発動率型は発動判定へ入れる。分布 calc v590 は変えない。
+    持続・解除の記載がないものは未確定として trigger に条件だけを残し、
+    推測で上限・持続を埋めない（max:null は上限記載なし）。 */
+ var globalRules={cumulativeStat:{
+  '三河魂':[{match:'全属性2.5%低下',per:2.5,unit:'%',max:8,attr:1,trigger:'友軍が通常攻撃を受けるたび攻撃者へ'}],
+  '伊達の粋':[{match:'武勇・知略5%上昇',per:5,unit:'%',max:4,attr:1,trigger:'粋消費の兵刃・計略を各2回与えるごと'}],
+  '同気連枝':[{match:'メイン属性5上昇',per:5,unit:'',max:5,attr:1,trigger:'友軍複数が通常攻撃した後'}],
+  '堅忍不抜':[{match:'統率16%上昇',per:16,unit:'%',max:3,attr:1,turnList:[3,7],trigger:'通常攻撃を4回受けるごと'}],
+  '文武両道':[{match:'武勇30上昇',per:30,unit:'',max:5,attr:1,trigger:'計略ダメージを与えるごと'},
+              {match:'知略30上昇',per:30,unit:'',max:5,attr:1,trigger:'兵刃ダメージを与えるごと'}],
+  '死中求活':[{match:'武勇5上昇',per:5,unit:'',max:10,attr:1,trigger:'兵刃ダメージを受けるごと'}],
+  '海道一':[{match:'統率6%低下',per:6,unit:'%',max:8,attr:1,trigger:'射撃ごと'}],
+  '耐苦鍛錬':[{match:'武勇・統率14上昇',per:14,unit:'',max:5,attr:1,trigger:'通常攻撃を受けるたび'}],
+  '不屈の精神':[{match:'武勇36上昇',per:36,unit:'',max:null,attr:1,everyActivations:2,trigger:'反撃期間中に通常攻撃を2回受けるごと'}],
+  '天下御免':[{match:'統率30吸収',per:30,unit:'',max:2,attr:1,selfLabel:'統率',trigger:'対象が副将時'},
+              {match:'メイン属性30吸収',per:30,unit:'',max:null,attr:1,selfLabel:'メイン属性',trigger:'対象が混乱中時'}],
+  '三階菅笠':[{match:'武勇8上昇',per:8,unit:'',max:2,attr:1,set:{chance:35},trigger:'大将時、発動に成功するたび'}],
+  '風姿綽約':[{match:'武勇5.5%上昇',per:5.5,unit:'%',max:3,attr:1,trigger:'毎ターン重複'}],
+  '捨て身の義':[{match:'統率40上昇',base:40,per:24,unit:'',max:null,attr:1,set:{turnList:[0,2,5]},trigger:'兵力が20%低下するたび元の60%で再発動'},
+                {match:'武勇・知略20上昇',base:20,per:12,unit:'',max:null,attr:1,set:{turnList:[0,2,5]},trigger:'兵力が20%低下するたび元の60%で再発動'}],
+  '天神山残照':[{match:'武勇・知略60上昇',base:60,per:0,unit:'',max:null,attr:1,decayPct:25,decayPctLeader:20,set:{maxTurn:3},maxTurnLeader:4,trigger:'毎ターン行動前・減衰'}],
+  '雷神斬り':[{match:'溜め獲得',per:1,unit:'スタック',max:null,resetTurns:[0,2,4,6],note:'次ターンに2スタックで全消費',set:{turnList:[0,2,4,6],label:'溜め1スタック獲得'},trigger:'毎ターン溜め+1、2以上で全消費'}],
+  '古今独歩':[{match:'離反4%',per:4,unit:'%',max:8,maxLeader:10,trigger:'通常攻撃を受け反撃した時'}],
+  '母衣武者':[{match:'被ダメージ3%上昇',per:3,unit:'%',max:5,pool:1,set:{targetSide:'enemy',count:1,kind:'debuff'},trigger:'通常攻撃ごとに対象へ'}],
+  '盤石耽々':[{match:'被ダメージ9%低下',base:9,per:4,unit:'%',max:null,pool:1,trigger:'毎ターン低下量+4%'}],
+  '神妙剣':[{match:'計略被ダメージ24%低下',base:24,per:0,unit:'%',max:null,pool:1,decayPct:25,trigger:'毎ターン25%ずつ低下'},
+            {add:1,spec:{label:'兵刃被ダメージ24%低下',kind:'buff',targetSide:'own',selfOnly:1},base:24,per:0,unit:'%',max:null,pool:1,decayPct:25,trigger:'毎ターン25%ずつ低下'}],
+  '後方支援':[{match:'与ダメージ18%上昇',base:18,per:-0.8,unit:'%',max:null,pool:1,trigger:'毎ターン40%で2%減少（期待値-0.8%/ターン）'}],
+  '威風凜々':[{match:'与ダメージ42%低下',per:42,unit:'%',max:4,pool:1,dur:2,trigger:'突撃発動時に対象ごと'}],
+  '直諫敢行':[{match:'被ダメージ26%低下',per:26,unit:'%',max:2,pool:1,dur:2,trigger:'能動再発動'}],
+  '松柏之操':[{match:'被ダメージ5%低下',per:5,unit:'%',max:2,pool:1,dur:2,set:{chance:65},trigger:'大将・友軍が戦技状態を得るたび65%'}],
+  '風流武者':[{match:'計略与ダメージ30%上昇',per:30,unit:'%',max:2,pool:1,dur:2,resetParity:1,trigger:'能動/突撃2回目の発動時80%、奇数ターンに回数リセット'}],
+  '奇策制勝':[{match:'心攻4%付与',per:4,unit:'%',max:4,trigger:'固有能動の発動成功時70%'}],
+  '水の如し':[{match:'奇策5%付与',per:5,unit:'%',max:8,set:{chance:48},trigger:'行動前と初回の戦法回復時に48%'}],
+  '湖水渡り':[{add:1,spec:{label:'奇策ダメージ率15%上昇',kind:'buff',targetSide:'own',selfOnly:1},per:15,unit:'%',max:4,trigger:'奇策ダメージを与えるごと'}],
+  '破竹の勢い':[{add:1,spec:{label:'会心ダメージ率5%上昇',kind:'buff',targetSide:'own',selfOnly:1},per:5,unit:'%',max:10,maxLeader:15,trigger:'会心ダメージを与えるたび'}],
+  '月華鶴影':[{add:1,spec:{label:'会心25%付与',kind:'buff',targetSide:'own',selfOnly:1},per:25,unit:'%',max:2,set:{turnList:[3,7]},trigger:'友軍が通常攻撃を4回受けるごと'}],
+  '勇猛無比':[{match:'会心15%付与',per:15,unit:'%',max:2,trigger:'能動発動時65%で追加'}],
+  '軍神':[{match:'溜め獲得',per:10,unit:'%',max:12,pool:1,poolStacks:3,resetTurns:[0,1,2,3,4,5,6,7],startN:2,note:'通常攻撃後にリセット',set:{label:'通常ダメージ10%上昇'},trigger:'友軍2名の攻撃・戦法発動時66%で溜め、通常攻撃後にリセット'},
+          {match:'与ダメージ10%上昇',remove:1}],
+  '公方之太刀':[{add:1,spec:{label:'通常攻撃ダメージ15%上昇',kind:'buff',targetSide:'own',selfOnly:1},per:15,unit:'%',max:null,pool:1,set:{turnList:[3,5,7]},trigger:'敵の剣圧がすべて消費されるたび'}],
+  '冷徹無情':[{match:'能動戦法発動率10%上昇',per:10,unit:'%',max:2,rate:1,dur:2,trigger:'対象兵力75%以下（2回目以降50%以下）で能動発動時'}],
+  '融通自在':[{match:'能動戦法発動率12%上昇',per:12,unit:'%',max:2,rate:1,dur:2,trigger:'能動再発動'}],
+  '百術千慮':[{add:1,spec:{label:'回復確率5%上昇',kind:'buff',targetSide:'own',selfOnly:1},per:5,unit:'%',max:3,trigger:'発動成功ごと'}],
+  '専横専断':[{match:'兵刃与ダメージ48%上昇',base:48,per:12,unit:'%',max:null,pool:1,trigger:'発動ごとに+12%'}],
+  '鬼小島':[{match:'発動率5%低下',per:5,unit:'%',max:4,set:{targetSide:'own',selfOnly:1,count:0},trigger:'突撃発動するたび自身の発動率低下'}],
+  '七本槍筆頭':[{add:1,spec:{label:'対象固定確率13%上昇',kind:'buff',targetSide:'own',selfOnly:1},per:13,unit:'%',max:3,maxLeader:5,set:{turnList:[2,5,7]},trigger:'兵刃5回ごと'},
+                {match:'乱舞92%付与',setOnly:1,set:{chance:0}}],
+  '槍の又左':[{match:'通常攻撃与ダメージ50%上昇',per:0,unit:'%',max:null,pool:1,set:{turnList:[1,3,5,7]},trigger:'判定2回ごとに次の通常攻撃+50%・全体化'}],
+  '無刀取り':[{add:1,spec:{label:'無刀勢1スタック獲得',kind:'buff',targetSide:'own',selfOnly:1},per:1,unit:'スタック',max:2,trigger:'無刀勢スタック'}],
+  '鬼義重':[{match:'統率65低下',setOnly:1,trigger:'同対象累計2回選択で威圧15%（大将技）'}],
+  /* 特性（主対象6+境界4） */
+  '方円の器':[{add:1,spec:{label:'知略5%上昇',kind:'buff',targetSide:'own',count:3},per:5,unit:'%',max:2,attr:1,set:{chance:50,minTurn:2},trigger:'3ターン目以降、毎ターン初の計略ダメージ時50%'}],
+  '波風':[{add:1,spec:{label:'知略2吸収',kind:'debuff',targetSide:'enemy',count:1},per:2,unit:'',max:10,attr:1,selfLabel:'知略',set:{chance:80},trigger:'通常攻撃時80%'}],
+  '土佐の礎':[{add:1,spec:{label:'知略10上昇（2ターン）',kind:'buff',targetSide:'own',selfOnly:1},per:10,unit:'',max:4,attr:1,dur:2,set:{chance:70},trigger:'通常攻撃後70%'}],
+  '雄略絶倫':[{add:1,spec:{label:'メイン属性2吸収',kind:'debuff',targetSide:'enemy',count:1},per:2,unit:'',max:8,attr:1,selfLabel:'メイン属性',trigger:'通常攻撃を受けた際'}],
+  '坂東太郎':[{add:1,spec:{label:'武勇8上昇（2ターン）',kind:'buff',targetSide:'own',selfOnly:1},per:8,unit:'',max:3,attr:1,dur:2,set:{chance:55},trigger:'統率低下中の敵へ兵刃ダメージ時55%'}],
+  '腹心の知':[{add:1,spec:{label:'メイン属性6上昇',kind:'buff',targetSide:'own',count:2,excludeSelf:1},per:6,unit:'',max:2,attr:1,set:{turnList:[2,5]},trigger:'友軍が戦法ダメージを累計3回受けるごと'}],
+  '独眼竜':[{add:1,spec:{label:'与ダメージ上昇（最大10%）',kind:'buff',targetSide:'own',selfOnly:1},per:0,unit:'%',max:null,pool:1,trigger:'毎ターン与ダメージ上昇（1回量は武勇・知略差依存で不明）'}],
+  '猪武者':[{add:1,spec:{label:'会心1%・会心ダメージ1%上昇',kind:'buff',targetSide:'own',selfOnly:1},per:1,unit:'%',max:6,set:{chance:60},trigger:'兵刃ダメージ時60%'}],
+  '姫武者':[{add:1,spec:{label:'会心2%付与',kind:'buff',targetSide:'own',selfOnly:1},per:2,unit:'%',max:8,trigger:'2回攻撃ごと'}],
+  '紅炉点雪':[{add:1,spec:{label:'離反3%付与',kind:'buff',targetSide:'own',selfOnly:1},per:3,unit:'%',max:3,set:{turnList:[1,3,5]},trigger:'最大兵力10%分のダメージを受けるたび'}]
+ }};
+ if(typeof window!=='undefined')window.__shinsenGlobalRules=globalRules;
+ function applyCumulativeSpecs(name,specs,isLeader){
+  var entries=globalRules.cumulativeStat[name];
+  if(!entries)return specs;
+  entries.forEach(function(en){
+   if(en.remove){
+    specs=specs.filter(function(sp){return String(sp.label||'').indexOf(en.match)!==0;});
+    return;
+   }
+   var sp=null;
+   if(en.add){sp={};Object.keys(en.spec).forEach(function(k){sp[k]=en.spec[k];});specs.push(sp);}
+   else sp=specs.filter(function(x){return String(x.label||'').indexOf(en.match)===0;})[0];
+   if(!sp)return;
+   if(en.set)Object.keys(en.set).forEach(function(k){
+    if(k==='chance'&&!en.set[k])delete sp.chance;else sp[k]=en.set[k];});
+   if(en.turnList)sp.turnList=en.turnList;
+   if(isLeader&&en.maxTurnLeader!=null)sp.maxTurn=en.maxTurnLeader;
+   if(name==='槍の又左'&&isLeader)sp.label='通常攻撃与ダメージ70%上昇';
+   if(name==='独眼竜'&&isLeader)sp.label='与ダメージ上昇（最大15%）';
+   if(name==='冷徹無情'&&isLeader)sp.label=sp.label.replace('（2ターン）','（4ターン）');
+   if(en.setOnly)return;
+   delete sp.staticSupport;
+   sp.cum={per:en.per||0,base:en.base||0,unit:en.unit||'',
+    max:(isLeader&&en.maxLeader!=null)?en.maxLeader:(en.max==null?null:en.max),
+    attr:en.attr?1:0,pool:en.pool?1:0,rate:en.rate?1:0,dur:en.dur||0,
+    decayPct:(isLeader&&en.decayPctLeader!=null)?en.decayPctLeader:(en.decayPct||0),
+    everyActivations:en.everyActivations||0,resetParity:en.resetParity||0,
+    poolStacks:en.poolStacks||0,selfLabel:en.selfLabel||'',trigger:en.trigger||'',resetTurns:en.resetTurns||null,startN:en.startN||0,note:en.note||''};
+  });
+  if(name==='軍神')specs.forEach(function(sp){
+   if(sp.leaderOnly&&sp.label==='溜め獲得'){
+    sp.label='溜め獲得（大将技・追加1回分）';sp.selfOnly=1;
+    delete sp.count;delete sp.excludeSelf;delete sp.staticSupport;
+   }});
+  /* 大将技の条件文だけの行は累積行と重複するため落とす */
+  if(['天神山残照','破竹の勢い','七本槍筆頭','冷徹無情','伊達の粋'].indexOf(name)>=0)
+   specs=specs.filter(function(sp){return !/^大将技：/.test(sp.label||'');});
+  return specs;
+ }
  function effectClean(sent){
   return sent.replace(/発動(?:率|確率)\s*\d+(?:\.\d+)?%[。：:]/g,'')
    .replace(/（[^）]*依存[^）]*）/g,'').replace(/（知略依存。[^）]*）/g,'');
@@ -341,14 +449,12 @@
     label:'兵刃被ダメージ20%低下'},
    {count:3,kind:'debuff',targetSide:'own',staticSupport:1,
     label:'継続弱体中は兵力損失60%・火傷中240%'}];
-  if(name==='雷神斬り')return [
+  if(name==='雷神斬り')return applyCumulativeSpecs(name,[
    {selfOnly:1,kind:'buff',targetSide:'own',label:'溜め獲得（毎ターン1スタック）'},
    {selfOnly:1,kind:'buff',targetSide:'own',label:'会心50%付与（1ターン）',turnList:[1,3,5,7]},
    {selfOnly:1,kind:'buff',targetSide:'own',label:'武勇120上昇（1ターン）',turnList:[1,3,5,7]},
-   {selfOnly:1,kind:'buff',targetSide:'own',label:'会心25%付与（溜め超過分）',turnList:[1,3,5,7]},
-   {selfOnly:1,kind:'buff',targetSide:'own',label:'武勇60上昇（溜め超過分）',turnList:[1,3,5,7]}];
-  if(name==='湖水渡り')return [{self:1,ally:1,kind:'buff',targetSide:'own',
-   label:'奇策65%付与（2ターン）'}];
+   ],isLeader);
+  if(name==='湖水渡り')return applyCumulativeSpecs(name,[{self:1,ally:1,kind:'buff',targetSide:'own',label:'奇策65%付与（2ターン）'}],isLeader);
   if(name==='会盟の陣')return [
    {count:1,pick:'leader',kind:'buff',targetSide:'own',staticSupport:1,
     label:'固有発動率13%上昇'},
@@ -374,9 +480,9 @@
   if(name==='三方挟撃')return [
    {count:3,kind:'debuff',targetSide:'enemy',label:'速度60低下（1ターン）'},
    {count:2,excludeSelf:1,kind:'buff',targetSide:'own',label:'連動攻撃174%'}];
-  if(name==='捨て身の義')return [
+  if(name==='捨て身の義')return applyCumulativeSpecs(name,[
    {selfOnly:1,kind:'buff',targetSide:'own',label:'統率40上昇'},
-   {count:2,excludeSelf:1,kind:'buff',targetSide:'own',label:'武勇・知略20上昇'}];
+   {count:2,excludeSelf:1,kind:'buff',targetSide:'own',label:'武勇・知略20上昇'}],isLeader);
   if(!eff)return [];
   var permanent=/^(?:指揮|受動|兵種|陣形)/.test(cls||'');
   var specs=[];
@@ -638,7 +744,7 @@
     }
    });
   }
-  return specs;
+  return applyCumulativeSpecs(name,specs,isLeader);
  }
  function supportSpecOf(name,eff,cls,isLeader){
   return effectSpecOf(name,eff,cls,isLeader).filter(function(s){
@@ -803,7 +909,7 @@
    '攻其不備':{targetMode:'minStat',parts:[{kind:'兵刃',pct:168,stat:'統率'},{kind:'計略',pct:168,stat:'知略'}]},
    '啄木鳥':{targetMode:'ally',parts:[{kind:'計略',pct:156},{kind:'兵刃',pct:160,actor:'allyMaxBuyou'}]},
    '伊達の粋':{targetMode:'random',parts:[{kind:'兵刃',pct:92},{kind:'計略',pct:92}],
-    leaderExtra:{fromTurn:4,parts:[{kind:'兵刃',pct:134},{kind:'計略',pct:134}]}}
+    leaderExtra:{afterCumMaxTurn:3,parts:[{kind:'兵刃',pct:134},{kind:'計略',pct:134}]}}
   };
   var mixed=MIXED_DAMAGE[name]||null;
   /* 配分基礎値の種別（2026-12-27）: 計略のみ38種は兵刃基礎値で配分されて
@@ -828,7 +934,7 @@
     dir:pm[4],targetSide:sp.targetSide||'own',count:sp.count||1,
     selfOnly:sp.selfOnly?1:0,excludeSelf:sp.excludeSelf?1:0,
     minTurn:sp.minTurn||0,maxTurn:(typeof sp.maxTurn==='number'?sp.maxTurn:-1),
-    turnList:sp.turnList||null,staticSupport:sp.staticSupport?1:0});});
+    turnList:sp.turnList||null,staticSupport:sp.staticSupport?1:0,cum:sp.cum||null});});
   var out={name:name,fire:0,heal:0,ctrl:0,def:0,dot:0,aux:0,support:0,eff:effFull,rate:0,cls:cls,tgFire:1,tgHeal:1,dmgPct:dmgPct,healPct:healPct,
    dmgParts:mixed?mixed.parts:(name==='風林火山'?null:(dmgPartList.length>1?dmgPartList:null)),
    dmgKind:dmgKind,poolSpec:poolSpec,
@@ -861,7 +967,9 @@
    if(isLeader&&LEADER_RAW_EV[name]){
     out.def+=LEADER_RAW_EV[name][2];out.ctrl+=LEADER_RAW_EV[name][3];
    }
-   out.supportSpec=[];out.effectSpec=[];out.poolSpec=[];
+   out.supportSpec=[];
+   out.effectSpec=effSpecsAll.filter(function(sp){return sp.cum;});
+   out.poolSpec=poolSpec.filter(function(ps){return ps.cum;});
    return out;
   }
   /* 指揮・条件発動で効果文に発動率表記が無い2戦法は、指揮100%＋
@@ -1297,6 +1405,15 @@
    return {trait:'上下一心',chance:30,maxTurn:0,maxCount:1,scope:'team'};
   return null;
  }
+
+ /* 累積型特性（主対象6+境界4）は特性行としてログへ出す。
+    解放済み特性だけを対象とし、寄与・分布には触れない。 */
+ function cumTraitsOf(b,totsu,isLeader){
+  if(!b||typeof window.__simUnlockedTraits!=='function')return [];
+  return (window.__simUnlockedTraits(b,totsu||0)||[])
+   .filter(function(tn){return globalRules.cumulativeStat[tn];})
+   .map(function(tn){return {name:tn,specs:applyCumulativeSpecs(tn,[],!!isLeader)};});
+ }
  function renderPanel(){
   var out=window.__simLastResult||window.lastResult;
   if(!out||!out.ev||typeof window.__simGetState!=='function'){panel.style.display='none';return;}
@@ -1483,7 +1600,7 @@
       var agg={fire:620+(b.stats['武勇']||0)*0.9,heal:0,ctrl:0,def:(b.stats['統率']||0)*0.55,dot:0,support:0};
       raws.forEach(function(r){agg.fire+=r.fire;agg.heal+=r.heal;agg.ctrl+=r.ctrl;agg.def+=r.def;agg.dot+=r.dot;agg.support+=r.support;});
       agg.fire*=1+(sl.totsu||0)*0.03;agg.heal*=1+(sl.totsu||0)*0.03;
-      return {name:sl.name,totsu:sl.totsu||0,heishu:es.heishu||'',stats:statsWithAlloc(b),tacs:raws,agg:agg,baseFire:620+(statsWithAlloc(b)['武勇']||0)*0.9};
+      return {name:sl.name,totsu:sl.totsu||0,heishu:es.heishu||'',b:b,stats:statsWithAlloc(b),tacs:raws,agg:agg,baseFire:620+(statsWithAlloc(b)['武勇']||0)*0.9};
      }).filter(Boolean);
      if(eraw.length){
       var ef=allocate(eraw.map(function(p){return p.agg.fire;}),out.enemyEv.fire||0);
@@ -1493,10 +1610,10 @@
      }
     }
     window.__simBattleData={
-     own:per.map(function(p,pi){return {name:p.x.s.name,slotIdx:p.x.i,totsu:p.x.s.totsu||0,heishu:st.heishu||'',role:p.role,ctrlResist:ctrlResistOf(p.x.s.name,p.x.s.totsu||0),
+     own:per.map(function(p,pi){return {name:p.x.s.name,slotIdx:p.x.i,totsu:p.x.s.totsu||0,heishu:st.heishu||'',role:p.role,ctrlResist:ctrlResistOf(p.x.s.name,p.x.s.totsu||0),cumTraits:cumTraitsOf(p.x.b,p.x.s.totsu||0,p.x.i===0),
       stats:p.stats,speed:p.speed,v:p.v,agg:p.agg,baseFire:p.baseFire,
       tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0,dmgKind:t.dmgKind||'',poolSpec:t.poolSpec||[],healPct:t.healPct||0,dmgParts:t.dmgParts||null,dmgTargetMode:t.dmgTargetMode||null,dmgCondPct:t.dmgCondPct||0,dmgAttrShift:t.dmgAttrShift||null,dmgLeaderExtra:t.dmgLeaderExtra||null};})};}),
-     enemy:enemyPer?enemyPer.map(function(p,pi){return {name:p.name,slotIdx:pi,totsu:p.totsu,heishu:p.heishu,stats:p.stats,ctrlResist:ctrlResistOf(p.name,p.totsu||0),
+     enemy:enemyPer?enemyPer.map(function(p,pi){return {name:p.name,slotIdx:pi,totsu:p.totsu,heishu:p.heishu,stats:p.stats,ctrlResist:ctrlResistOf(p.name,p.totsu||0),cumTraits:cumTraitsOf(p.b,p.totsu,pi===0),
       v:p.v,agg:p.agg,baseFire:p.baseFire,
       tacs:expandTacs(p.tacs).map(function(t){return {kind:t.kind,name:t.name,parent:t.parent||'',selfLoss:t.selfLoss||0,buffDur:t.buffDur||0,rate:t.rate,prep:t.prep||0,cooldown:t.cooldown||0,rateDecay:t.rateDecay||0,rateDecayMax:t.rateDecayMax||0,cls:t.cls,fire:t.fire,heal:t.heal,ctrl:t.ctrl,def:t.def,support:t.support,supportSpec:t.supportSpec||[],effectSpec:t.effectSpec||t.supportSpec||[],invalid:t.invalid||'',dupInvalid:t.dupInvalid||'',dot:t.dot,tgFire:t.tgFire||1,tgHeal:t.tgHeal||1,tgPick:t.tgPick||'',tgHealSelf:t.tgHealSelf||0,tgHealExcludeSelf:t.tgHealExcludeSelf||0,fromTurn:t.fromTurn,untilTurn:t.untilTurn,turnList:t.turnList||null,parity:t.parity||0,periodic:t.periodic||0,conditional:!!t.conditional,counterOnly:!!t.counterOnly,dmgPct:t.dmgPct||0,dmgKind:t.dmgKind||'',poolSpec:t.poolSpec||[],healPct:t.healPct||0,dmgParts:t.dmgParts||null,dmgTargetMode:t.dmgTargetMode||null,dmgCondPct:t.dmgCondPct||0,dmgAttrShift:t.dmgAttrShift||null,dmgLeaderExtra:t.dmgLeaderExtra||null};})};}):null
     };

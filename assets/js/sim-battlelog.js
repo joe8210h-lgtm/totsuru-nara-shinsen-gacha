@@ -239,7 +239,7 @@
  function applyTroops(data,ownTurns,enemyTurns,out,normalTargetMap){
   /* 離反・三河魂・発動履歴は戦闘ごとに初期化（描画またぎ累積で
      ターン1に離反累計7回が出た2026-12-26 J指摘の是正） */
-  applyTroops._rihan={};applyTroops._mikawa={};applyTroops._lastFired={};
+  applyTroops._rihan={};applyTroops._mikawa={};applyTroops._lastFired={};applyTroops._kaido={};
   var own=troopState(data.own),enemy=troopState(data.enemy);
   /* 同名ミラー帰属: 武将名でなく配置インデックスで引く。
      同名武将が両軍にいても被弾・撃破・残兵が混ざらない。 */
@@ -623,7 +623,11 @@
         return e.kind==='debuff'&&/(計略|兵刃)ダメージ\d+%/.test(e.text||'');}).length;
        if(dn)targets=dn;
       }
-      return cap*0.87*pct/100*targets; /* 154%全体のper対象が通常攻撃と同水準になる0.6係数の是正（2026-12-26） */
+      /* 複数段突撃は段数分を水準へ入れる（海道一: 射撃2回・各134%なのに
+         1射分の563に合算されていた 2026-12-27 J指摘。乱世の華: 兵刃158%＋
+         計略158%の2段）。分布は不変で表示配分のみ。 */
+      var hits=['海道一','乱世の華','戦々恐々','岐阜侍従'].indexOf(x.what)>=0?2:1;
+      return cap*0.87*pct/100*targets*hits; /* 154%全体のper対象が通常攻撃と同水準になる0.6係数の是正（2026-12-26） */
      }
      function synthBuffRows(x){
       (x.effectSpec||[]).forEach(function(sp){
@@ -749,7 +753,11 @@
      fireLines.forEach(function(x){
       if(x.what==='通常攻撃')return;
       var foeMembers=(sd.label==='自軍'?data.enemy:data.own)||[];
-      if(/突撃/.test(tacType(x.cls))&&normalTargetByActor[x.name]){
+      if(x.what==='海道一'){
+       /* 射撃2回はそれぞれランダムな敵単体。通常攻撃対象へ固定しない
+          （2026-12-27 J指摘）。対象は兵損反映時に射ごとに独立抽選する。 */
+       x._dmgTargets=[];
+      }else if(/突撃/.test(tacType(x.cls))&&normalTargetByActor[x.name]){
        x._dmgTargets=normalTargetByActor[x.name].slice();
       }else if(x.extraLine==='rendou'){
        /* 連動攻撃は発生源ごとに対象1名、発生源間で対象を分ける */
@@ -1055,6 +1063,45 @@
      }
      var actor=memberOf(sd.mine,x);
      if(actor&&actor.remain<=0){x.dead=true;x.inactive=true;return;}
+     if(['海道一','乱世の華','戦々恐々','岐阜侍従'].indexOf(x.what)>=0){
+      /* 複数段突撃を段ごとに分離表示する。海道一は射撃2回・対象独立抽選、
+         乱世の華は同一対象へ兵刃→計略の2段（2026-12-27 J指摘）。 */
+      var mhLabels=x.what==='海道一'
+       ?['射撃1・兵刃134%','射撃2・計略134%（知略依存）']
+       :x.what==='乱世の華'?['兵刃158%','計略158%（知略依存）']
+       :x.what==='戦々恐々'?['兵刃166%','計略166%（知略依存）']
+       :['兵刃148%','計略148%（知略依存）'];
+      var mhFirst=Math.round(x._dmgTotal/2);
+      [mhFirst,x._dmgTotal-mhFirst].forEach(function(amt,hi){
+       if(amt<1)return;
+       var cand=sd.foe.map(function(m,i){return i;})
+        .filter(function(i){return sd.foe[i].remain>0;});
+       if(!cand.length)return;
+       var mi=(x.what!=='海道一'&&(x._dmgTargets||[]).length
+        &&sd.foe[x._dmgTargets[0]]&&sd.foe[x._dmgTargets[0]].remain>0)
+        ?x._dmgTargets[0]
+        :cand[Math.floor(hash01(sd.label+'|multihit|'+x.name+'|'+x.what+'|'+t+'|'+hi)*cand.length)];
+       var mm=sd.foe[mi],dd=Math.min(amt,mm.remain);
+       if(dd<1)return;
+       mm.remain-=dd;mm.taken+=dd;x.dmgTroops+=dd;
+       x.effects.push({kind:'loss',side:sd.foeLabel,name:mm.name,delta:dd,
+        remain:mm.remain,subLabel:mhLabels[hi]});
+      });
+      if(x.what==='海道一'){
+       /* 射撃後に統率6%低下し、その分武勇・知略上昇（最大8回・解除不可）。
+          累積回数を属性変動行で表示する。 */
+       applyTroops._kaido=applyTroops._kaido||{};
+       var kk=sd.label+'|'+x.name;
+       var kc=Math.min(8,(applyTroops._kaido[kk]||0)+1);
+       applyTroops._kaido[kk]=kc;
+       x.effects.push({kind:'buff',side:sd.label,name:x.name,
+        text:'統率6%低下・武勇/知略上昇（累積'+kc+'回・最大8回）',
+        tactic:x.what,grantSide:sd.label,grantTurn:t});
+      }
+      if(actor)actor.kills+=x.dmgTroops;
+      if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
+      return;
+     }
      var targets=(x._dmgTargets||[0]).slice();
      var left=x._dmgTotal,guard=0;
      /* 単体行（通常攻撃含む）は対象1名のみ。対象が既に潰走していたら

@@ -444,7 +444,16 @@
       var stM=sentence.match(/最大(\d+)回(?:まで)?重ね/);
       if(stM&&spec.label.indexOf('重ね')<0)spec.label+='（最大'+stM[1]+'回重ね）';
       if(minTurn)spec.minTurn=minTurn;
+      /* 判定タイミング分類（2026-12-27 J指摘）:
+         指揮＝合戦開始前準備期間に付与、受動100%・兵種・陣形＝常時適用
+         （合戦開始ペイン集約）。「付与し、毎ターン◯%で通常攻撃不可」
+         （気炎万丈型）は付与自体は開始時で、毎ターンの不可判定は
+         対象の行動開始時に別途表示する。periodic（毎ターン）だけで
+         開始付与を外すと保持者の行動前に付与行が出るため是正。
+         能動＝保持者の行動時、継続ダメージ・継続回復＝付与された
+         武将の行動開始時準備期間（表示側で処理）。 */
       if(permanent&&!periodic&&!cTurnList&&!cParity&&!periodicM)spec.staticSupport=1;
+      spec.timing=permanent?'start':(/能動|突撃/.test(cls||'')?'action':'start');
       if(maxTurn>=0)spec.maxTurn=maxTurn;
       var sig=JSON.stringify(spec);
       if(!specs.some(function(s){return JSON.stringify(s)===sig;}))specs.push(spec);

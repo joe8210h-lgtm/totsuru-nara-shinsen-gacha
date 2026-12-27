@@ -807,7 +807,14 @@
       var actor0=memberOf(sd.mine,x);
       var cap=normalCapFor(sd.label,x,actor0?actor0.remain:START_TROOPS);
       var pct=x.healPct>0?x.healPct:180;
-      var base=cap*0.72*pct/100*Math.max(1,x.tgHeal||1);
+      /* 能動回復の実測水準化（2026-12-27 J指摘）: 有備無患108%は
+         基礎値約600水準で1名約650が実水準だが、代表過程の配分希釈で
+         180まで薄まっていた。継続ティック同方式で「率×基礎値」を
+         対象のみへ出し、増分は他回復行から差し引いて総量を保存する。 */
+      var base=/能動/.test(tacType(x.cls))&&x.healPct>0
+       ?620*pct/100*Math.max(1,x.tgHeal||1)
+        *Math.pow(Math.min(1,(actor0?actor0.remain:START_TROOPS)/START_TROOPS),0.22)
+       :cap*0.72*pct/100*Math.max(1,x.tgHeal||1);
       /* 鬼美濃型（被ダメージ時35%で自回復）: 回復量が被ダメージ量と
          完全一致する表示を避けるため1回分へ決定的なゆらぎを入れ、
          下の35%判定・1回上限と合わせて実仕様へ寄せる。分布は不変。 */
@@ -851,6 +858,22 @@
      activeHeal.forEach(function(x,i){
       x._healTotal=x.what==='鬼美濃'
        ?Math.min(healAlloc[i],Math.ceil(desiredHeal(x))):healAlloc[i];});
+     /* 能動回復を実測水準（desiredの90%）へ引き上げ、増分は
+        非能動の回復行から差し引いてターン総量を保存する。 */
+     (function(){
+      var excess=0;
+      activeHeal.forEach(function(x){
+       if(!/能動/.test(tacType(x.cls))||!(x.healPct>0))return;
+       var target=Math.round(desiredHeal(x)*0.9);
+       if(x._healTotal<target){excess+=target-x._healTotal;x._healTotal=target;}
+      });
+      if(excess<=0)return;
+      activeHeal.forEach(function(x){
+       if(excess<=0||/能動/.test(tacType(x.cls)))return;
+       var cut=Math.min(excess,Math.floor((x._healTotal||0)*0.8));
+       x._healTotal-=cut;excess-=cut;
+      });
+     })();
      sd._healLines=healLines;
      sd._healedTotal=healedGross;
     });

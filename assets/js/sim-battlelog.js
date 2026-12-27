@@ -833,7 +833,7 @@
         小さく、表示行は通常攻撃・反撃とも全量出るため配分スケールが
         0.3前後まで沈み「全然通っていない」表示になっていた
         （2026-12-27 J指摘）。実ゲームの1ターン目通常攻撃は満額のため、
-        1ターン目の下限を0.75へ引き上げる。分布（calc v590）は不変で
+        1ターン目の下限を0.85・以降0.65へ引き上げる。分布（calc v590）は不変で
         表示配分のみ。総量は代表過程から乖離する分が残件として残る。 */
      /* ターン間借入（2026-12-27）: 下限スケールで代表過程総量を超えた分は
         後続ターンの総量から差し引き（各ターン最大50%減）、戦闘総量と
@@ -847,7 +847,7 @@
       applyTroops._borrow[borrowKey]=borrowLeft-repay;
      }
      var dmgScale=dmgDesiredSum>0
-      ?Math.max(t===0?0.75:0.4,Math.min(1.15,takenAdj/dmgDesiredSum)):0;
+      ?Math.max(t===0?0.85:0.65,Math.min(1.15,takenAdj/dmgDesiredSum)):0;
      var dmgTotalAlloc=Math.round(dmgDesiredSum*dmgScale);
      if(dmgTotalAlloc>takenAdj)
       applyTroops._borrow[borrowKey]=((applyTroops._borrow||{})[borrowKey]||0)
@@ -1002,7 +1002,7 @@
       hcand.inactive=false;hcand._flipped=true;synthBuffRows(hcand);
       /* 回復側で発動化した兵損付き戦法（草木皆兵等）にも兵損を配分する */
       if(isDamageLine(hcand)&&!hcand._sagamiOff&&!(hcand._dmgTotal>0))
-       hcand._dmgTotal=Math.round(desiredDmg(hcand)*Math.max(0.4,dmgScale));
+       hcand._dmgTotal=Math.round(desiredDmg(hcand)*dmgScale);
       activeHeal.push(hcand);
      }
      if(healedTotal>0&&!activeHeal.length&&!healLines.length&&sd.mine.length){
@@ -1571,11 +1571,13 @@
        if(amount<1)return 0;
        /* ドナー行から削るのは予算分まで。超過分は上乗せ枠で賄う */
        var left=Math.min(amount,carveBudget);
+       /* 通常攻撃行はドナーにしない。通常行を削ると反撃だけ実水準で
+          通常攻撃163級に沈む逆転表示になる（2026-12-27照合）。 */
        var donors=defLines.filter(function(x){
-        /* 連撃付き通常攻撃は1回目・連撃の対で水準が決まるため、
-           反撃切り分けのドナーにしない（1回目だけ削られて
-           通常306＜連撃483と逆転した2026-12-27 J指摘の是正）。 */
-        return !x.afterEnd&&!x.extraLine&&!x.rengeki&&(x.effects||[]).some(function(e){
+        /* 連撃付き通常攻撃も含め通常攻撃行はドナーにしない
+           （通常306＜連撃483の逆転・通常163級への沈下の是正）。 */
+        return !x.afterEnd&&!x.extraLine&&!x.rengeki&&x.what!=='通常攻撃'
+         &&(x.effects||[]).some(function(e){
          return e.kind==='loss'&&e.side===atkLabel&&e.delta>0&&!e.teppeki;});})
         .sort(function(a,b){
          function rank(x){
@@ -1799,11 +1801,11 @@
          反撃対象は攻撃者本人に一致させる（2026-12-26 J指摘）。 */
       var jobDesiredSum=counterJobs.concat(assaultJobs)
        .reduce(function(a,j){return a+j.desired;},0);
-      /* 反撃スケール下限は1ターン目0.75・以降0.5（通常配分の下限と同水準）。予算が
+      /* 反撃スケール下限は1ターン目0.9・以降0.65（通常配分の下限と同水準）。予算が
          足りないターンは不足分を上乗せ枠とし、反撃101/71級の極小表示と
          ドナー行の削り過ぎを同時に解消する（2026-12-27 J指摘）。 */
       var jobScale=jobDesiredSum>0
-       ?Math.max(t===0?0.75:0.5,Math.min(1,carveBudget/jobDesiredSum)):0;
+       ?Math.max(t===0?0.9:0.65,Math.min(1,carveBudget/jobDesiredSum)):0;
       /* ドナー容量が予算に届かない分も上乗せで賄い、後半の反撃だけ
          極小化しないよう枠は目標総量そのものにする */
       carveBoost=Math.round(jobDesiredSum*jobScale);

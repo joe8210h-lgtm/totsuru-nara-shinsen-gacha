@@ -353,13 +353,21 @@
     /* 剣圧阻止（2026-12-23フルスキャン是正）: 阻止された通常攻撃・
        突撃行は配分前に不発として actShare を0にし、兵損は他行へ
        再配分する（表示兵損合計=計算総量を保つ）。 */
-    var preventedNames={};
-    (rt&&rt.events||[]).forEach(function(e){
+    var preventedNames={},preventedKeys={};
+    (rt&&rt.events||[]).forEach(function(e,ei){
      var pm=String(e).match(/^\[([^\]]+)\]「剣圧」効果により通常攻撃を阻止/);
-     if(pm)preventedNames[pm[1]]=true;});
-    if(Object.keys(preventedNames).length){
+     if(!pm)return;
+     var meta=(rt.eventMeta||[])[ei];
+     if(meta&&meta.side&&typeof meta.slot==='number'&&meta.slot>=0)
+      preventedKeys[meta.side+'|'+meta.slot]=true;
+     else preventedNames[pm[1]]=true;});
+    if(Object.keys(preventedNames).length||Object.keys(preventedKeys).length){
      ownTurns[t].concat(enemyTurns[t]).forEach(function(x){
-      if(preventedNames[x.name]&&(x.what==='通常攻撃'||/突撃/.test(tacType(x.cls)))){
+      var prevented=preventedKeys[x.side+'|'+x.slotIdx]
+       ||(preventedNames[x.name]
+        &&!(ownTurns[t].some(function(y){return y.name===x.name;})
+         &&enemyTurns[t].some(function(y){return y.name===x.name;})));
+      if(prevented&&(x.what==='通常攻撃'||/突撃/.test(tacType(x.cls)))){
        x.inactive=true;x.blockedBy='剣圧封撃';x.diverted=false;
        x.effects=(x.effects||[]).filter(function(e){return e.kind!=='buff'&&e.kind!=='debuff';});
       }
@@ -2086,6 +2094,7 @@
         _snapは表示順リプレイでブロック初行の時点で付ける（2026-12-26） */
      var blockSpeed={};
      lines.forEach(function(x){
+      if(x.extraLine||x.eventText||x.stateEffect)return;
       var k=x.side+'|'+x.name,sp=x.effSpeed||x.speed||0;
       if(blockSpeed[k]==null||sp>blockSpeed[k])blockSpeed[k]=sp;
      });
@@ -2157,7 +2166,7 @@
    })();
    var repEndedTurn=(typeof rep.result==='number'&&rep.result!==0)
     ?rep.turns.length-1:endedTurn;
-   return {own:own,enemy:enemy,turnRemain:turnRemain,rep:true,repEvents:rep.turns.map(function(rt){return rt.events||[];}),
+   return {own:own,enemy:enemy,turnRemain:turnRemain,rep:true,repEvents:rep.turns.map(function(rt){return rt.events||[];}),repEventMeta:rep.turns.map(function(rt){return rt.eventMeta||[];}),
     endedTurn:repEndedTurn,repResult:rep.result,repTurns:rep.turns.length};
   }
   /* 敵なし等、代表過程が無い場合の従来換算。対象の軍を明示し、兵力最大時の回復0を表示する。 */
@@ -2553,8 +2562,10 @@
      :x.extraLine==='counterAssault'?'反撃による突撃発動'
      :x.extraLine==='dot'?'準備期間の'+x.what
      :x.extraLine==='rendou'?'連動攻撃'
-     :x.extraLine==='gun'?'斉射（行動後）':'守禦（行動後・回復）';
-    actCls='bl-act-on '+((x.dmgSide||(side==='own'?'自軍':'相手軍'))==='自軍'?'bl-own':'bl-enemy');}
+     :x.extraLine==='gun'?'斉射（行動後）'
+     :x.extraLine==='mikawaYobi'?'確率により不発':'守禦（行動後・回復）';
+    actCls=x.extraLine==='mikawaYobi'?'bl-act-off'
+     :'bl-act-on '+((x.dmgSide||(side==='own'?'自軍':'相手軍'))==='自軍'?'bl-own':'bl-enemy');}
    else if(x.counterOnly){
     /* 公方之太刀は開始時に剣圧を付与するだけで即時ダメージは無い。
        2ターン目以降は付与済みであることと消費条件を明示する。 */
@@ -2686,7 +2697,10 @@
       +'<div class="bl-log-eff">'
       +''
       +(e.subLabel?'<span class="bl-eff-sub">'+esc(e.subLabel).replace(/\[([^\]]+)\]/g,
-        '<span class="'+((x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy')+'">[$1]</span>')+'</span>':'')
+        '<span class="'+((x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy')+'">[$1]</span>')+'</span>'
+       :(x.what==='通常攻撃'?'<span class="bl-eff-sub"><span class="'
+        +((x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy')+'">['
+        +esc(x.actorName||x.name)+']</span>が'+who+'に通常攻撃</span>':''))
       +who+'<span class="bl-eff-delta '+targetCls+'">は兵力を<span class="bl-loss-num">0'
       +remainHtml+'</span>損失</span></div>'
       +(e.teppeki.left<=0?'<div class="bl-log-eff">'+who
@@ -2712,6 +2726,9 @@
       +'<div class="bl-log-eff">'
       +''
       +subHtml(e.branchLabel)+subHtml(e.subLabel)
+      +(x.what==='通常攻撃'
+       ?'<span class="bl-eff-sub"><span class="'+actorCls+'">['
+        +esc(x.actorName||x.name)+']</span>が'+who+'に通常攻撃</span>':'')
       +who+'<span class="bl-eff-delta '+targetCls+'">'
       +(x.extraLine==='dot'?'は「'+esc(String(x.what).replace(/による継続ダメージ$/,''))+'」により、兵力'
         :x.what==='通常攻撃'?'は兵力を'
@@ -2766,38 +2783,45 @@
    +(snap?'<span class="bl-log-stats">Lv50　兵力 <b>'+fmt(snap.remain)+'</b>　撃破数 <b class="bl-num-fire">'+fmt(turnDealt)+'</b>　救援 <b class="bl-num-heal">'+fmt(turnHeal)+'</b>'+(speed?'　行動開始 速度 <b>'+fmt(speed)+'</b>'+(baseSpeed&&baseSpeed!==speed?'（基礎'+fmt(baseSpeed)+'）':''):'')+'</span>':'')
    +'</div>'+rows+'</div>';
  }
- function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex,events){
+ function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex,events,eventMeta){
   /* 剣圧付与の三重表示を集約（2026-12-23フルスキャン是正）:
      対象ごとの発動行＋スタック付与行＋相手全体行を1行へまとめる。
      サーバーイベント自体は変えない。 */
   if(events&&events.some(function(e){return /剣圧3スタック付与/.test(e);})){
-   var grantAggDone=false;
-   events=events.filter(function(e){
-    if(/剣圧3スタック付与|剣圧を付与（相手全体に3スタック）/.test(e))return false;
+   var grantAggDone={},keptEvents=[],keptMeta=[];
+   events.forEach(function(e,ei){
+    var meta=(eventMeta||[])[ei]||{};
+    if(/剣圧3スタック付与|剣圧を付与（相手全体に3スタック）/.test(e))return;
     if(/「公方之太刀」による「剣圧」効果を発動/.test(e)){
-     if(grantAggDone)return false;grantAggDone=true;}
-    return true;}).map(function(e){
-    return /「公方之太刀」による「剣圧」効果を発動/.test(e)
-     ?'[足利義輝]「公方之太刀」による「剣圧」効果を発動（相手全体に3スタック付与）':e;});
+     var gk=meta.grantSide||meta.side||'unknown';
+     if(grantAggDone[gk])return;grantAggDone[gk]=true;
+     e='[足利義輝]「公方之太刀」による「剣圧」効果を発動（相手全体に3スタック付与）';}
+    keptEvents.push(e);keptMeta.push(meta);});
+   events=keptEvents;eventMeta=keptMeta;
   }
   var all=lines.concat(enemyLines).filter(function(x){return !x.afterEnd;});
   var tf=all.filter(function(x){return (x.dmgSide||x.side)==='自軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0)-(x._tfExclude||0);},0);
   var ef=all.filter(function(x){return (x.dmgSide||x.side)==='相手軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0)-(x._tfExclude||0);},0);
   /* 剣圧の阻止成功時は通常攻撃行を出さず、後続の突撃・乱舞も不発。
      反撃ダメージのみ発生する（2026-12-23 J指摘）。 */
-  var preventedNames={};
-  (events||[]).forEach(function(e){
+  var preventedNames={},preventedKeys={};
+  (events||[]).forEach(function(e,ei){
    var pm=e.match(/^\[([^\]]+)\]「剣圧」効果により通常攻撃を阻止/);
-   if(pm)preventedNames[pm[1]]=true;});
-  if(Object.keys(preventedNames).length){
+   if(!pm)return;
+   var meta=(eventMeta||[])[ei];
+   if(meta&&meta.side&&typeof meta.slot==='number'&&meta.slot>=0)
+    preventedKeys[meta.side+'|'+meta.slot]=true;
+   else preventedNames[pm[1]]=true;});
+  if(Object.keys(preventedNames).length||Object.keys(preventedKeys).length){
    var nameSides={};
    all.forEach(function(x){nameSides[x.name]=nameSides[x.name]||{};
     nameSides[x.name][x.side]=true;});
    Object.keys(preventedNames).forEach(function(nm){
     if(nameSides[nm]&&Object.keys(nameSides[nm]).length>1)delete preventedNames[nm];});
    all=all.filter(function(x){
-    if(preventedNames[x.name]&&x.what==='通常攻撃')return false;
-    if(preventedNames[x.name]&&/突撃/.test(tacType(x.cls))
+    var prevented=preventedKeys[x.side+'|'+x.slotIdx]||preventedNames[x.name];
+    if(prevented&&x.what==='通常攻撃')return false;
+    if(prevented&&/突撃/.test(tacType(x.cls))
      &&x.extraLine!=='counterAssault'){
      x.inactive=true;x.blockedBy='剣圧封撃';x.effects=[];}
     return true;});
@@ -2827,10 +2851,14 @@
     else if(!sideMap[e.name])sideMap[e.name]=esd;});});
   (events||[]).forEach(function(e,ei){
    var m=e.match(/^\[([^\]]+)\]/);if(!m)return;
-   var target=m[1],targetSide=sideMap[target]==='both'?null:sideMap[target];
+   var meta=(eventMeta||[])[ei]||{};
+   var target=m[1];
+   var targetSide=meta.side?(meta.side==='自軍'?'own':'enemy')
+    :(sideMap[target]==='both'?null:sideMap[target]);
    var isGrant=/剣圧3スタック付与|「公方之太刀」による「剣圧」/.test(e);
    var isYoshiSelf=target==='足利義輝';
-   var grantSide=isYoshiSelf?targetSide:(targetSide==='own'?'enemy':'own');
+   var grantSide=meta.grantSide?(meta.grantSide==='自軍'?'own':'enemy')
+    :(isYoshiSelf?targetSide:(targetSide==='own'?'enemy':'own'));
    var blockName=isGrant||isYoshiSelf?'足利義輝':target;
    var blockSide=isGrant||isYoshiSelf?grantSide:targetSide;
    if(!blockSide)return;
@@ -2839,12 +2867,19 @@
     groups[key]={name:blockName,side:blockSide,lines:[],total:0};
     order.push(groups[key]);}
    var text=e.replace(/（約\d+兵の損失、残(\d+)）/,'（残$1スタック）');
+   var bracketNo=0;
    var html=esc(text)
     .replace(/\[([^\]]+)\]/g,function(mm,nm){
-     /* 同名ミラーでも色で区別する: 軍が特定できない名前は
-        このイベントの帰属側（付与行は付与側、それ以外は対象側）で塗る */
-     var sd=sideMap[nm];
-     if(!sd||sd==='both')sd=(nm==='足利義輝'?grantSide:(targetSide||blockSide));
+     /* 同名ミラーでも色で区別する。サーバーの軍・配置メタデータを
+        優先し、先頭名は帰属側、武門棟梁の2つ目（吸収対象）は相手側。 */
+     var sd;
+     if(meta.side||meta.grantSide)
+      sd=bracketNo===0?(isGrant||isYoshiSelf?grantSide:targetSide)
+       :(grantSide==='own'?'enemy':'own');
+     else{
+      sd=sideMap[nm];
+      if(!sd||sd==='both')sd=(nm==='足利義輝'?grantSide:(targetSide||blockSide));}
+     bracketNo++;
      return '<span class="bl-'+sd+'">['+nm+']</span>';})
     .replace(/「(公方之太刀|剣圧|与ダメージ低下)」/g,
      '<span class="bl-'+grantSide+'">「$1」</span>')
@@ -2857,7 +2892,13 @@
     what:'剣圧イベント',cls:'',fire:0,heal:0,speed:0,eventText:html,
     _phase:phase,seq:1000+ei,effects:[]});
   });
-  order.sort(function(a,b){return Math.max.apply(null,b.lines.map(function(x){return x.effSpeed||x.speed||0;}))-Math.max.apply(null,a.lines.map(function(x){return x.effSpeed||x.speed||0;}));});
+  order.sort(function(a,b){
+   function actorSpeed(g){
+    var ls=g.lines.filter(function(x){
+     return !x.extraLine&&!x.eventText&&!x.stateEffect;});
+    return Math.max.apply(null,ls.map(function(x){
+     return x.effSpeed||x.speed||0;}).concat([0]));}
+   return actorSpeed(b)-actorSpeed(a);});
   order.forEach(function(g){g.lines.sort(function(a,b){
    return linePhase(a)-linePhase(b)||(a.seq||0)-(b.seq||0);});});
   void tf;void ef;void hasEnemy;
@@ -2962,7 +3003,7 @@
   var panes='<div class="bl-log-panes"><div class="bl-log-pane" data-log-pane="start"><div class="bl-pane-title bl-turn-start">合戦開始</div>'+startPane(data,ownTurns,enemyTurns)+'</div>'
    +ownTurns.slice(0,lastTurn+1).map(function(lines,t){
      return '<div class="bl-log-pane" data-log-pane="t'+(t+1)+'"><div class="bl-pane-title bl-turn-'+(t+1)+'">ターン'+(t+1)+'</div>'
-      +turnPane(lines,enemyTurns[t],!!data.enemy,troops&&troops.turnRemain[t],t,troops&&troops.repEvents&&troops.repEvents[t])+'</div>';
+      +turnPane(lines,enemyTurns[t],!!data.enemy,troops&&troops.turnRemain[t],t,troops&&troops.repEvents&&troops.repEvents[t],troops&&troops.repEventMeta&&troops.repEventMeta[t])+'</div>';
     }).join('')+'</div>';
   return tabHtml+panes;
  }

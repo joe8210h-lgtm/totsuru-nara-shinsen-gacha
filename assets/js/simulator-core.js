@@ -1455,11 +1455,11 @@ function render(){
             return [Math.max(0,(ctr-half)*100),Math.min(100,(ctr+half)*100)];
           };
           var wci=wilson(m.win,m.trials),dci=wilson(m.draw,m.trials),lci=wilson(m.lose,m.trials);
-          var ci=function(a){return '（95%区間 '+a[0].toFixed(1)+'〜'+a[1].toFixed(1)+'%）';};
+          var ci=function(a){return m.mirrorDraw?'':'（95%区間 '+a[0].toFixed(1)+'〜'+a[1].toFixed(1)+'%）';};
           html+='<br><b>同兵力想定のシミュレーション勝率（'+(m.estimated?'テンプレ対面の実測分布からの推定':m.trials.toLocaleString()+'回試行・同じ条件では同じ結果')+'）：</b><br>'
             +'勝率'+Number(m.win).toFixed(1)+'%'+ci(wci)+'／引分'+Number(m.draw).toFixed(1)+'%'+ci(dci)+'／敗率'+Number(m.lose).toFixed(1)+'%'+ci(lci)+'<br>'
             /* 引分要因: 結果バナー（sim-battlelog.js）と条件・文言を同期 */
-            +((Number(m.draw)>=30&&(Number(m.avgHealOwn)||0)+(Number(m.avgHealEnemy)||0)>=15000)
+            +((!m.mirrorDraw&&Number(m.draw)>=30&&(Number(m.avgHealOwn)||0)+(Number(m.avgHealEnemy)||0)>=15000)
               ?'<span class="mu-note">引分要因: 回復量が多い</span><br>':'')
             +'自軍兵損 P10 '+m.lossP10.toLocaleString()+'／P25 '+m.lossP25.toLocaleString()+'／中央値 '+m.lossMedian.toLocaleString()
             +(m.enemyLossMedian!==undefined?'<br>相手軍兵損（推定・残兵の裏返し） P10 '+m.enemyLossP10.toLocaleString()+'／P25 '+m.enemyLossP25.toLocaleString()+'／中央値 '+m.enemyLossMedian.toLocaleString():'')

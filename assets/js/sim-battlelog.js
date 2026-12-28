@@ -4284,7 +4284,7 @@
    /* 誤差±小表示（2026-12-23表示改善）: Wilson区間（95%）の半幅。
       判定詳細側（simulator-core.js）の区間表示と同一計算。係数・試行回数は変更しない */
    var blErr=function(pct){
-     var n=Number(d.trials)||0;if(!n||d.estimated)return '';
+     var n=Number(d.trials)||0;if(!n||d.estimated||d.mirrorDraw)return '';
      var pr=Math.max(0,Math.min(1,(+pct||0)/100)),z=1.96;
      var den=1+z*z/n,half=z*Math.sqrt(pr*(1-pr)/n+z*z/(4*n*n))/den;
      return '<span class="bl-wdl-err">±'+(half*100).toFixed(1)+'%</span>';
@@ -4301,8 +4301,9 @@
     /* 引分要因（2026-12-21）: 引分率が高く、両軍の平均回復合計が大きい対面だけ
        結論1行を出す。回復が多い対面ほど引分が増える実戦傾向に基づく閾値で、
        集計の内訳は画面に出さない。判定詳細側（simulator-core.js）と条件・文言を同期。 */
-    +((Number(d.draw)>=30&&(Number(d.avgHealOwn)||0)+(Number(d.avgHealEnemy)||0)>=15000)
-      ?'<div class="bl-draw-reason">引分要因: 回復量が多い</div>':'')
+    +(d.mirrorDraw?'<div class="bl-draw-reason">同一編成のため引き分け表示（完全一致ミラー）。1項目でも違う編成では通常の勝率表示に戻ります</div>'
+      :((Number(d.draw)>=30&&(Number(d.avgHealOwn)||0)+(Number(d.avgHealEnemy)||0)>=15000)
+      ?'<div class="bl-draw-reason">引分要因: 回復量が多い</div>':''))
     +'<div class="bl-remain-row bl-remain-own"><span class="bl-army-chip bl-chip-own">自軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(ownRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-taken"><i style="width:'+(100*ownRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*ownRemain/teamStart).toFixed(0)+'%</span></div>'
     +(data.enemy?'<div class="bl-remain-row bl-remain-enemy"><span class="bl-army-chip bl-chip-enemy">相手軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(enemyRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-enemy-bar"><i style="width:'+(100*enemyRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*enemyRemain/teamStart).toFixed(0)+'%</span></div>':'')
     +'<div class="bl-note">Lv50・開始兵力1人10,000想定'+(d.trials?'・'+fmt(d.trials)+'回試行':'')+'。同兵力想定の相対比較です。実戦の勝率ではありません。詳細は判定詳細へ。</div></div>';

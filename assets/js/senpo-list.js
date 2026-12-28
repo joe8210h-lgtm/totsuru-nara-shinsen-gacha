@@ -179,7 +179,7 @@ function cardHtml(m){
  if(it.taku){
   notes+='<p class="senpo-sim-link">基礎戦法 <a href="'+esc(it.taku.base)+'">'+esc(it.taku.baseName)+'</a> の限定版です。</p>';
  }else if(m.category!=='S戦法'){
-  notes+='<p class="senpo-sim-link"><a href="simulator.html">戦闘シミュレーター</a>で検索できます。</p>';
+  notes+='<p class="senpo-sim-link"><a href="./#simulator">戦闘シミュレーター</a>で検索できます。</p>';
  }
  var detail='';
  if(notes){

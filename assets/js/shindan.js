@@ -146,7 +146,7 @@ function runOptimize(){
     +'<div class="sh-meta">火力'+Number(r.ev.fire).toLocaleString()+'%／回復量（実効量）'+Number(r.ev.healEff).toLocaleString()
     +'%／制御約'+r.ev.ctrl+'回／防御'+Number(r.ev.def).toLocaleString()+'%／対メタ平均'+r.antiMeta+'<br>'
     +r.state.slots.map(function(s){return esc(s.name)+'：'+s.tac.filter(Boolean).map(esc).join('・');}).join('／')
-    +'<br><a href="simulator.html">シミュレーターで相手指定して確認する</a></div></div>';
+    +'<br><a href="./#simulator">シミュレーターで相手指定して確認する</a></div></div>';
   }).join('');
  }).catch(function(){
   out.innerHTML='<p class="sh-note">探索に接続できませんでした。時間をおいて再試行してください。</p>';

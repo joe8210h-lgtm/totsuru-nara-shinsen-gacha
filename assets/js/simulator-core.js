@@ -1465,7 +1465,7 @@ function render(){
             +(m.enemyLossMedian!==undefined?'<br>相手軍兵損（推定・残兵の裏返し） P10 '+m.enemyLossP10.toLocaleString()+'／P25 '+m.enemyLossP25.toLocaleString()+'／中央値 '+m.enemyLossMedian.toLocaleString():'')
             +'<br><span class="mu-note">区間は試行誤差の目安です。同兵力想定の相対比較で、実戦勝率ではありません。</span>'
             +(m.note?'<br><span class="mu-note">'+escHtml(m.note)+'</span>':'')
-            +'<br><span class="mu-note">'+CALC_UPDATED_LABEL+'（'+escHtml(out.calcVersion||EXPECTED_CALC_VERSION)+'）</span>';
+            +'<br><span class="mu-note">'+CALC_UPDATED_LABEL+'</span>';
         }
         if(enemyIncomplete)html='<span class="mu-note">相手3名がそろうと対面判定を表示します。</span>';
         mu.innerHTML=html;
@@ -1867,8 +1867,11 @@ function render(){
     if(!API_ENABLED){out.textContent='最適探索に接続できませんでした。時間をおいて再試行してください。';return;}
     var owned=ownedState.owned.slice();
     if(!owned.length){out.textContent='所持武将を検索してチェックしてください。';return;}
+    /* 送信前フィルタ（2026-12-28）: 伝授在庫欄は登録済み戦法名に一致する行だけを
+       サーバーへ送る。一致しない自由入力は端末外へ出さない（プライバシーポリシー整合）。 */
     var tactics=document.getElementById('sim-owned-tac').value.split('\n')
-      .map(function(s){return s.trim();}).filter(Boolean);
+      .map(function(s){return s.trim();})
+      .filter(function(s){return s&&(poolMap[s]||simTacticMap[s]||JIKEN_SENPO[s]);});
     out.textContent='探索中…';
     fetch(API_BASE+'/api/optimize',{method:'POST',headers:actorHeaders(),
       body:JSON.stringify({owned:owned,tactics:tactics.length?tactics:undefined,

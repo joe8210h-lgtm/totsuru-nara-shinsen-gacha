@@ -2,6 +2,14 @@
  "comment": "更新履歴の正本",
  "history": [
   {
+   "date": "2026-12-30",
+   "tag": "update",
+   "tagLabel": "更新",
+   "rows": [
+    "戦闘シミュレーターの演算修正　戦報データ反映"
+   ]
+  },
+  {
    "date": "2026-12-29",
    "tag": "update",
    "tagLabel": "更新",

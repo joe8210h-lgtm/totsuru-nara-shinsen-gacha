@@ -37,17 +37,32 @@
  html body *,html body *::before,html body *::after{text-shadow:none!important;transition:none!important;animation:none!important}
  html body h1,html body h2,html body h3{text-shadow:0 1px 2px rgba(2,8,22,.9)!important}
  
- html body .bl-result,html body .bl-result-grid,html body .bl-res-side,html body .bl-res-scroll{max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+ /* 代表1戦リザルト表スマホ最適化（2026-12-29）: 6列固定表をやめ武将カード2段にする */
+ html body .bl-result,html body .bl-result-grid,html body .bl-res-side{max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
  html body .bl-result-grid{display:block!important}
- html body .bl-res-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-size:11px!important}
- html body .bl-res-table th,html body .bl-res-table td{padding:5px 1px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
- html body .bl-res-table thead th{font-size:8.5px!important;letter-spacing:0!important}
- html body .bl-col-name{width:29%!important}html body .bl-col-num{width:15%!important}html body .bl-col-act{width:11%!important}html body .bl-res-table td.bl-res-dealt,html body .bl-res-table td.bl-res-taken,html body .bl-res-table td.bl-res-heal,html body .bl-res-table td.bl-res-act,html body .bl-res-table td.bl-res-remain{font-size:11.5px!important;letter-spacing:-.02em!important;text-overflow:clip!important}
- html body .bl-res-table td.bl-res-name{white-space:normal!important;text-overflow:clip!important;padding:5px 3px!important}
- html body .bl-res-nameline,html body .bl-res-tacs{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.35!important}
- html body .bl-res-tacs{height:auto!important}
- html body .bl-res-static{color:#94a3b8!important;font-size:10px!important}
- html body .bl-res-table thead th{white-space:normal!important;text-overflow:clip!important;line-height:1.3!important}
+ html body .bl-res-side-h{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:10px!important;white-space:nowrap!important}
+ html body .bl-res-side-remain{white-space:nowrap!important}
+ html body .bl-result-remain{display:inline-flex!important;flex-wrap:wrap!important;gap:2px 12px!important}
+ html body .bl-res-scroll{max-width:100%!important;box-sizing:border-box!important;overflow:visible!important;border:none!important;border-radius:0!important;box-shadow:none!important}
+ html body .bl-res-table,html body .bl-res-table tbody,html body .bl-res-table tfoot{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important}
+ html body .bl-res-table thead,html body .bl-res-table colgroup{display:none!important}
+ html body .bl-res-table tr{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;margin:0 0 8px!important;border:1px solid rgba(212,175,55,.35)!important;border-radius:10px!important;overflow:hidden!important;background:rgba(10,18,38,.55)!important}
+ html body .bl-res-side.bl-res-own .bl-res-table tr{border-color:rgba(56,189,248,.5)!important;box-shadow:inset 3px 0 0 #0284c7!important}
+ html body .bl-res-side.bl-res-enemy .bl-res-table tr{border-color:rgba(248,113,113,.5)!important;box-shadow:inset 3px 0 0 #dc2626!important}
+ html body .bl-res-table td{display:block!important;min-width:0!important;padding:6px 2px!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;border-bottom:none!important}
+ html body .bl-res-table td+td{border-left:1px solid rgba(148,163,184,.14)!important}
+ html body .bl-res-table td.bl-res-name{grid-column:1/-1!important;text-align:left!important;padding:8px 10px 6px!important;border-left:none!important;border-bottom:1px solid rgba(212,175,55,.22)!important;white-space:normal!important}
+ html body .bl-res-nameline{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:16px!important;line-height:1.35!important}
+ html body .bl-res-tacs{height:auto!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.45!important;font-size:11.5px!important}
+ html body .bl-res-static{color:#94a3b8!important;font-size:11px!important}
+ html body .bl-res-table td.bl-res-dealt,html body .bl-res-table td.bl-res-taken,html body .bl-res-table td.bl-res-heal,html body .bl-res-table td.bl-res-act,html body .bl-res-table td.bl-res-remain{font-size:13.5px!important;letter-spacing:0!important;text-overflow:clip!important}
+ html body .bl-res-table td.bl-res-dealt::before,html body .bl-res-table td.bl-res-taken::before,html body .bl-res-table td.bl-res-heal::before,html body .bl-res-table td.bl-res-act::before,html body .bl-res-table td.bl-res-remain::before{display:block!important;font-size:10.5px!important;font-weight:900!important;letter-spacing:.04em!important;line-height:1.5!important;opacity:.9!important}
+ html body .bl-res-table td.bl-res-dealt::before{content:"与ダメ"!important}
+ html body .bl-res-table td.bl-res-taken::before{content:"被ダメ"!important}
+ html body .bl-res-table td.bl-res-heal::before{content:"回復"!important}
+ html body .bl-res-table td.bl-res-act::before{content:"発動"!important}
+ html body .bl-res-table td.bl-res-remain::before{content:"残兵"!important}
+ html body .bl-res-table tfoot tr{margin-bottom:0!important;border-top:2px solid rgba(212,175,55,.55)!important}
  html body .bl-result{padding:10px 6px!important}
  html body .bl-remain-row{gap:6px!important;max-width:100%!important;box-sizing:border-box!important}
  html body .bl-army-chip{padding:2px 7px!important;font-size:12px!important;letter-spacing:0!important}

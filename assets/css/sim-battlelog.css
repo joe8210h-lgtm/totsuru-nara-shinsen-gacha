@@ -76,3 +76,36 @@
 .bl-result-title{margin:0 0 4px;font-size:16px;font-weight:900;color:#ffd97a;border-left:4px solid #d4af37;padding-left:8px}
 .bl-result-scope{font-size:12px;color:#b8a77f;line-height:1.6;margin:0 0 8px}
 .bl-res-table tfoot td{border-top:2px solid rgba(212,175,55,.55);font-weight:900;color:#ffe9ae}
+
+/* 代表1戦リザルト表スマホ最適化（2026-12-29 Jスクショ）:
+   6列固定表では武将名が1文字ずつ縦折れし、見出しの（代表1戦）が崩れた。
+   スマホは武将ごとの2段カード（上段:武将名・戦法帰属／下段:5指標）にする。
+   「代表1戦」はセクション見出しで一度だけ示し、列名は短縮形にする。 */
+@media(max-width:760px){
+ .bl-res-side-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap}
+ .bl-res-side-remain{white-space:nowrap}
+ .bl-result-remain{display:inline-flex;flex-wrap:wrap;gap:2px 12px}
+ .bl-res-scroll{overflow:visible;border:none;border-radius:0;box-shadow:none}
+ .bl-res-table,.bl-res-table tbody,.bl-res-table tfoot{display:block;width:100%;min-width:0}
+ .bl-res-table thead,.bl-res-table colgroup{display:none}
+ .bl-res-table tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 8px;border:1px solid rgba(212,175,55,.35);border-radius:10px;overflow:hidden;background:rgba(10,18,38,.55)}
+ .bl-res-side.bl-res-own .bl-res-table tr{border-color:rgba(56,189,248,.5);box-shadow:inset 3px 0 0 #0284c7}
+ .bl-res-side.bl-res-enemy .bl-res-table tr{border-color:rgba(248,113,113,.5);box-shadow:inset 3px 0 0 #dc2626}
+ .bl-res-table td{display:block;min-width:0;padding:6px 2px;text-align:center;border-bottom:none}
+ .bl-res-table td+td{border-left:1px solid rgba(148,163,184,.14)}
+ .bl-res-table td.bl-res-name{grid-column:1/-1;text-align:left;padding:8px 10px 6px;border-left:none;border-bottom:1px solid rgba(212,175,55,.22)}
+ .bl-res-nameline{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:16px;line-height:1.35}
+ .bl-res-tacs{height:auto;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45;font-size:11.5px}
+ .bl-res-table td.bl-res-dealt,.bl-res-table td.bl-res-taken,.bl-res-table td.bl-res-heal,.bl-res-table td.bl-res-act,.bl-res-table td.bl-res-remain{font-size:13.5px;white-space:nowrap}
+ .bl-res-table td.bl-res-dealt::before,.bl-res-table td.bl-res-taken::before,.bl-res-table td.bl-res-heal::before,.bl-res-table td.bl-res-act::before,.bl-res-table td.bl-res-remain::before{display:block;font-size:10.5px;font-weight:900;letter-spacing:.04em;line-height:1.5;opacity:.9}
+ .bl-res-table td.bl-res-dealt::before{content:"与ダメ"}
+ .bl-res-table td.bl-res-taken::before{content:"被ダメ"}
+ .bl-res-table td.bl-res-heal::before{content:"回復"}
+ .bl-res-table td.bl-res-act::before{content:"発動"}
+ .bl-res-table td.bl-res-remain::before{content:"残兵"}
+ .bl-res-table tfoot tr{margin-bottom:0;border-top:2px solid rgba(212,175,55,.55)}
+}
+/* 武将名色の明示（自軍青・相手軍赤、大将行含む）と戦法帰属の省略廃止 */
+tr.bl-res-own .bl-res-nameline .bl-own{color:#7dd3fc;-webkit-text-fill-color:#7dd3fc}
+tr.bl-res-enemy .bl-res-nameline .bl-enemy{color:#fca5a5;-webkit-text-fill-color:#fca5a5}
+.bl-res-tacs{height:auto;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}

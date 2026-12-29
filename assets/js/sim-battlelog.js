@@ -3347,15 +3347,15 @@
   }
   function table(title,members,turns,sideCls,remain,srcList){
    return '<div class="bl-res-side '+sideCls+'"><h4 class="bl-res-side-h '+sideCls+'">'+title
-    +' <span>残兵（代表1戦） '+fmt(remain)+'／30,000</span></h4>'
+    +' <span class="bl-res-side-remain">残兵 '+fmt(remain)+'／30,000</span></h4>'
     +'<div class="bl-res-scroll"><table class="bl-res-table">'
     +'<colgroup><col class="bl-col-name"><col class="bl-col-num"><col class="bl-col-num">'
     +'<col class="bl-col-num"><col class="bl-col-act"><col class="bl-col-num"></colgroup>'
     +'<thead><tr>'
-    +'<th class="bl-th-name">武将</th><th class="bl-th-dealt">与ダメージ（代表1戦）</th><th class="bl-th-taken">被ダメージ（代表1戦）</th>'
-    +'<th class="bl-th-heal">回復量（代表1戦）</th><th class="bl-th-act">戦法発動（代表1戦）</th><th class="bl-th-remain">残兵（代表1戦）</th>'
+    +'<th class="bl-th-name">武将</th><th class="bl-th-dealt">与ダメ</th><th class="bl-th-taken">被ダメ</th>'
+    +'<th class="bl-th-heal">回復</th><th class="bl-th-act">発動</th><th class="bl-th-remain">残兵</th>'
     +'</tr></thead><tbody>'+rows(members,turns,sideCls,srcList)+'</tbody>'
-    +'<tfoot><tr class="bl-res-total"><td class="bl-res-name">合計（代表1戦）</td>'
+    +'<tfoot><tr class="bl-res-total"><td class="bl-res-name"><span class="bl-res-nameline">合計</span></td>'
     +numCell('bl-res-dealt',members.reduce(function(a,m){return a+m.kills;},0))
     +numCell('bl-res-taken',members.reduce(function(a,m){return a+m.taken;},0))
     +numCell('bl-res-heal',members.reduce(function(a,m){return a+m.rescue;},0))
@@ -3368,11 +3368,11 @@
    +'<div class="bl-result-scope">与ダメージ・被ダメージ・回復量・残兵は代表1戦の表示ログ合計です（上部の全試行平均ではありません）</div>'
    +'<div class="bl-result-head"><span class="bl-result-verdict bl-verdict-'+cls+'">'+verdict+'</span>'
    +'<span class="bl-result-decide">決着 '+decide+'</span>'
-   +'<span class="bl-result-remain"><span class="bl-own">自軍残兵（代表1戦） '+fmt(ownRem)+'</span>'
-   +'　<span class="bl-enemy">相手軍残兵（代表1戦） '+fmt(foeRem)+'</span></span></div>'
+   +'<span class="bl-result-remain"><span class="bl-own">自軍残兵 '+fmt(ownRem)+'</span>'
+   +'　<span class="bl-enemy">相手軍残兵 '+fmt(foeRem)+'</span></span></div>'
    +'<div class="bl-result-grid">'
-   +table('自軍（代表1戦）',troops.own,ownTurns,'bl-res-own',ownRem,data.own)
-   +table('相手軍（代表1戦）',troops.enemy,enemyTurns,'bl-res-enemy',foeRem,data.enemy)
+   +table('自軍',troops.own,ownTurns,'bl-res-own',ownRem,data.own)
+   +table('相手軍',troops.enemy,enemyTurns,'bl-res-enemy',foeRem,data.enemy)
    +'</div>'
    +'<div class="bl-note">表示の分離: 上部の勝率・引分率・敗率・残兵（平均）は全試行の平均です。合戦結果表とターンログは代表1戦（平均残兵に最も近い1戦）の内訳で、全試行平均とは一致しません。戦法発動は代表1戦での能動・突撃の発動回数（反撃時突撃は発動した武将へ帰属）で、×0は代表1戦で不発だった戦法です。指揮・受動・兵種・陣形は常時効果のため回数に含めず、名前だけ記載します。混乱で同軍へ逸れた兵損は被ダメージに含み、与ダメージ・撃破数には含めません。</div>'
    +'</section>';

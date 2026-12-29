@@ -1502,7 +1502,7 @@
        }
        var sub=pt.kind+'ダメージ'+(pt._pctShow||pt.pct)+'%'
         +(pt.actor==='allyMaxBuyou'
-          ?'（連動攻撃・武勇最高値'+(maxBuyouName?' '+maxBuyouName:'')+'）':'');
+          ?'（友軍攻撃・武勇最高値'+(maxBuyouName?' '+maxBuyouName:'')+'）':'');
        var tkey2=sd.foeLabel+'|'+m.name;
        var tlist2=(teppekiCharges[tkey2]||[])
         .filter(function(c){return c.left>0&&t<=c.until;});
@@ -2757,7 +2757,7 @@
      :x.extraLine==='counter2'?'反撃'
      :x.extraLine==='counterAssault'?'反撃による突撃発動'
      :x.extraLine==='dot'?'準備期間の'+x.what
-     :x.extraLine==='rendou'?'連動攻撃'
+     :x.extraLine==='rendou'?'通常攻撃後の追加攻撃'
      :x.extraLine==='gun'?'斉射（行動後）'
      :x.extraLine==='mikawaYobi'?'確率により不発':'守禦（行動後・回復）';
     actCls=x.extraLine==='mikawaYobi'?'bl-act-off'
@@ -2841,7 +2841,9 @@
         どの武将がどの戦法の連動効果を受けたかわからない） */
      if(/^連動攻撃/.test(e.text||'')&&e.tactic)
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
-       +'『<span class="bl-eff-name">'+esc(e.text)+'</span>』効果付与済み</span></div>';
+       +'「'+esc(e.tactic)+'」次ターン開始時の攻撃'
+       +esc(String(e.text).replace(/^連動攻撃/,''))
+       +'（攻撃者）</span></div>';
      if(e.text==='三河武士-予備不発')
       return '<div class="bl-log-eff">'+who
        +'<span class="bl-eff-delta '+grantCls+'">['

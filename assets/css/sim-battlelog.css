@@ -111,3 +111,8 @@ tr.bl-res-enemy .bl-res-nameline .bl-enemy{color:#fca5a5;-webkit-text-fill-color
 .bl-res-tacs{height:auto;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}
 
 .bl-res-table tbody td.bl-res-name{height:auto;min-height:52px}
+
+/* 代表1戦リザルト表PC幅是正（2026-12-30共有リンク確認）:
+   1280pxで自軍/相手軍を横並びにすると武将名が省略され見出しが重なる。
+   1500px以下では縦積みにして表を全幅で出す。 */
+@media(max-width:1500px){.bl-result-grid{grid-template-columns:1fr}}

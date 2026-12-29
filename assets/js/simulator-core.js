@@ -1066,7 +1066,7 @@ function unlockedTraits(b,totsu){
 
 var EXPECTED_CALC_VERSION='v590';
 var CALC_UPDATED_LABEL='計算式 2026-12-24更新';
-var API_BASE=(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app')?'':'https://totsuru-nara-shinsen-gacha.vercel.app';
+var API_BASE=(location.hostname==='ik1-410-37451.vs.sakura.ne.jp')?'':'https://ik1-410-37451.vs.sakura.ne.jp';
 /* ===== 編成の匿名集計（個人を特定しない。保存名・自由入力は送らない） =====
    3名そろった編成を評価したとき（built）と、保存したとき（saved）に、
    武将・戦法・凸・兵学・総COST・兵種・シーズン・評価だけを集計する。

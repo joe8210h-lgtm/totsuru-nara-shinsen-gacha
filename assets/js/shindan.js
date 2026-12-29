@@ -126,7 +126,7 @@ function runOptimize(){
  var list=Object.keys(owned).map(function(n){return{name:n,totsu:owned[n]};});
  if(list.length<3){out.innerHTML='<p class="sh-note">所持3名以上で診断できます。</p>';return;}
  out.innerHTML='<p class="sh-note">探索中…</p>';
- var base=(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app')?'':'https://totsuru-nara-shinsen-gacha.vercel.app';
+ var base=(location.hostname==='ik1-410-37451.vs.sakura.ne.jp')?'':'https://ik1-410-37451.vs.sakura.ne.jp';
  function call(){
   return fetch(base+'/api/optimize',{method:'POST',headers:apiHeaders(),
    body:JSON.stringify({owned:list,

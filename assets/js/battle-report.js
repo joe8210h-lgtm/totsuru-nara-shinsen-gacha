@@ -1,7 +1,7 @@
 /* 戦報スクショ提供窓口: 画像だけを非公開集計用に送る。個人情報は送らない。 */
 (function () {
   'use strict';
-  var ENDPOINT = 'https://totsuru-nara-shinsen-gacha.vercel.app/api/battle-report';
+  var ENDPOINT = 'https://ik1-410-37451.vs.sakura.ne.jp/api/battle-report';
   var form = document.getElementById('battle-report-form');
   if (!form) return;
   var status = document.getElementById('battle-status');
@@ -179,7 +179,7 @@
     var members = st.slots.map(function (x) { return x.name; }).join('＋');
     returnBox.innerHTML = '<h2>あなたの保存中編成の期待値</h2>'
       + '<p>' + escHtml(members) + ' の測定結果を計算しています…</p>';
-    fetch('https://totsuru-nara-shinsen-gacha.vercel.app/api/evaluate', {
+    fetch('https://ik1-410-37451.vs.sakura.ne.jp/api/evaluate', {
       method: 'POST',
       headers: actorHeaders(),
       body: JSON.stringify({ state: st, enemy: -1 }),

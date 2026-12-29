@@ -1,6 +1,6 @@
 (function(){
  var res=document.getElementById('sim-result');if(!res)return;
- var API=(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app')?'':'https://totsuru-nara-shinsen-gacha.vercel.app';
+ var API=(location.hostname==='ik1-410-37451.vs.sakura.ne.jp')?'':'https://ik1-410-37451.vs.sakura.ne.jp';
  var box=document.createElement('div');box.id='sim-next';
  var LABEL='次の一手を見る（凸優先度・代替・戦法付け替え・対面）';
  box.innerHTML='<button type="button" id="sim-next-btn" class="sim-next-btn" aria-expanded="false">'+LABEL+'</button><p class="sim-battle-report-link"><a href="battle-report.html">実戦の戦報を送る ›</a></p><div id="sim-next-out" style="display:none"></div>';

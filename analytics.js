@@ -13,7 +13,7 @@
   var SEEN_BROWSER_KEY = 'shinsen_seen_browser_v1';
   var SEEN_APP_KEY = 'shinsen_seen_app_v1';
   var INSTALL_PROMPT_SESSION_KEY = 'shinsen_install_prompt_sent_v1';
-  var ENDPOINT = 'https://totsuru-nara-shinsen-gacha.vercel.app/api/analytics';
+  var ENDPOINT = 'https://ik1-410-37451.vs.sakura.ne.jp/api/analytics';
   var token = '';
   var readyResolve = null;
   var ready = new Promise(function (resolve) { readyResolve = resolve; });
@@ -356,7 +356,7 @@
   function refreshApiToken() {
     if (cachedApiToken()) return Promise.resolve(apiTokenCache);
     if (apiTokenPromise) return apiTokenPromise;
-    apiTokenPromise = fetch('https://totsuru-nara-shinsen-gacha.vercel.app/api/token', {
+    apiTokenPromise = fetch('https://ik1-410-37451.vs.sakura.ne.jp/api/token', {
       method: 'GET', credentials: 'omit', cache: 'no-store'
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
       apiTokenPromise = null;

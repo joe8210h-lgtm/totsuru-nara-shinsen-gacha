@@ -1417,13 +1417,20 @@
    .filter(function(tn){return globalRules.cumulativeStat[tn];})
    .map(function(tn){return {name:tn,specs:applyCumulativeSpecs(tn,[],!!isLeader)};});
  }
+ var panelSeq=0;
  function renderPanel(){
+  /* 再計算中は旧結果×新編成を混ぜない（代表ログの戦法取り違え防止） */
+  if(window.__simEvalStatus==='loading'||window.__simEvalStatus==='error'){panel.style.display='none';return;}
+  var seq=++panelSeq;
   var out=window.__simLastResult||window.lastResult;
+  var enemyStateAtStart=window.__simEnemyState;
   if(!out||!out.ev||typeof window.__simGetState!=='function'){panel.style.display='none';return;}
   var st=window.__simGetState();
   var slots=(st.slots||[]).map(function(s,i){return {s:s,i:i,b:(window.__simByName||{})[s&&s.name]};}).filter(function(x){return x.b;});
   if(!slots.length){panel.style.display='none';return;}
   load().then(function(){
+   if(seq!==panelSeq)return;
+   if(window.__simEvalStatus==='loading'||window.__simEvalStatus==='error')return;
    var ev=out.ev;
    var dupOwn=dupTroopPositions(st.slots,st.heishu);
    var per=slots.map(function(x){
@@ -1589,7 +1596,7 @@
    }
    /* 戦報形式表示（sim-battlelog.js）へ武将別データを渡す */
    try{
-    var es=window.__simEnemyState,enemyPer=null;
+    var es=enemyStateAtStart,enemyPer=null;
     if(es&&Array.isArray(es.slots)&&out.enemyEv){
      var eby=window.__simByName||{};
      var dupEnemy=dupTroopPositions(es.slots,es.heishu);

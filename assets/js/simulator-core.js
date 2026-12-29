@@ -682,6 +682,9 @@ slotEls().forEach(function(el,i){
   else if(input.value.trim())simRenderSuggest(i);
  });
  input.addEventListener('blur',function(){
+  /* 正確な武将名を入力したまま離れたら確定する（表示と計算の不一致防止） */
+  var typed=input.value.trim();
+  if(byName[typed]&&typed!==el.querySelector('.sim-busho').value){simSelectBusho(i,typed);return;}
   simCloseSuggest(i);
   input.value=simBushoDisplay(el.querySelector('.sim-busho').value);
   simSearchState[i].lastSelected=input.value;
@@ -751,7 +754,12 @@ function simCloseTacSuggest(i,n){
 }
 function simUpdateTacReq(i,n){
  var t=simTacEls(i,n);if(!t||!t.req)return;
- var name=t.sel.value||'',req=TROOP_REQ[name];
+ var name=t.sel.value||'';
+ /* 入力中（未確定）の文字列がある間は、前の確定戦法の兵種バッジを出さない。
+    正確な戦法名ならその戦法の制限を表示する（七十二の計に弓兵専用が残る誤表示防止） */
+ if(document.activeElement===t.input&&t.input.value.trim()!==name)
+  name=pool.indexOf(t.input.value.trim())>=0?t.input.value.trim():'';
+ var req=TROOP_REQ[name];
  if(!req){t.req.hidden=true;t.req.textContent='';t.req.classList.remove('is-mismatch');return;}
  var hei=(document.getElementById('sim-heishu')||{}).value||'';
  var mismatch=!!hei&&hei!==req;
@@ -850,12 +858,16 @@ function simSetTacActive(i,n,idx){
 slotEls().forEach(function(el,i){
  [1,2].forEach(function(n){
   var t=simTacEls(i,n);
-  t.input.addEventListener('input',function(){simRenderTacSuggest(i,n);});
+  t.input.addEventListener('input',function(){simRenderTacSuggest(i,n);simUpdateTacReq(i,n);});
   t.input.addEventListener('focus',function(){
    if(t.input.value&&t.input.value===simTacState[i][n-1].lastSelected){t.input.select();}
    else if(t.input.value.trim())simRenderTacSuggest(i,n);
   });
   t.input.addEventListener('blur',function(){
+   /* 正確な戦法名を入力したまま離れたら確定する（能鷹隠爪と表示されながら
+      前の沈魚落雁で計算される不一致の防止） */
+   var typed=t.input.value.trim();
+   if(pool.indexOf(typed)>=0&&typed!==(t.sel.value||'')){simSelectTac(i,n,typed);return;}
    simCloseTacSuggest(i,n);
    t.input.value=t.sel.value||'';
    simTacState[i][n-1].lastSelected=t.input.value;

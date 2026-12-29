@@ -4235,7 +4235,9 @@
   organize();
   var out=window.__simLastResult,data=window.__simBattleData;
   var banner=document.getElementById('bl-banner'),log=document.getElementById('bl-log');
-  if(!out||!out.ev||!data||!data.own||!data.own.length){
+  /* 再計算中・接続失敗時は旧代表ログを現在の編成の結果として出さない */
+  if(window.__simEvalStatus==='loading'||window.__simEvalStatus==='error'
+   ||!out||!out.ev||!data||!data.own||!data.own.length){
    /* 編成済みなのに結果が無い場合は「武将を選ぶ」と誤表示しない（2026-12-19実障害）。
       計算中／接続失敗を状態別に出し、利用者が次にやることを分かるようにする。 */
    var ownSelected=0;
@@ -4257,7 +4259,9 @@
   var anchorLog=distSig&&distSig.anchorLog&&distSig.anchorLog.logHtml
    ?distSig.anchorLog:null;
   if(distSig)delete distSig.anchorLog;
-  var sig=JSON.stringify([out.total,distSig,sigOf(data.own),
+  var anchorSig=anchorLog?[anchorLog.verdict,anchorLog.logHtml.length,
+   anchorLog.logHtml.slice(0,200),anchorLog.logHtml.slice(-200)]:null;
+  var sig=JSON.stringify([out.total,distSig,anchorSig,sigOf(data.own),
    data.enemy?sigOf(data.enemy):null,
    Math.round(out.ev.fire||0),out.enemyEv?Math.round(out.enemyEv.fire||0):0]);
   if(sig===lastSig)return;lastSig=sig;

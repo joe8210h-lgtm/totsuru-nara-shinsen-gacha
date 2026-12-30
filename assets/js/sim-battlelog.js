@@ -491,10 +491,15 @@
        if(/連撃.*付与/.test(txt)){base.kind='rengeki';grants.push(base);}
        else if(/挑発付与/.test(txt)){base.kind='provoke';grants.push(base);}
        else if(/牽制付与/.test(txt)){base.kind='restrain';grants.push(base);}
-       else if(txt==='援護'||/肩代わり/.test(txt)){
+       else if(/^援護/.test(txt)||/肩代わり/.test(txt)){
         base.kind='support';
+        /* 援護（2026-12-30 J確定）: 被弾移転率ではなく通常攻撃の対象変更。
+           説明文に%が無い援護へ仮定移転率（旧85%）を付けない。
+           肩代わりは説明文に明示された%（姻戚同盟20・勇志不抜20・
+           樽俎折衝4/大将7・表裏比興3）だけを移転率として使う。 */
         var sm=txt.match(/(\d+)%肩代わり/);
-        base.share=sm?parseInt(sm[1],10)/100:0.85;
+        base.share=sm?parseInt(sm[1],10)/100:null;
+        base.retarget=!sm;
         /* 保持者・被援護者の対応は戦法ごとに効果文から決める */
         if(tac==='電光石火'||tac==='三河魂'){
          base.supporterSide=e.side;base.supporterName=e.name;
@@ -541,12 +546,12 @@
      var foeLabel=sd.label==='自軍'?'相手軍':'自軍';
      var map={};
      grants.forEach(function(gr){
-      if(gr.kind!=='support'||gr.protectedSide!==foeLabel
+      if(gr.kind!=='support'||gr.share==null||gr.protectedSide!==foeLabel
        ||gr.supporterSide!==foeLabel||t>=gr.gt+gr.dur)return;
       var pi=sd.foe.map(function(m){return m.name;}).indexOf(gr.protectedName);
       var si=sd.foe.map(function(m){return m.name;}).indexOf(gr.supporterName);
       if(pi>=0&&si>=0&&pi!==si)
-       map[pi]={supporterIdx:si,share:Math.min(0.85,gr.share||0.2)};
+       map[pi]={supporterIdx:si,share:gr.share};
      });
      return map;
     }
@@ -2025,6 +2030,105 @@
        carveBoost-=boostUsed;boostTotal+=boostUsed;
        return carvedFromDonors+boostUsed;
       }
+      /* 援護＝通常攻撃の対象変更（2026-12-30 J確定）。
+         三河魂大将技: 編成時に部隊内武勇最高値の友軍を援護者として確定
+         （同値は編成順で先の武将。説明文に同値規則なし＝独自規則として明示）。
+         徳川が通常攻撃被弾するたび80%判定し、対象を援護者へ変更する
+         （ターン1回判定にしない。連撃2回目も通常攻撃として個別判定）。
+         援護者自身が対象の攻撃・援護者潰走時は発動しない。
+         同種: 電光石火（ランダム友軍が自身を援護・2ターン）・耐苦鍛錬
+         （3ターン目まで大将を援護）も説明文に移転率が無いため対象変更型
+         とし、確率記載が無いため付与中は常時対象変更として扱う
+         （実ゲーム未確認・残件）。対象変更後の回避・鉄壁・反撃は
+         援護者の通常被弾として後段（反撃判定）で処理する。
+         兵損総量・分布（calc v591）は変えず、対象の付け替えのみ。 */
+      (function retargetSupport(){
+       var rules=[];
+       var mikawa=defMembers[0]&&(defMembers[0].tacs||[]).some(function(tc){
+        return tc.name==='三河魂';})?defMembers[0]:null;
+       if(mikawa){
+        var sup=null,supVal=-1;
+        defMembers.forEach(function(m,i){
+         if(i===0)return;
+         var v=(m.stats||{})['武勇']||0;
+         if(v>supVal){supVal=v;sup=m;}});
+        if(sup)rules.push({tactic:'三河魂',protectedName:mikawa.name,
+         supporterName:sup.name,prob:0.8,
+         criterion:'武勇最高値 '+sup.name});
+       }
+       /* 旧経路（?anchor=0）では耐苦鍛錬・電光石火の対象変更は
+          反撃切り分け総量を崩すため未実施（本番アンカー経路は実施済み。
+          残件として報告）。三河魂のみ対象変更する。 */
+       defMembers.forEach(function(m,i){
+        if(false&&(m.tacs||[]).some(function(tc){return tc.name==='耐苦鍛錬';})
+         &&i>0&&t<3&&defMembers[0])
+         rules.push({tactic:'耐苦鍛錬',protectedName:defMembers[0].name,
+          supporterName:m.name,prob:1,criterion:'大将援護 '+m.name});
+       });
+       /* 電光石火: 付与行（援護・2ターン）から援護者を引く */
+       defLines.forEach(function(x){
+        if(true||x.what!=='電光石火'||x.inactive||x.afterEnd)return;
+        (x.effects||[]).forEach(function(e){
+         if(e.kind==='buff'&&/^援護/.test(e.text||'')&&e.name!==x.name)
+          rules.push({tactic:'電光石火',protectedName:x.name,
+           supporterName:e.name,prob:1,criterion:'援護 '+e.name});});
+       });
+       if(!rules.length)return;
+       var hitSeq=0;
+       atkLines.forEach(function(x){
+        if(x.what!=='通常攻撃'||x.inactive||x.diverted||x.afterEnd)return;
+        (x.effects||[]).forEach(function(e){
+         if(e.kind!=='loss'||e.side!==defLabel||!(e.delta>0)||e.teppeki)return;
+         hitSeq++;
+         var rule=rules.filter(function(r){
+          return r.protectedName===e.name
+           &&r.supporterName!==e.name;})[0];
+         if(!rule)return;
+         var supState=defState.filter(function(m){
+          return m.name===rule.supporterName;})[0];
+         var protState=defState.filter(function(m){
+          return m.name===rule.protectedName;})[0];
+         if(!supState||supState.remain<=0||!protState)return;
+         if(rule.prob<1&&hash01(defLabel+'|'+rule.tactic+'援護|'+t
+           +'|'+x.slotIdx+'|'+x.name+'|'+hitSeq)>=rule.prob)return;
+         var moved=Math.min(e.delta,supState.remain);
+         if(moved<1)return;
+         protState.remain+=moved;protState.taken-=moved;
+         supState.remain-=moved;supState.taken+=moved;
+         if(moved<e.delta){
+          /* 援護者の残兵不足分は対象変更先で消滅（他者へ再配分しない） */
+          protState.remain+=e.delta-moved;
+          protState.taken-=(e.delta-moved);
+          x.dmgTroops-=(e.delta-moved);
+         }
+         e.name=rule.supporterName;e.delta=moved;e.remain=supState.remain;
+         if(e.teppekiFail)e.teppekiFail.name=rule.supporterName;
+         var holderLine=defLines.filter(function(y){
+          return y.what===rule.tactic&&!y.afterEnd;})[0];
+         if(!holderLine){
+          var holder=defMembers.filter(function(m){
+           return (m.tacs||[]).some(function(tc){
+            return tc.name===rule.tactic;});})[0];
+          if(holder){
+           holderLine={side:defLabel,name:holder.name,
+            slotIdx:defMembers.indexOf(holder),what:rule.tactic,cls:'指揮',
+            fire:0,heal:0,rate:100,tgFire:1,tgHeal:1,
+            speed:(holder.stats||{})['速度']||0,
+            effSpeed:(holder.stats||{})['速度']||0,
+            effects:[],dmgTroops:0,healTroops:0,seq:seq++};
+           defLines.push(holderLine);
+          }
+         }
+         if(holderLine){
+          holderLine.effects=holderLine.effects||[];
+          holderLine.effects.push({kind:'buff',side:defLabel,
+           name:rule.supporterName,
+           text:'援護（通常攻撃の対象を'+rule.criterion+'へ変更）',
+           tactic:rule.tactic,grantSide:defLabel,grantTurn:t});
+         }
+        });
+       });
+      })();
       var normalHits=[];
       atkLines.forEach(function(x){
        if(x.what!=='通常攻撃'||x.inactive||x.diverted||x.afterEnd)return;
@@ -2079,15 +2183,6 @@
           text:'全属性'+(2.5*cnt)+'%低下（累計'+cnt+'回/最大8回'+(cnt>=8?'・最大到達':'')+'）',
           tactic:'三河魂',grantSide:defLabel,grantTurn:t});
         });
-        var holderHit=normalHits.some(function(h){return h.target===mikawaHolder.name;});
-        var holderIdx=defMembers.indexOf(mikawaHolder);
-        if(holderHit&&holderIdx===0
-         &&hash01(defLabel+'|三河魂援護|'+t)<0.8){
-         var allies=defMembers.filter(function(m,i){return i!==0;})
-          .sort(function(a,b){return ((b.stats||{})['武勇']||0)-((a.stats||{})['武勇']||0);});
-         if(allies.length)mikawaLine.effects.push({kind:'buff',side:defLabel,
-          name:allies[0].name,text:'援護（1ターン）',tactic:'三河魂',grantSide:defLabel});
-        }
        }
       }
       var counterJobs=[],assaultJobs=[];
@@ -2238,6 +2333,9 @@
       carveBoost=jobDesiredSum;
       /* 制約付き配分（反撃）: 上乗せ分は借入台帳へ積み、後続ターンの
          配分から返済して戦闘総量を保存する（反撃水準は下げない）。 */
+      /* 反撃下限の大きいジョブから切り分け、後続ジョブが予算不足で
+         極小化する逆転（援護対象変更で反撃が増えたターン）を防ぐ */
+      counterJobs.sort(function(a,b){return b.desired-a.desired;});
       counterJobs.forEach(function(job){
        var cdef=job.cdef;
        var aliveTargets=job.targets.filter(function(tn){

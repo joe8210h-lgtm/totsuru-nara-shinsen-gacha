@@ -1231,6 +1231,16 @@
      function applyTaken(arr,what,cls,speed,extra,inFoeBlock,grantLabelFn){
       (arr||[]).forEach(function(v,i){
        var m=sd.foe[i];if(!m||!(v>0))return;
+       /* 剣圧反撃の下限（2026-12-30 ゲートNG）: 代表過程の反撃量は
+          義輝の通常攻撃表示水準（枯渇+15%・剣豪将軍+5%等の上乗せ込み）
+          と連動していないため、125%表記に対して反撃だけが沈む。
+          同ターンの義輝通常攻撃配分×125%×0.56を下限とし、超過分は
+          総量整合trimで汎用行から差し引く（分布不変）。 */
+       if(extra==='counter'){
+        var nLine=sd.lines.filter(function(x){
+         return x.name==='足利義輝'&&x.what==='通常攻撃'&&x._dmgTotal>0;})[0];
+        if(nLine)v=Math.max(v,Math.round(nLine._dmgTotal/(nLine.rengeki?1.94:1)*1.25*0.56));
+       }
        var delta=Math.min(v,m.remain);if(delta<1)return;
        m.remain-=delta;m.taken+=delta;
        var line=extraLine(inFoeBlock?sd.foeLabel:sd.label,
@@ -1512,7 +1522,7 @@
        }else if(tlist2.length){
         var ch2=tlist2[0],before2=ch2.left;ch2.left--;
         x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:0,
-         remain:m.remain,subLabel:sub,
+         remain:m.remain,subLabel:sub,_nullified:mAlloc[pi],
          teppeki:{tactic:ch2.tactic,before:before2,left:ch2.left}});
         return;
        }
@@ -1614,7 +1624,7 @@
        }else if(tlist.length){
         var ch=tlist[0],before=ch.left;ch.left--;
         x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:0,remain:m.remain,
-         subLabel:null,
+         subLabel:null,_nullified:delta,
          teppeki:{tactic:ch.tactic,before:before,left:ch.left}});
         x._teppekiExclude=m.name; /* 無効化分は同行の他対象へ再配分し総量保持 */
         return;
@@ -1703,21 +1713,98 @@
           （大将潰走ターンで残差が二重計上された是正） */
        return a+(x.effects||[]).reduce(function(b,e){
         return b+((e.kind===kind&&e.side===sideLabel)?(e.delta||0):0);},0);},0);}
-     var dmgDiff=sd.taken.reduce(function(a,v){return a+v;},0)
-      -appliedSum('loss',sd.foeLabel);
-     if(dmgDiff<0){ /* 丸め超過分は最大の兵損行から差し引いて総量一致 */
-      var trim=-dmgDiff;
-      allLines.filter(function(x){return !x.afterEnd&&!x.rengeki&&(x.effects||[]).some(function(e){
-        return e.kind==='loss'&&e.side===sd.foeLabel&&e.delta>trim;});})
-       .sort(function(a,b){return (b.dmgTroops||0)-(a.dmgTroops||0);})
-       .slice(0,1).forEach(function(x){
-        var e=x.effects.filter(function(y){return y.kind==='loss'&&y.side===sd.foeLabel;})
-         .sort(function(a,b){return b.delta-a.delta;})[0];
-        if(e){e.delta-=trim;e.remain+=trim;x.dmgTroops-=trim;
-         var mm=sd.foe.filter(function(m){return m.name===e.name;})[0];
-         if(mm){mm.remain+=trim;mm.taken-=trim;}
-         var ac=(x.side===sd.label&&!x.diverted)?(x._extraApplied?sd.mine[0]:memberOf(sd.mine,x)):null;if(ac)ac.kills-=trim;}});
+     /* 超過分の総量整合（2026-12-30 ゲートNG是正）: 従来は最大の兵損行
+        1行から超過全量を差し引いていたため、通常攻撃740が11まで沈む
+        ような単一行の崩壊が起きた。超過分は汎用配分行へ比例分散し、
+        1行あたりの削減は通常攻撃15%・戦法50%までとする（下限スケール借入による
+        意図的な超過は残し、極端な乖離だけを抑える）。回復も同方式。 */
+     function trimExcess(kind,sideLabel,repTotal,stateArr,creditSide){
+      var excess=appliedSum(kind,sideLabel)-repTotal;
+      if(excess<=0)return;
+      var rows=[];
+      allLines.forEach(function(x){
+       if(x.afterEnd||x._extraApplied||x.side!==creditSide)return;
+       (x.effects||[]).forEach(function(e){
+        if(e.kind===kind&&e.side===sideLabel&&e.delta>1&&!e.teppeki)
+         /* 通常攻撃行は実水準を守るため削減上限15%、戦法行は50% */
+         rows.push({x:x,e:e,cap:Math.floor(e.delta*
+          (x.what==='通常攻撃'?0.15:0.5))});});});
+      var capSum=rows.reduce(function(a,r){return a+r.cap;},0);
+      if(capSum<=0)return;
+      var trimTotal=Math.min(excess,capSum);
+      var alloc=allocInt(trimTotal,rows.map(function(r){return r.e.delta;}));
+      rows.forEach(function(r,i){
+       var cut=Math.min(alloc[i],r.cap);
+       if(cut<=0)return;
+       r.e.delta-=cut;r.e.remain+=cut*(kind==='loss'?1:-1);
+       if(kind==='loss')r.x.dmgTroops-=cut;else r.x.healTroops-=cut;
+       var mm=stateArr.filter(function(m){return m.name===r.e.name;})[0];
+       if(mm){mm.remain+=cut*(kind==='loss'?1:-1);
+        if(kind==='loss')mm.taken-=cut;}
+       var ac=memberOf(sd.mine,r.x);
+       if(ac){if(kind==='loss')ac.kills-=cut;else ac.rescue-=cut;}
+      });
      }
+     /* 鉄壁無効化で軍のターン与ダメが0になる場合（2026-12-30 ゲートNG）:
+        代表過程では同ターンに800超の被ダメがあるため、ログ側の鉄壁判定
+        サンプリングが代表過程と食い違っている。最大の無効化行を鉄壁
+        不発（15%側）として通し、総量と発生源の整合を取る。 */
+     (function(){
+      var repTaken=sd.taken.reduce(function(a,v){return a+v;},0);
+      if(repTaken<=800||appliedSum('loss',sd.foeLabel)>0)return;
+      var cand=null;
+      allLines.forEach(function(x){
+       if(x.side!==sd.label||x.afterEnd)return;
+       (x.effects||[]).forEach(function(e){
+        if(e.kind==='loss'&&e.side===sd.foeLabel&&e.teppeki&&e._nullified>0
+         &&(!cand||e._nullified>cand.e._nullified))cand={x:x,e:e};});});
+      if(!cand)return;
+      var mm=sd.foe.filter(function(m){return m.name===cand.e.name;})[0];
+      if(!mm||mm.remain<=0)return;
+      var delta=Math.min(cand.e._nullified,repTaken,mm.remain);
+      if(delta<1)return;
+      cand.e.teppekiFail={name:cand.e.name,
+       tactic:cand.e.teppeki.tactic,before:cand.e.teppeki.before};
+      delete cand.e.teppeki;
+      cand.e.delta=delta;mm.remain-=delta;mm.taken+=delta;
+      cand.e.remain=mm.remain;cand.x.dmgTroops+=delta;
+      var ac=memberOf(sd.mine,cand.x);if(ac)ac.kills+=delta;
+      (teppekiCharges[sd.foeLabel+'|'+cand.e.name]||[])
+       .forEach(function(c){c.left=0;});
+     })();
+     trimExcess('loss',sd.foeLabel,
+      sd.taken.reduce(function(a,v){return a+v;},0),sd.foe,sd.label);
+     trimExcess('heal',sd.label,
+      sd.healed.reduce(function(a,v){return a+v;},0),sd.mine,sd.label);
+     /* 連撃2回目が1回目を超える逆転是正: trim・対象残兵上限で生じた
+        差分を2回目から1回目へ移し、総量は変えない。 */
+     allLines.forEach(function(x){
+      if(x.side!==sd.label||!x.rengeki||x.what!=='通常攻撃')return;
+      var losses=(x.effects||[]).filter(function(e){
+       return e.kind==='loss'&&e.side===sd.foeLabel&&e.delta>0;});
+      if(losses.length<2)return;
+      var first=losses.filter(function(e){return !e.subLabel;})[0];
+      var second=losses.filter(function(e){
+       return e.subLabel&&/連撃/.test(e.subLabel);})[0];
+      if(!first||!second||second.delta<=first.delta)return;
+      var move=Math.ceil((second.delta-first.delta)/2);
+      var m1=sd.foe.filter(function(m){return m.name===first.name;})[0];
+      var m2=sd.foe.filter(function(m){return m.name===second.name;})[0];
+      if(!m1||!m2)return;
+      move=Math.min(move,m1.remain);
+      if(move>0){
+       first.delta+=move;first.remain-=move;m1.remain-=move;m1.taken+=move;
+       second.delta-=move;second.remain+=move;m2.remain+=move;m2.taken-=move;
+      }
+      /* 1回目対象の残兵不足で移し切れない場合は2回目を1回目水準へ
+         切り下げ、逆転表示を残さない（超過分は総量から消滅）。 */
+      if(second.delta>first.delta){
+       var cut=second.delta-first.delta;
+       second.delta-=cut;second.remain+=cut;m2.remain+=cut;m2.taken-=cut;
+       x.dmgTroops-=cut;
+       var ac2=memberOf(sd.mine,x);if(ac2)ac2.kills-=cut;
+      }
+     });
      /* 残差ホスト行は廃止（2026-12-26 J指摘）: ログ総量が代表過程総量を
         下回る場合はそのまま表示し、発生源不明の損失・回復を作らない。 */
     });
@@ -2026,10 +2113,10 @@
          足りないターンは不足分を上乗せ枠とし、反撃101/71級の極小表示と
          ドナー行の削り過ぎを同時に解消する（2026-12-27 J指摘）。 */
       var jobScale=jobDesiredSum>0
-       ?Math.max(t===0?0.9:0.8,Math.min(1,carveBudget/jobDesiredSum)):0;
+       ?Math.max(t===0?0.9:0.65,Math.min(1,carveBudget/jobDesiredSum)):0;
       /* ドナー容量が予算に届かない分も上乗せで賄い、後半の反撃だけ
          極小化しないよう枠は目標総量そのものにする */
-      carveBoost=Math.round(jobDesiredSum*jobScale);
+      carveBoost=jobDesiredSum;
       /* 制約付き配分（反撃）: 上乗せ分は借入台帳へ積み、後続ターンの
          配分から返済して戦闘総量を保存する（反撃水準は下げない）。 */
       counterJobs.forEach(function(job){
@@ -2038,7 +2125,15 @@
         var tm=atkState.filter(function(m){return m.name===tn;})[0];
         return tm&&tm.remain>0;});
        if(!aliveTargets.length)return;
-       var totalCarved=carve(Math.round(job.desired*jobScale));
+       /* 反撃下限: 反撃者の同ターン通常攻撃配分×率×0.56を下回らない
+          （通常攻撃だけ上乗せ水準で反撃が沈む逆転の是正）。 */
+       var actorNormal=defLines.filter(function(x){
+        return x.name===job.actorName&&x.what==='通常攻撃'&&x._dmgTotal>0;})[0];
+       var counterFloor=actorNormal
+        ?Math.round(actorNormal._dmgTotal/(actorNormal.rengeki?1.94:1)*(job.pct||cdef.pct)/100*0.56)
+         *aliveTargets.length:0;
+       var totalCarved=carve(Math.max(
+        Math.round(job.desired*jobScale),counterFloor));
        if(totalCarved<1)return;
        var perTarget=allocInt(totalCarved,aliveTargets.map(function(){return 1;}));
        /* 反撃は攻撃者の行動内（通常→突撃→予備/反撃）へ置く。

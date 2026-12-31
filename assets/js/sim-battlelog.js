@@ -1335,7 +1335,7 @@
         if(txt.indexOf(state)<0)return;
         var gm=txt.match(/（付与: ([^・]+)・(\d+)ターン目）/);
         if(gm)stateGrant='付与: '+gm[1]+'・'+gm[2]+'ターン目';});});
-      if(stateGrant)return stateGrant;
+      if(stateGrant)return '';
       var atkTurns=sd.label==='自軍'?ownTurns:enemyTurns;
       for(var gt=t-1;gt>=Math.max(0,t-3);gt--){
        var found=null;
@@ -1344,7 +1344,7 @@
         (x.effects||[]).forEach(function(e){
          if(!found&&e.kind==='debuff'&&e.name===m.name
           &&String(e.text||'').indexOf(state)===0)found=x.what;});});
-       if(found)return '付与: '+found+'・'+(gt+1)+'ターン目';
+       if(found)return '';
       }
       var atkMembers=sd.label==='自軍'?data.own:data.enemy;
       var tacName=null;
@@ -1357,13 +1357,13 @@
            発生源として引く（dotSourceLabelと同基準）。 */
         if((tc.dot||0)>10&&(tc.effectSpec||tc.supportSpec||[]).some(function(sp){
          return String(sp.label||'').indexOf(state)===0;}))tacName=tc.name;});});
-      return tacName?'付与: '+tacName+'・'+Math.max(1,t)+'ターン目':'';
+      return '';
      }
      applyTaken(sd.dotTaken,function(m,i){
       return dotSourceLabel(sd.label==='自軍'?data.own:data.enemy,m.name,foeTurns,i+t);
      },'',999,'dot',true,dotGrantLabel);
      applyTaken(sd.counterTaken,'剣圧（反撃）','指揮',500,'counter',true,
-      function(){return '[足利義輝]の反撃（兵刃125%）';});
+      function(){return '[足利義輝]の反撃';});
      sd._planGun=function(){
       var leader=sd.mine[0];if(!leader)return;
       var leaderSpeed=Math.max.apply(null,sd.lines
@@ -3158,9 +3158,15 @@
        +'『<span class="bl-eff-name">「'+esc(e.tactic)+'」発動確率上昇（＋'+grm[1]
        +'%）</span>』効果付与済み</span></div>';
      if(e.kind==='buff'){
-      var bt=String(e.text||'強化付与')
-       .replace(/（[^）]*(?:累計|減衰|ターン目)[^）]*）/g,'')
-       .replace(/（\d+ターン）/g,'').replace(/・最大到達/g,'');
+      var bt=String(e.text||'強化付与').replace(/^大将技：/,'')
+       .replace(/^援護（.*）$/,'援護')
+       .replace(/（[^）]*(?:累計|減衰|ターン目)[^）]*）/g,'').replace(/（\d+ターン）/g,'')
+       .replace(/（毎ターン[^）]*）/g,'').replace(/（対象が[^）]*）/g,'').replace(/（戦闘中）/g,'')
+       .replace(/・最大到達/g,'')
+       .replace(/^(.+?)(\d+(?:\.\d+)?)%低下$/,'$1が$2%減少')
+       .replace(/^(.+?)(\d+(?:\.\d+)?)%上昇$/,'$1が$2%増加')
+       .replace(/^(.+?)(\d+(?:\.\d+)?)上昇$/,'$1が$2増加')
+       .replace(/^(.+?)(\d+(?:\.\d+)?)低下$/,'$1が$2減少');
       if(/カウンタ|予約|溜め|蓄積|弾丸|リセット|全消費|獲得（残|装填/.test(bt))return '';
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
        +'『<span class="bl-eff-name">'+esc(bt)+'</span>』効果付与済み</span></div>';}
@@ -3175,7 +3181,12 @@
      var dotGrant='';
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +(e.tactic?'「'+esc(e.tactic)+'」による':'')
-      +'「'+esc(String(e.text||'弱体付与').replace(/（[^）]*(?:累計|減衰|ターン目)[^）]*）/g,'').replace(/（\d+ターン）/g,''))+'」効果を発動</span>'+dotGrant+'</div>';}
+      +'「'+esc(String(e.text||'弱体付与')
+        .replace(/（[^）]*(?:累計|減衰|ターン目)[^）]*）/g,'').replace(/（\d+ターン）/g,'')
+        .replace(/（毎ターン[^）]*）/g,'').replace(/（対象が[^）]*）/g,'').replace(/（戦闘中）/g,'')
+        .replace(/^(.+?)(\d+(?:\.\d+)?)吸収$/,'$1が$2減少')
+        .replace(/^(.+?)(\d+(?:\.\d+)?)%低下$/,'$1が$2%減少')
+        .replace(/^(.+?)(\d+(?:\.\d+)?)低下$/,'$1が$2減少'))+'」効果を発動</span>'+dotGrant+'</div>';}
     if(e.kind==='healFull'){
      if(e.delta>0)return ''; /* 超過分は回復量に数えず表示もしない */
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
@@ -3215,7 +3226,7 @@
    if(x.stateEffect){
     var parts=(x.stateParts&&x.stateParts.length?x.stateParts
      :[{text:x.stateEffect,grantSide:x.side}])
-     .filter(function(pt){return !/継続中$/.test(pt.text||'');});
+     .filter(function(pt){return !/継続中$|の効果[:：]|の効果が継続中|カウンタ|予約|溜め|蓄積|弾丸|装填/.test(pt.text||'');});
     if(!parts.length)return '';
     var partsHtml=parts.map(function(pt){
      /* 表記ルール1: 武将名は所属色（自軍青・相手軍赤）で統一する。
@@ -3223,7 +3234,10 @@
         継承させない（実配信照合で消失行の自軍名が赤・相手名が青）。 */
      var gCls=(pt.grantSide||(side==='own'?'自軍':'相手軍'))==='自軍'?'bl-own':'bl-enemy';
      var roster=(window.__simBattleData||{});
-     var txt=esc(pt.text).replace(/\[([^\]]+)\]/g,function(m,nm){
+     var rawTxt=String(pt.text||'')
+      .replace(/鉄壁\d+(?:\.\d+)?%・\d+回分/g,'鉄壁')
+      .replace(/（[^）]*(?:累計|減衰|ターン目)[^）]*）/g,'').replace(/（\d+ターン）/g,'');
+     var txt=esc(rawTxt).replace(/\[([^\]]+)\]/g,function(m,nm){
       var nmCls=gCls;
       if(nm===pt.targetName)nmCls=pt.targetSide==='自軍'?'bl-own':'bl-enemy';
       else if(nm===pt.grantName)nmCls=gCls;
@@ -3255,21 +3269,6 @@
    +'</div>'+rows+'</div>';
  }
  function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex,events,eventMeta){
-  /* 剣圧付与の三重表示を集約（2026-12-23フルスキャン是正）:
-     対象ごとの発動行＋スタック付与行＋相手全体行を1行へまとめる。
-     サーバーイベント自体は変えない。 */
-  if(events&&events.some(function(e){return /『剣圧（3）』効果付与済み/.test(e);})){
-   var grantAggDone={},keptEvents=[],keptMeta=[];
-   events.forEach(function(e,ei){
-    var meta=(eventMeta||[])[ei]||{};
-    if(/『剣圧（3）』効果付与済み/.test(e))return;
-    if(/「公方之太刀」による「剣圧」効果を発動/.test(e)){
-     var gk=meta.grantSide||meta.side||'unknown';
-     if(grantAggDone[gk])return;grantAggDone[gk]=true;
-     e='[足利義輝]「公方之太刀」による「剣圧」効果を発動';}
-    keptEvents.push(e);keptMeta.push(meta);});
-   events=keptEvents;eventMeta=keptMeta;
-  }
   var all=lines.concat(enemyLines).filter(function(x){return !x.afterEnd;});
   var tf=all.filter(function(x){return (x.dmgSide||x.side)==='自軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0)-(x._tfExclude||0);},0);
   var ef=all.filter(function(x){return (x.dmgSide||x.side)==='相手軍'&&!x.diverted;}).reduce(function(a,x){return a+(x.dmgTroops||0)-(x._tfExclude||0);},0);
@@ -4404,9 +4403,7 @@
     stateOrder.push(stateGroups[key]);}
    if(stateGroups[key].texts.indexOf(p.text)<0){
     stateGroups[key].texts.push(p.text);
-    var dotPart=/^(火傷|水攻め|中毒|恐慌|潰走|消沈|一揆|破壊|乱兵)/.test(p.item||p.text||'')
-     &&p.grantLine&&typeof p.grantTurn==='number'
-     ?p.text+'（付与: '+p.grantLine.what+'・'+(p.grantTurn+1)+'ターン目）':p.text;
+    var dotPart=p.text;
     stateGroups[key].parts.push({text:dotPart,grantSide:p.grantSide||p.side,
      targetSide:p.side,targetName:p.name,
      grantName:p.grantLine?p.grantLine.name:''});}

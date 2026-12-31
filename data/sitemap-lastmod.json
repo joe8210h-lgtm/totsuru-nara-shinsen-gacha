@@ -2,43 +2,43 @@
  "pages": {
   "": {
    "lastmod": "2026-12-31",
-   "hash": "27e84d86d09cfb3f3c6ecf9b34afc0408a8d50fa8550547088529b0ba07b8973"
+   "hash": "08c8d2692e6d114c161f467c45560f06cfc4009ee8c1f60a2d73e8e5b157126d"
   },
   "battle-report.html": {
    "lastmod": "2026-12-27",
    "hash": "4ba0786e8f9acd23dfd4653639c9c5ce7122996cf67b9ef26a25f3e61898273c"
   },
   "busho/": {
-   "lastmod": "2026-12-27",
-   "hash": "3eed7f37b5a5f8ecf70210967644a723f1e983d9feea2e2110e233849bd759d8"
+   "lastmod": "2026-12-31",
+   "hash": "2c24dedd7d8afd56fdb96613a1a51b509108d72010199f74915c2643fb69b8e3"
   },
   "busho/akechihidemitsu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "4ac9970eeee0d6026d11e8505a9b26fe5ff054cf98c3bcfea37a75a87aca566e"
+   "lastmod": "2026-12-31",
+   "hash": "52e3b2a4cafc9eb73260366b4297c0d41b99b5c1f4ae75ca1e2f5e5f34360c5e"
   },
   "busho/akechimitsuhide.html": {
-   "lastmod": "2026-12-30",
-   "hash": "7997d88153a8c43045c777dba99ad9d5dc0f598d84f4c9e276210f44f953936d"
+   "lastmod": "2026-12-31",
+   "hash": "cf49cdf562d9e00ad83512f5553b64b47a05f7b55bf64c0f3c23947462b04be9"
   },
   "busho/amagoharuhisa.html": {
    "lastmod": "2026-12-30",
    "hash": "71b27eb40223bd7a7afb335f48d50600ad3f54a25d823a9918106ffcee3fadbf"
   },
   "busho/amakasukagemochi.html": {
-   "lastmod": "2026-12-30",
-   "hash": "a1da5a9a9712950fdedb99bd7b21ce463a9db233dbf3e9d03ea5588a332aea25"
+   "lastmod": "2026-12-31",
+   "hash": "d5bd3d4c7150428953db1cfb1067008904cdc09a478b9e31f11523e90ccaeb59"
   },
   "busho/amaritorayasu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ad5ab6e8e165e893cb7e5e03c593472ea8f0b7a734e6c39ab797695ef18bf86e"
+   "lastmod": "2026-12-31",
+   "hash": "9ccfc14ce84cd45f5e78ca7fbc08808302373b835d9fd3d5a05818e6fedada46"
   },
   "busho/andouchikasue.html": {
-   "lastmod": "2026-12-30",
-   "hash": "69d289dbdb0c0a2b7c75fd52e97413786e7fa16da01a6651d0412f563555fafd"
+   "lastmod": "2026-12-31",
+   "hash": "d017b223c83424561054af89341238d5ade59f56eb3008c0588467b22658026b"
   },
   "busho/arakimurashige.html": {
-   "lastmod": "2026-12-30",
-   "hash": "1c00cc9911c26adaedd44695e220693d3d047e24bdd7635d5ba708f2665ea2de"
+   "lastmod": "2026-12-31",
+   "hash": "128c779e9623c9991d34694f2c3d70a8198c96dc432fa5927bf76150895217fb"
   },
   "busho/asainagamasa.html": {
    "lastmod": "2026-12-30",
@@ -49,192 +49,192 @@
    "hash": "7d226de2ec77de581d7b7c648fd1643e98ad4b63bc30408e69a292839983d657"
   },
   "busho/ashikagayoshiteru.html": {
-   "lastmod": "2026-12-30",
-   "hash": "508ee009a629f6c00af85c547c69a2150fd9d938f0b796f6a1cde62fcfa4ca86"
+   "lastmod": "2026-12-31",
+   "hash": "88820db2e919965dd3287ed091568e2ffeafe8a1ed5540d8cd74135a77afc92e"
   },
   "busho/atagifuyuyasu.html": {
    "lastmod": "2026-12-30",
    "hash": "b9b8a4ec8e3503b4479440c6612d2df290d0c9fc67d1077fb0890b6eaacde6bd"
   },
   "busho/babanobuharu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "39c762377c39272844eb60686030429d2844c317e7a651c37aaa20a814cb2466"
+   "lastmod": "2026-12-31",
+   "hash": "b07dfbdfa4b303987b575ea8964a0b645833a7aa7e0941539be4ff59fd2c8360"
   },
   "busho/chisakakagechika.html": {
-   "lastmod": "2026-12-30",
-   "hash": "bfa6a055d747b5065fb587efabd1d17a3af226f697c52a21d103f216d8dc342b"
+   "lastmod": "2026-12-31",
+   "hash": "d477bd3927ce46821b57fb048e0c25ba533ef8dfb00d0274700ee6c8818fd4d6"
   },
   "busho/chousokabekunichika.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ab85d69d9e1cf92c24bbba3dc3055765a111b1ba595f8ceb9ca0dba665ee52b5"
+   "lastmod": "2026-12-31",
+   "hash": "9890d0ff6a74e55b75a09477e2bfc9df82052c0d5dcf171c406143f76fb46379"
   },
   "busho/chousokabemotochika.html": {
-   "lastmod": "2026-12-30",
-   "hash": "4f0ef52bb17f2b39059b88216e27911527a270f08f853c19dd8d648132d188ec"
+   "lastmod": "2026-12-31",
+   "hash": "a1445347393128f45b519e4c6a35ac51171808e2df509cd4be92c20f2f2bb9db"
   },
   "busho/dateharumune.html": {
    "lastmod": "2026-12-30",
    "hash": "304aa7cb8ca7a6c79981b2e9f2e1fd7a71f5745e90613358da8a4081fc1a1017"
   },
   "busho/datemasamune.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ee05167ac166ee59fab7fcd9dddba85d766746d5ee8dc1a479e54ea789c1583c"
+   "lastmod": "2026-12-31",
+   "hash": "1398229ec1c123b56c63a3186fc109e3b92569a1307c22b67b701551e872aafd"
   },
   "busho/dateterumune.html": {
    "lastmod": "2026-12-30",
    "hash": "97280aa249c74f87fb89a834cfe67923a7a36203b4d396466414fc3736fa22ea"
   },
   "busho/doikiyoyoshi.html": {
-   "lastmod": "2026-12-30",
-   "hash": "6400ea9efeac534f6d14dba1221415c5cd7863bb3efab716f2fc640e44b57e13"
+   "lastmod": "2026-12-31",
+   "hash": "c0c43cd2cc5d19a3a1fbee8d7fbe3c7285fd2eddc0ec7f91f3d61b1cfd7bf7bd"
   },
   "busho/fujibayashimasayasu.html": {
    "lastmod": "2026-12-30",
    "hash": "74bc5975f981b41053b09fc421e3968eab2654970dc02da2f4d42dd06369742c"
   },
   "busho/fukushimamasanori.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ee105c7cee1892242dc5c0dd1d9f820b5e6bc19e722600ee3adc86936427b41d"
+   "lastmod": "2026-12-31",
+   "hash": "71fb2659b7e8d867da2ab2b7a1825564e635acae96cf5b2daab54c41fafa33d4"
   },
   "busho/hachisukashouroku.html": {
-   "lastmod": "2026-12-30",
-   "hash": "f1bb097467e7595563e6575e79076d7e84049e77565b5fb2b7026d77e03ffc9c"
+   "lastmod": "2026-12-31",
+   "hash": "64bad5644aab79cdebce74954b6cc6d69822442404785e2ad9b49bbdba596176"
   },
   "busho/haratoratane.html": {
-   "lastmod": "2026-12-30",
-   "hash": "09b4193d787106547ef2d692b3cec339425f14b2a1280cadf0347953b0f68adb"
+   "lastmod": "2026-12-31",
+   "hash": "c772e01d8cae9fdf8381ad4da4de7ea12a51e6eb020b5ae388c2574e3354ee23"
   },
   "busho/higuchikanetoyo.html": {
-   "lastmod": "2026-12-30",
-   "hash": "adc2279b22e54eec43f6fb4bd68fa30b0fa0b3185b038358d645b17449b53729"
+   "lastmod": "2026-12-31",
+   "hash": "05d0dc3c0de74be3ec419d4152e1510ee1c56610f936bbc5a6cce1f83aba4fb3"
   },
   "busho/hondamasanobu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "fbcfaf98680826c7b13455e26cb22d83442086ff65959c8bc5f40e8c5021010c"
+   "lastmod": "2026-12-31",
+   "hash": "0bd86586603c622eca3a1eed26e5be0b8813bdac8b0ad99781c30bec5c252441"
   },
   "busho/hondatadakatsu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "035e7818676ce2922a09ac60d6104e873d15b623c195e56331994ad57395a98b"
+   "lastmod": "2026-12-31",
+   "hash": "7d060507dd59a8f844b2a74890fef500c5d07cc94f975cd189fcc42342578742"
   },
   "busho/honganjikennyo.html": {
-   "lastmod": "2026-12-30",
-   "hash": "5e250aadae83b2f75e75faa1f1c289ecaa18fa84db4e3bfb3466e14f10bdece4"
+   "lastmod": "2026-12-31",
+   "hash": "7b8ee882c13d7515843d4c22dd2b790d25e67ad29e763821aa593d68fd4b7029"
   },
   "busho/horinaomasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "b5b7b2820c99e1443805f84c159e757966bd51452857bb93d6317a7280b009aa"
+   "lastmod": "2026-12-31",
+   "hash": "8c34c56320325beffc5e171981d8ec5e8371ca2d4ff3ae011237bed95193bb7b"
   },
   "busho/houjoutsunashige.html": {
-   "lastmod": "2026-12-30",
-   "hash": "3d5c2bce58950be975ddd703d178265d369dc9ec947a75a113c0821b37997407"
+   "lastmod": "2026-12-31",
+   "hash": "75e5ca391f6d4d502ec22fcdcfef04567395ab6a89bf25206293ab4f9fb9824f"
   },
   "busho/houjouujiyasu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "faeccd99faa4acce745495e0f1e48497b785d2f169976df6db525a3421945e9d"
+   "lastmod": "2026-12-31",
+   "hash": "c0e49128ffa8d5a99c1c26a6c422e2866fca5ac6f8886b6ea5d50f5949335aba"
   },
   "busho/ichijounobutatsu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "fe85381905f178a0c26ba013d8a99ff3510be45bbed72c15ac9f987a476c1cac"
+   "lastmod": "2026-12-31",
+   "hash": "e2693636e7138cde491ccd4abd95eaaf32d381ab7ff0a98ee3b37e740d968d8b"
   },
   "busho/imagawayoshimoto.html": {
-   "lastmod": "2026-12-30",
-   "hash": "49a804a1f16395a246b39d346271240d4c608f3ef396427acef9bc52b097d31a"
+   "lastmod": "2026-12-31",
+   "hash": "6d319c51ed68a0ea43c59904e523cb774b5e320bf99eb67195e78a3783a6a63b"
   },
   "busho/inabaittetsu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "783a4a8b79dca6f6176cebec658a1fa3ca15a9a50d24568ec004a43162bfcb0f"
+   "lastmod": "2026-12-31",
+   "hash": "236c77c93ee789eeeebe510331273ae0ee34dfc66f2b0b8cb698b7b6f01aa747"
   },
   "busho/ishikawakazumasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "4c2548aeed89fd9259ec4266cef9c3e062ad76a7c87caf83f10ed74808874608"
+   "lastmod": "2026-12-31",
+   "hash": "7d13c57d4cc5b9b2f81ff633e9417b8b3b1a4f403f5522c23d6308415566ed8a"
   },
   "busho/itagakinobukata.html": {
-   "lastmod": "2026-12-30",
-   "hash": "8c6d2b1b2ff04f1d77a67e4d6fc6bc40b39539da202173f9f67fbd5f84803dd4"
+   "lastmod": "2026-12-31",
+   "hash": "db3e6047da8a4eb73c3d36c30b69928e8759b6d70a071fc8256c24dc46619f18"
   },
   "busho/jukeini.html": {
    "lastmod": "2026-12-30",
    "hash": "be9d1059671d1113d023d1f6f1e475b59edd570c428fc9a4a177e03df197b9c9"
   },
   "busho/kakizakikageie.html": {
-   "lastmod": "2026-12-30",
-   "hash": "06ac29bc77b38c8cdb0cc91a2f69c8d510b319950fedab069607f370969741c4"
+   "lastmod": "2026-12-31",
+   "hash": "17a7d58521b99de5dff24bd915a23e931b326c13e8a8cfa92403e67b22a81f58"
   },
   "busho/kamiizuminobutsuna.html": {
-   "lastmod": "2026-12-30",
-   "hash": "fe13d7a18f9e391a6c747411df7d641d98a744600b1ce542ee1cdd0a068f54f8"
+   "lastmod": "2026-12-31",
+   "hash": "3e3a13a52c9ea1079cb3e470fd5e31f24ef50aae54fa6d89179b85bc03da55a1"
   },
   "busho/kanisaizou.html": {
-   "lastmod": "2026-12-30",
-   "hash": "d26a8801c958a0be8f78d6f665867f9b9aaadb8f3e76546a9b281eccde8ff2a1"
+   "lastmod": "2026-12-31",
+   "hash": "6233ec1889b86e36240834c596080a5b6dc4f5979fd12fb1c36fdee8c5049b6d"
   },
   "busho/katoukiyomasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ff7be767ccdf816554defd3ad0baa1d71263ed7ef2d5a8adcb8846741c1d2c91"
+   "lastmod": "2026-12-31",
+   "hash": "042248ddc09ab4d4d511c1e5d86a620640dfbb811ea9e0e0ee26b71d4a80a13c"
   },
   "busho/katouyoshiaki.html": {
-   "lastmod": "2026-12-30",
-   "hash": "bd91dd8bc90904ce75aa161afebdd2de9477871f3b6cce2ac49435d3bf71b2a4"
+   "lastmod": "2026-12-31",
+   "hash": "8259f14c6c4925bd2fa96a51b0ce8c9f6b6416dd5260ba3f4cf3b8fdebe87c9c"
   },
   "busho/kawatanagachika.html": {
-   "lastmod": "2026-12-30",
-   "hash": "f7c8b1294074005eed8e7bd4e7185ddb3f0176b1cf6dd294db7509e38bc68393"
+   "lastmod": "2026-12-31",
+   "hash": "d77e39d7a3ad8e4467147a49a787fbd48a06ca764f27f8e689397d7dae69ee72"
   },
   "busho/kichou.html": {
-   "lastmod": "2026-12-30",
-   "hash": "913611bd980240c10beb4368802ca861d017eb52eadde08e88725655116d05b4"
+   "lastmod": "2026-12-31",
+   "hash": "9a8afd35acc6e58aa4a3da0a06ab0dfcf764c31e71face2c3c8e16be968b23c3"
   },
   "busho/kobayakawahidekane.html": {
    "lastmod": "2026-12-30",
    "hash": "499caead305890b9fc8a071d1e9098ca88b5bdbf2cd9a02ab95460f140be93d8"
   },
   "busho/kojimayatarou.html": {
-   "lastmod": "2026-12-30",
-   "hash": "cb7aa4e7ff0b5c3f47ac88212b6ce9e6c0698218a64a460ede3df9e11848ab2b"
+   "lastmod": "2026-12-31",
+   "hash": "510d801466d066d38e9a1b19c26c174d808d21f138d170e933f216c31d14a866"
   },
   "busho/kourikikiyonaga.html": {
-   "lastmod": "2026-12-30",
-   "hash": "83aec53499667824a0f03932cf7a97d118da7a4f980cb8b3f8e9bb0592e23a15"
+   "lastmod": "2026-12-31",
+   "hash": "ed010982a27169b4b36107176a8b66c7224e49e28b75b7ec6478b03ff17c39c7"
   },
   "busho/kurodakanbee.html": {
-   "lastmod": "2026-12-30",
-   "hash": "b10e51b85948294cecb6a1edba87cb362dc7f3f6c1988eb666179f0a39543ac5"
+   "lastmod": "2026-12-31",
+   "hash": "43160cb9cfe0b409288eb96d2311d291803d128ad13f5fdb696a74b1ac4f192e"
   },
   "busho/maedakeiji.html": {
-   "lastmod": "2026-12-30",
-   "hash": "6ee8d699b55f6b428235a741fc37b10fe1fcc74b5cc3fb0e0944ddbede088db8"
+   "lastmod": "2026-12-31",
+   "hash": "c737ca850b4d54e00ff6761f103387133a891b6dc1d2365802fd29f4ad69201e"
   },
   "busho/maedatoshiie.html": {
-   "lastmod": "2026-12-30",
-   "hash": "bc188efb31f1101210b2590058028ea661f15bb539b62d7c0bee07f7ca354127"
+   "lastmod": "2026-12-31",
+   "hash": "d7734160e2f11463a743fc5aca83e91c1251c3dcaafab055b6d9a2ad0328b689"
   },
   "busho/magaranaotaka.html": {
    "lastmod": "2026-12-30",
    "hash": "805d823f928f1f3e84b9ef81c14d776e49e9e1ea83ca6dee06debff06a47fce7"
   },
   "busho/matsu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "69f0855e44639ad89ddaf449672d2908cb52d4455dfb5ead924b1f7b2e2033c5"
+   "lastmod": "2026-12-31",
+   "hash": "d75eac2f892582f339dca420ea8cb4361ed62c49223cdb8a84d87bd049cbaa21"
   },
   "busho/matsudairanobuyasu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ccd8582c28594275d8d17ab5164c87b20c247cd6fd9ff151cf00fcf0b4367c4d"
+   "lastmod": "2026-12-31",
+   "hash": "38e6c26916b6b7603d83599855808b9c5916e34cbe896bf7e56fcd54b7836e61"
   },
   "busho/matsunagahisahide.html": {
    "lastmod": "2026-12-30",
    "hash": "1431d10d4704867cbd8cb44164d35214f53ff4c340992fbecf0ce14f793fb7fd"
   },
   "busho/miyabekeijun.html": {
-   "lastmod": "2026-12-30",
-   "hash": "b71558bf5c10f9c0922e285abc861c57ff92b1893894e5f9903865c300b4c05b"
+   "lastmod": "2026-12-31",
+   "hash": "9ffb4aa933ce6f7cb49d41f21c150dde100c5cbc97369bcdc2726e378d9180b7"
   },
   "busho/miyoshijikkyuu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ce5921352e519fdd31cdc7acf5b00fed8ca4a893f320ef02661c675ebce35a8b"
+   "lastmod": "2026-12-31",
+   "hash": "fa59ac6a214f18ce2677dec82abb52f62add1f1e1bf1ee69f9ba8612f9653b99"
   },
   "busho/moriyoshinari.html": {
-   "lastmod": "2026-12-30",
-   "hash": "34aa57d82c394f09191025ce550c8942059f7730bec7d7e03e83429237412fe0"
+   "lastmod": "2026-12-31",
+   "hash": "6ead3fe45eb9089d873224c427726c243eb20d650b20107ac25e95a588aff572"
   },
   "busho/mourimotonari.html": {
    "lastmod": "2026-12-30",
@@ -245,124 +245,124 @@
    "hash": "d3bd14ff0862b4c36fb93f22de78f4332a53394d97281b716c5018dc0a7f5662"
   },
   "busho/naganonarimasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "c65d87f1fec84514fbda96992c5d0ad626d4680988eab4980fb69845eec3b7ad"
+   "lastmod": "2026-12-31",
+   "hash": "9498b1f85061617141114e40f82d698fc20be806b544fd601bbc39d42b522002"
   },
   "busho/naitoumasatoyo.html": {
-   "lastmod": "2026-12-30",
-   "hash": "2a5a8726ffe6c6fba8a1394fbf50c5edc14a2864fd65714b226907f06fb29f88"
+   "lastmod": "2026-12-31",
+   "hash": "d1c8bf2f60c1e04dbfef4ed65ff3b1877b9b083710dd92f1acd335f2f50eac14"
   },
   "busho/nanbuharumasa.html": {
    "lastmod": "2026-12-30",
    "hash": "0529cf863b8ae7f8a1c57f6f2e5f8f8cad476792a3d5c77898fb7ed0dbda9b8b"
   },
   "busho/naritakai.html": {
-   "lastmod": "2026-12-30",
-   "hash": "5d52f6bb0afe34d0f189a6b9c42aa922d1abdd7386667c53c21216873a48f26d"
+   "lastmod": "2026-12-31",
+   "hash": "852eee8c394172c4d8693e5fdc27c11b67459115a95592d1f95d336be3dd688b"
   },
   "busho/nene.html": {
-   "lastmod": "2026-12-30",
-   "hash": "e04aa4e2dfa1d05f88b798cbf8b3a3fde4aaef6dd480bf4cb130fd4817d20a5d"
+   "lastmod": "2026-12-31",
+   "hash": "e616af3a632a5106bea3cbfe2c22be11a5e33746ce87cbb4367fb41c1a54e451"
   },
   "busho/obutoramasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "9a800f9cd05ad7ce0c3638e7fbee13f25070c8bd3053aa62c1f4dd3e49bed5ee"
+   "lastmod": "2026-12-31",
+   "hash": "860d8e829ad0cb3beaa6b47be4ec21e79deb1d91ce920d78bcfd01a1b45853f4"
   },
   "busho/odanobunaga.html": {
-   "lastmod": "2026-12-30",
-   "hash": "060bbe3d31570b73d32f5cc88547b540d2b6b7fe4c9f5c867143d2ced1fbdc67"
+   "lastmod": "2026-12-31",
+   "hash": "551a3761f14c1a23f3b6bbb59388487cd1ef0b58b4ca0dfe4e0a514e471bc695"
   },
   "busho/ogou.html": {
-   "lastmod": "2026-12-30",
-   "hash": "d6747d967e7eda7804e5f057e6fcd5d6df338f26a1fed5d90ee5a2af01ad5526"
+   "lastmod": "2026-12-31",
+   "hash": "46f0a7e7c9e30c5d8215bd14bfbf886ec9931ca48043f052f7b38a4303520504"
   },
   "busho/ohatsu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "aa8d71061025a89d9adce455a439f9606736153646b6b9ea88b04589fb3d56bf"
+   "lastmod": "2026-12-31",
+   "hash": "8a37fd1c654a2ca346a7ab5bdcfcffaf57684c4eb0ee47160e5635098d752b1b"
   },
   "busho/oichi.html": {
-   "lastmod": "2026-12-30",
-   "hash": "a0567e205cf0ba8044498fa9a954f5bbcfa4d9c4b64a238ddd7d78f1e28c1362"
+   "lastmod": "2026-12-31",
+   "hash": "bb0c8d7fa3b9254c60854ec5d4d6a4f968d63438ac5d86da3034a0f0b01913f5"
   },
   "busho/okabemotonobu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "b3fdf10eb6309e827e578470936533b4c5cf0e4547e31be448405772984f1708"
+   "lastmod": "2026-12-31",
+   "hash": "334ad0dfefd8bc1431d32f21b232d32260dd06260bb336196b3b7536726d1d79"
   },
   "busho/oohouritsuru.html": {
-   "lastmod": "2026-12-30",
-   "hash": "3afad6d70ab9adb8fbaa0fa82339f6d552ea23095f220ffa23170ac9bdd9f8a2"
+   "lastmod": "2026-12-31",
+   "hash": "70efcd20b3e08f23844d9fe72c79d5b8b787e2931db534d4e682e1f804e3ba8c"
   },
   "busho/ookubonagayasu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "bf899ce32066d5499d66c8469dd4f8f3d1ee557030f99ac362ff367e340aa675"
+   "lastmod": "2026-12-31",
+   "hash": "61391f911047de47cc940c376a6dce81f7e3aa1012596b6ddcb56acf0080fd4e"
   },
   "busho/ootasukemasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "3985970878407e7d5047d2b2fcf2e899cea5b5d7c06e03b30d7713248daf36ed"
+   "lastmod": "2026-12-31",
+   "hash": "f868f1679751e8751f964c9195070399016415ddb27209206c4d2a4d6f7c0de3"
   },
   "busho/oouchiyoshitaka.html": {
    "lastmod": "2026-12-30",
    "hash": "18527de9eb2845438d6531182da6859e790563f2c092e10ab79c993cef1c594a"
   },
   "busho/ryuuzoujitakanobu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "b9fb6d4c4085c6477cd590cec3a3a636b26045dc40330f7420acbcb126534031"
+   "lastmod": "2026-12-31",
+   "hash": "753bc7f67c0aadb6c8e28293decb40770ccf235369b7f46a3a9d1e786efaddec"
   },
   "busho/sagarayoshihi.html": {
-   "lastmod": "2026-12-30",
-   "hash": "74916ea0a456510522b949cad8eec117bc0639788a80b6585b46df36e87eef5f"
+   "lastmod": "2026-12-31",
+   "hash": "ec91eceb2668f29d07694eb66dbd2c0693339f65031b33fb8962708d389f44ed"
   },
   "busho/saitouyoshitatsu.html": {
    "lastmod": "2026-12-30",
    "hash": "a7f0acbb591700aa64f7c8403d450265fb3c9c20652d367b23652b59fefca0fb"
   },
   "busho/sakaitadatsugu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "e8cd80a7065533ef04bf381e19e7851148b508fe02b8503d6701f4332d1ef319"
+   "lastmod": "2026-12-31",
+   "hash": "8d05681c2f04abc991eff99f8df783fc01df114114cf7408c39f0924e0acd415"
   },
   "busho/sakakibarayasumasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "35aba49571cc7ad177e8e5997072f32895dab2ad136179356e0819e7ad202986"
+   "lastmod": "2026-12-31",
+   "hash": "27b348ab8a297384a7cb98a87a92eedbac10b33bd9f7f566d1ccb080691f03f2"
   },
   "busho/sakumanobumori.html": {
-   "lastmod": "2026-12-30",
-   "hash": "d9fd5d16405d73ea2832d26267ea10e86a9ae72440dd742547e8a4ec357c350e"
+   "lastmod": "2026-12-31",
+   "hash": "f7757a2917fec9fc5a3796786fa709ed1b94f673227042785af9b75035f6a08a"
   },
   "busho/sanadamasayuki.html": {
-   "lastmod": "2026-12-30",
-   "hash": "8f52173207c3754c1dbafac241d735c93245af6b2a77d80996e9b82d6faa66cb"
+   "lastmod": "2026-12-31",
+   "hash": "21ce5731a0413ab37e787bc282e48c8907e059a465def7a2456246fb883540a9"
   },
   "busho/sassanarimasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "2c879e81014fa5e5dbf93e577bed26fee8f8760465109653db385462d7ddadf4"
+   "lastmod": "2026-12-31",
+   "hash": "084b8612cd9277c2490eece65e7846d75343d09c888a59addfff6ab3ebaca3ac"
   },
   "busho/satakeyoshishige.html": {
-   "lastmod": "2026-12-30",
-   "hash": "8082f7de4a17960e42e2f11956a26212d6af4e2edbb37854f51041d5972f2f22"
+   "lastmod": "2026-12-31",
+   "hash": "e90f3962045ba3b831592fbcdccad6df7a67889332a604c784fa88a9a65dc360"
   },
   "busho/satomiyoshitaka.html": {
-   "lastmod": "2026-12-30",
-   "hash": "21196b95d9f17e516d35cb3be9beede70be189bc1571cba8683ef8431a00acf3"
+   "lastmod": "2026-12-31",
+   "hash": "b8f0b4f0aea15ec3cfcb6fe4682161d279f80e4b24b7bec44541871d206ab0a2"
   },
   "busho/sentouin.html": {
-   "lastmod": "2026-12-30",
-   "hash": "d8f84cd36553c3055b4887076ccdf8f797e114858e54c191eef9c7ffded62d6d"
+   "lastmod": "2026-12-31",
+   "hash": "f75648a8c66742afaf933ef6c593a600c72544b70bd462ee63d96b11b0b84604"
   },
   "busho/shibatakatsuie.html": {
-   "lastmod": "2026-12-30",
-   "hash": "a5568035e59c2898003d6c2c47efc53b7259e46b4131c8005d64cf4db73a777c"
+   "lastmod": "2026-12-31",
+   "hash": "55ffe8aa44c4581fcc21ed00fc801f49bdc17a2b9bdf5f7b5911e75cf47509cb"
   },
   "busho/shimazutakahisa.html": {
    "lastmod": "2026-12-30",
    "hash": "1e100c7921a1e4baf7288469772f014c321882aebf180bd3b7822a2e5075304f"
   },
   "busho/shimazuyoshihisa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "f5fbeb5dad9ce308f120d4b2c38d02dc0feeb1da4ea8d683b1c278e85eeb48ab"
+   "lastmod": "2026-12-31",
+   "hash": "61e417bf2e0e03bb5145043f24e3d16c16184ef99d742246774a689da1bf6d21"
   },
   "busho/sogoukazumasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "cef0d1ddfa30f9b8b4dbb37c7a40a71553f91af41b2074fc11a5aa42c2690dd1"
+   "lastmod": "2026-12-31",
+   "hash": "73beb531fae57dce9ce7ac9747a51c473ad6c12e36d6752f7358b46ec19d16b3"
   },
   "busho/soumamoritane.html": {
    "lastmod": "2026-12-30",
@@ -373,76 +373,76 @@
    "hash": "e68ff0b77bf1e4160e53f8dee7b9e63642e7d4eea22c74cdd4fc98ff869cda14"
   },
   "busho/suwahime.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ca2efedef09a72c664617f8505666fbb82cb589bbb34248aab026f3843ea93c6"
+   "lastmod": "2026-12-31",
+   "hash": "6a21bde10919c4795c6a1eb7a2515850c847b98f0cf2d6c46a74bf9461d1098c"
   },
   "busho/suzukisadayuu.html": {
    "lastmod": "2026-12-30",
    "hash": "79e53c5036743bd77786a147a35af88cfd2ec0fa70a4ba47d426a5d079817fe4"
   },
   "busho/tachibanadousetsu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "2ea8cc347f5e080757a256e9add456d54104392544f969ec334c252f6c513be1"
+   "lastmod": "2026-12-31",
+   "hash": "17cd6d51c2fb0fdc983ab9441b053c4a59b912245be3c195c35c8a45362bf724"
   },
   "busho/tachibanaginchiyo.html": {
-   "lastmod": "2026-12-30",
-   "hash": "f385f562f042a51e2b77fc85dc61134386f5281ee3b3d81bbb7ec3afe4e21305"
+   "lastmod": "2026-12-31",
+   "hash": "cf711daa25f0918a6cdae2340633f7e9ae36acbc16d9e589496e310c0acb9452"
   },
   "busho/takahashijouun.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ebaf0f9efd819d87155fef42c338a0c82e9ce8677a92b9465d605df0c87fdad3"
+   "lastmod": "2026-12-31",
+   "hash": "eb83d9d604b50ad4ffe64f8372045b788318871b397cb51175e37c42b7666eaa"
   },
   "busho/takedashingen.html": {
-   "lastmod": "2026-12-30",
-   "hash": "5fa40ed1ac0fcca28d0140b5a78ac940b35b60b5e513d34f609435dfebaa1057"
+   "lastmod": "2026-12-31",
+   "hash": "9259602feac0e7a2229bd0b54b1c033253efed9309bba6c8714e9f5e46739aa1"
   },
   "busho/takenakahanbee.html": {
-   "lastmod": "2026-12-30",
-   "hash": "3b45493abed8c008b70d4749af21af818787cf0fb3b4abf000783b6f931f3570"
+   "lastmod": "2026-12-31",
+   "hash": "44905dd9f6c57d40ee659d2f2da53d450969a58b4b4b9bad0f8b3edf8d74c72f"
   },
   "busho/tanegashimatokitaka.html": {
    "lastmod": "2026-12-30",
    "hash": "275c8f7ae523d2e6019e828f5bd54a7bd31c90c556f36f557083acb86953a68c"
   },
   "busho/tokugawaieyasu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "db0d326398b8ea131cb272365580f4371eb2743c4815c04ecd75f35547caa5a0"
+   "lastmod": "2026-12-31",
+   "hash": "bcaefe60bcdd4862cd9e5a92bdd1d4259325444594c88f5d647b5752af2db628"
   },
   "busho/toyotomihideyoshi.html": {
-   "lastmod": "2026-12-30",
-   "hash": "fd997f07b73464b84c7161eb673c4eb3c8fac4469ad7a96a22f5e301c95951c3"
+   "lastmod": "2026-12-31",
+   "hash": "7fca578b1f8059aef8e4cacfc37e4911b64b872d24367ee36bf5df13d7286035"
   },
   "busho/tsudasanchou.html": {
    "lastmod": "2026-12-30",
    "hash": "4a5527f8500035a0ff8dfb7f74df816bad468c7411d711a695125b2efd13a938"
   },
   "busho/tsumakihiroko.html": {
-   "lastmod": "2026-12-30",
-   "hash": "65596b60729b6427b2c8f2abd534476d9ea498892f67069ccc737eed4073da30"
+   "lastmod": "2026-12-31",
+   "hash": "436c59254fa8cb1e6118f87932156c9f247eb6ddc65a40b29134ce15b3f7f02c"
   },
   "busho/uesugikenshin.html": {
-   "lastmod": "2026-12-30",
-   "hash": "44e33ac1249fedb87ef9f3722ea242d144849dc4e62a9660d56c87ce5dd22d23"
+   "lastmod": "2026-12-31",
+   "hash": "4d47711dcc26846d2a14d81c4f29fe24e17f770e40e7de3de492f7064eb94ad4"
   },
   "busho/uragamimunekage.html": {
    "lastmod": "2026-12-30",
    "hash": "c632d1b5dcf1be3e2b8ad613d9c53b9bede52fcfd16e18ca019f43cf3b2c3a13"
   },
   "busho/usamisadamitsu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "41540cce2e4861eaf511afb1b75bd10dc67390a437967fb5a468bc27f01ba276"
+   "lastmod": "2026-12-31",
+   "hash": "d813abb8c697e3189750832ef62ee44b5563e9a2e4ddbf229ca0a432960fe95c"
   },
   "busho/yagyuumuneyoshi.html": {
-   "lastmod": "2026-12-30",
-   "hash": "87258e874413507a316d36253dada801732aa0c2b4fe4ac618f4f4a4060181b3"
+   "lastmod": "2026-12-31",
+   "hash": "d61bc6e72da79fe715da9037d637312ad87abb5036860db208bea293efa5d9d1"
   },
   "busho/yamagatamasakage.html": {
-   "lastmod": "2026-12-30",
-   "hash": "412eeb98c018b5663393db2c0b0d9f26c94be62bd6567cdde50017f136342602"
+   "lastmod": "2026-12-31",
+   "hash": "7aa83b637d97b8c63e4449a7eb49cae5a5a38325e353ddabbdf8945493ad817b"
   },
   "busho/yamamotokansuke.html": {
-   "lastmod": "2026-12-30",
-   "hash": "b7509143d19312ae57fa2319e87c43502af85e69c23de9d2b39f93711783ff3d"
+   "lastmod": "2026-12-31",
+   "hash": "65e8d33d729e887384ab4983a15b3b35b818a0266568ed6afeba2d783bdf3005"
   },
   "busho/yoshiokamyourin.html": {
    "lastmod": "2026-12-30",
@@ -453,12 +453,12 @@
    "hash": "032ccfeab7cc63992bc974a54045b6f8132e7d68f7f2c29e9fb646fa46511292"
   },
   "guide-env.html": {
-   "lastmod": "2026-12-30",
-   "hash": "f0a3b72cffe65d3a877933343e86bd878bb8d36894c5eb47d126b6d19925eecd"
+   "lastmod": "2026-12-31",
+   "hash": "84e17a351abd51e879014e307b398aa1392f06055adb6e4985c2fec4f4f3347e"
   },
   "guide-heishu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "c848b33c55ee42f0cad80482ba3f4948b9c5b20a5dda2e9c0ed67a974204a073"
+   "lastmod": "2026-12-31",
+   "hash": "3494d545b532cbdbcd4d4392e4e4c2510351fd035ba00e85b9c5cebde7fcec82"
   },
   "guide-hensei.html": {
    "lastmod": "2026-12-30",
@@ -473,24 +473,24 @@
    "hash": "4d5009163dfeb7afce586610fe00626e21e53baef7b7ae8a017571386a4da9aa"
   },
   "guide-mogisen.html": {
-   "lastmod": "2026-12-30",
-   "hash": "c8600af248b4fc58d701802f611fc445a8e112e615d1a760e557a152420e6f44"
+   "lastmod": "2026-12-31",
+   "hash": "8bbdcb503ea38099e90883a7cc8150ece99bc93231d57e200589d797f52f0ae3"
   },
   "guide-s3-hensei.html": {
-   "lastmod": "2026-12-30",
-   "hash": "d5bfb3eb99d4035117dc3b4fd9ed5201cfa51531b05e84f1f6c01f2834ca7306"
+   "lastmod": "2026-12-31",
+   "hash": "dc95f8ff295099fad563834dcc91d2d1cb2394ee3fe18085f299d2311b0c02a7"
   },
   "hensei.html": {
    "lastmod": "2026-12-31",
-   "hash": "d4b73b3943522bc5d57333543ee100b24008550689a9b154b26f0cda99fce3b6"
+   "hash": "b4f5989b6b786029e68015baeafc494da23095631acfa9dfd8ffa37ade8d5781"
   },
   "hensei/akechihidemitsu.html": {
    "lastmod": "2026-12-31",
-   "hash": "7c29967d526ef6a647cbfd464a1aa1794442217c88a3b8f2e447aa79a8f1a006"
+   "hash": "cebafa5c10d48fbd7aa1d88203420a6621fd687cf3eb9996ce54fd97c0c5b4a9"
   },
   "hensei/akechimitsuhide.html": {
    "lastmod": "2026-12-31",
-   "hash": "ca5975945c0f1a5c857cb0563fb46e8e43a1bb6f7b9ef14b6f852016237ccfc5"
+   "hash": "6efcb11e9dc17d32628d3a06d6d392d50f40c4b4a1f32367fae5db52ff139f8b"
   },
   "hensei/amagoharuhisa.html": {
    "lastmod": "2026-12-31",
@@ -498,7 +498,7 @@
   },
   "hensei/amakasukagemochi.html": {
    "lastmod": "2026-12-31",
-   "hash": "1ac14d927f1ceb4ab3ee9c07c3e9b4fe61fa14000de5082c216a6742d7f01375"
+   "hash": "55044cbf4d1428eb0a76de51217a13ae900b2a8abf14f901b39b97b4ee82ae55"
   },
   "hensei/amaritorayasu.html": {
    "lastmod": "2026-12-31",
@@ -506,11 +506,11 @@
   },
   "hensei/andouchikasue.html": {
    "lastmod": "2026-12-31",
-   "hash": "fbc2ec52d33726c5a6eb0a29bbe12fda40cf032bfa401f92de64e025511f5874"
+   "hash": "13d00ba419125efd042fe6f56d2c6dcfc6ad6c1a646c3b343280f0ea5051d6a4"
   },
   "hensei/arakimurashige.html": {
    "lastmod": "2026-12-31",
-   "hash": "a1d4cddeaf1bc2b05b6294fb46d7284724fd4d12a520de107a8be4fc5e7fe369"
+   "hash": "01582ab4d751dd1d78bf63acb55b780ed01c6b7857c737e87f10b58fd507a6f8"
   },
   "hensei/asainagamasa.html": {
    "lastmod": "2026-12-31",
@@ -522,7 +522,7 @@
   },
   "hensei/ashikagayoshiteru.html": {
    "lastmod": "2026-12-31",
-   "hash": "716bb8af804408d7d456c5c1e121e97a0ef02011aa34d59ad920e47f1e2dd8cc"
+   "hash": "fbe4eae2e9267fd9811c803a53979ab8c462767ac1558370c21bd2f9b925871b"
   },
   "hensei/atagifuyuyasu.html": {
    "lastmod": "2026-12-31",
@@ -530,19 +530,19 @@
   },
   "hensei/babanobuharu.html": {
    "lastmod": "2026-12-31",
-   "hash": "78a0dea6ea5c4a14f52583d76925bc329142ad39fe8900ba40125776ab06716f"
+   "hash": "f000207937de7b89a61022723bdde29518c385502443f14310aca3ea71e3ff46"
   },
   "hensei/chisakakagechika.html": {
    "lastmod": "2026-12-31",
-   "hash": "9514a80445efceff4cbe617f934d01a69476a70b3bf9ca4b784107a462c5342a"
+   "hash": "4334bddaed7c2720d5ab9eceb7a6b9f618d275aa6ac2a6da8161475eac27a043"
   },
   "hensei/chousokabekunichika.html": {
    "lastmod": "2026-12-31",
-   "hash": "fab0b6d3ed8c3c3ec4eb8d1523c9fdb3e938ae2d8ddbc042916bed01bcb88984"
+   "hash": "ee8d61f899e0a0423755b5788d48111e570ce5dd5902a6a17f888b08cfab5233"
   },
   "hensei/chousokabemotochika.html": {
    "lastmod": "2026-12-31",
-   "hash": "727b2ad4702f0bc06404e800e167aec50a7c3a715584e342560345017485cb89"
+   "hash": "6fdc0e98caf9cd1f7dee7b50eb80e8f306fa67bd8acf2a98da15a6c4c3f61cd2"
   },
   "hensei/dateharumune.html": {
    "lastmod": "2026-12-31",
@@ -550,7 +550,7 @@
   },
   "hensei/datemasamune.html": {
    "lastmod": "2026-12-31",
-   "hash": "665a8ef1733a934f072468d9065010f327811d223db41200178aef014edaad45"
+   "hash": "55ad1f832f6e4f9cf75287b48037568336ce7f5c4f4d1a484d9f0252b9ce577a"
   },
   "hensei/dateterumune.html": {
    "lastmod": "2026-12-31",
@@ -558,43 +558,43 @@
   },
   "hensei/doikiyoyoshi.html": {
    "lastmod": "2026-12-31",
-   "hash": "2cf66a3404174c59e7d4286b590b1bb3498019b8ccfa69ddb034ccc3ff5e7a59"
+   "hash": "f9cc3dae9b4c4ed9761c6afc309becd3075eddba82cdc21c77fb48e0e177c7f0"
   },
   "hensei/fujibayashimasayasu.html": {
    "lastmod": "2026-12-31",
-   "hash": "ea6c805d84a2fd0aeb99d654d4ca643ac73d8ae00dd9f60a1e3f2cfbec32309a"
+   "hash": "87803290a6d5dee5363b47d850025d9012d20ca557619ddbfd43efb8e0380853"
   },
   "hensei/fukushimamasanori.html": {
    "lastmod": "2026-12-31",
-   "hash": "d3db5371e02c9b4203d45cea55f27b686f94003afeb378c7b66101ae7ea3e370"
+   "hash": "165029405a8cc3db920a79c24bce4a8fcef5c784c174a4db6b3bac0ab45b3425"
   },
   "hensei/hachisukashouroku.html": {
    "lastmod": "2026-12-31",
-   "hash": "1ebe416f2c1aa8e0efa3638ed71532b993209634f56cf577b723409fdc385cb0"
+   "hash": "d21edd56345226c7eab5680e5a77139193024f6882a64b7057750d50ef892700"
   },
   "hensei/haratoratane.html": {
    "lastmod": "2026-12-31",
-   "hash": "9992b68228042322172275c194c76d934b1253a2c470f5a2dd18686b04e0965b"
+   "hash": "a94cf0673f73c3c70ba8a14a644d43f292c81398f499faeaf5f6a59e93219294"
   },
   "hensei/higuchikanetoyo.html": {
    "lastmod": "2026-12-31",
-   "hash": "7baa3a172fd255768a19678183b12e7eaa0b1fc56e7a0ef857d4f22b7128613f"
+   "hash": "6eafe4523c0f0629f7d911253e94b57fd4877407adf9822d6826d7494ed258a3"
   },
   "hensei/hondamasanobu.html": {
    "lastmod": "2026-12-31",
-   "hash": "8309636e7e94b96702b12bdc9c561472a1b466889b64ba8d25bcf7db5a874011"
+   "hash": "ce31b82e027c2f8fd11d712b4b15416b1b30f07348fc9d77cdab487964eaad91"
   },
   "hensei/hondatadakatsu.html": {
    "lastmod": "2026-12-31",
-   "hash": "93bfcda338eaaf1783f68fbc786bf07745740c7739d49523978993e899de9dc4"
+   "hash": "d9c042bcffbbd5a89c76c3f22eeec5b46ae838350119f6a661485c2871fbbca8"
   },
   "hensei/honganjikennyo.html": {
    "lastmod": "2026-12-31",
-   "hash": "10404b07d6b9f6853735670e83822bfbf1188c01cbfbf0098b6065b60c5b6427"
+   "hash": "95851653f47c57726c9c704cd58592a6030098cdf13d2b0f0c5461df8345e992"
   },
   "hensei/horinaomasa.html": {
    "lastmod": "2026-12-31",
-   "hash": "05d24961ec3c62b15dc2b303ea4cf41be2a3a83ccf92a4a15551df8046954aa6"
+   "hash": "0731eb2a10b72060fe0ae18362e49bfad9334f7a11a700b84e49c907ad925e47"
   },
   "hensei/houjoutsunashige.html": {
    "lastmod": "2026-12-31",
@@ -602,7 +602,7 @@
   },
   "hensei/houjouujiyasu.html": {
    "lastmod": "2026-12-31",
-   "hash": "37257bc8b60386d1d3547cd23085fdc73c2ca54ce48318c71276b3ddaf3c7a8a"
+   "hash": "43d727b195e430b3c7c62b323ae3e573bd63179631640efe1cc373f03ecdad96"
   },
   "hensei/ichijounobutatsu.html": {
    "lastmod": "2026-12-31",
@@ -614,11 +614,11 @@
   },
   "hensei/inabaittetsu.html": {
    "lastmod": "2026-12-31",
-   "hash": "eba4453c2afc6661cae5c40c085189cf12076d5da5e23d275d507151c44a4945"
+   "hash": "3ca74bf728b7df67fb7949d9fa593a987dc64ebcde208bf064458de0e23daad5"
   },
   "hensei/ishikawakazumasa.html": {
    "lastmod": "2026-12-31",
-   "hash": "b17b2b9ea113175eea920a1c6b5da4c9e19d8c4c595304ddb17933d2e42ff5e1"
+   "hash": "d74845d8ecee2f317ed54dd6772487a110b863c0d25fae68d30240bee4efcbfd"
   },
   "hensei/itagakinobukata.html": {
    "lastmod": "2026-12-31",
@@ -630,67 +630,67 @@
   },
   "hensei/kakizakikageie.html": {
    "lastmod": "2026-12-31",
-   "hash": "b80909228ade01a20bd9060d2ac64d51540e2c9f9b805b8874161cd7811d8554"
+   "hash": "4ccbc2d14d81cdeae7fe8ec3fcfbbb9a75cea9479fe48b95059fb854a5891d71"
   },
   "hensei/kamiizuminobutsuna.html": {
    "lastmod": "2026-12-31",
-   "hash": "3357a63c2f5ad42900a1237fc2b8633a676aa85c98979d659cac6a239ea6ceda"
+   "hash": "fcb380efa55b534db119f265cc7f07a05c853a80fe91d6d0160685fa7704f9ce"
   },
   "hensei/kanisaizou.html": {
    "lastmod": "2026-12-31",
-   "hash": "16a67aeaefd3ee62c209becdcae11ed9afdbd3b0420924e0729961d9d2c526fd"
+   "hash": "1403eeda0c9ba95e4060393594398d0490009a6e7a2644f3638c86685caa37d8"
   },
   "hensei/katoukiyomasa.html": {
    "lastmod": "2026-12-31",
-   "hash": "54412de6e74669106d2e39cd342189bbff2aa6396d44747897386bc93557109b"
+   "hash": "2d91eaa7bf556883cb1c19d6afb4ad4bc4f496b23eef22e6814162d3ca894ad7"
   },
   "hensei/katouyoshiaki.html": {
    "lastmod": "2026-12-31",
-   "hash": "71b4a5c365d23bb8fa9ef4571a8d61075a748216a8218c601b5c2a5e3898c3c9"
+   "hash": "15a39a3813310bcf23123bda37da251efbc175ef790099759bdf4790e0e4b54f"
   },
   "hensei/kawatanagachika.html": {
    "lastmod": "2026-12-31",
-   "hash": "a4ee1bbc4d714b398adf53af15fc76bfad6526e5fcf4f223083560c284742308"
+   "hash": "777a9b713817202fca36016a41f38a47f2d357f9bf5b90f02ae0590b8eec0f1f"
   },
   "hensei/kichou.html": {
    "lastmod": "2026-12-31",
-   "hash": "217d3e8169ccab062a6f3bb3c87a20e3f475a9b741cac2ae468261b9d921c6cb"
+   "hash": "ff0ee98f27e06ddc3da661a46ecc07005ec8629d2722d132b0fc2c734f4aaa2d"
   },
   "hensei/kobayakawahidekane.html": {
    "lastmod": "2026-12-31",
-   "hash": "df5195777fbd7fb6dd81cc76f33b17dec86c8c00249651f1db151d2f5bb440ad"
+   "hash": "fa3cb2ce571a50a504a02aab44e4f8fe86cf6b0f4405a421e779218ef12e91b9"
   },
   "hensei/kojimayatarou.html": {
    "lastmod": "2026-12-31",
-   "hash": "969653e835616e881fc939c9745351807fc3e7f47b2657ca99cc94cc5d4017fe"
+   "hash": "7dbe72134b775b89aae47281d7ca31ee1c7365625a90e9d5fad7400ed0ac3763"
   },
   "hensei/kourikikiyonaga.html": {
    "lastmod": "2026-12-31",
-   "hash": "4c5184444f22027e596827b635565cc0e7941f07278ad4381542b0475935adc1"
+   "hash": "9843cc4d247788abe185be4c6cbca1874630a20d1118d962a997683a51d138d7"
   },
   "hensei/kurodakanbee.html": {
    "lastmod": "2026-12-31",
-   "hash": "42c4d55bdac462bf8c5770d0a92704942b9a8874b752924176c0ac3e4ff18f4d"
+   "hash": "e2f5cb0fca83df769b2f879bea1004f59548a893787bd77d5df699a621de139c"
   },
   "hensei/maedakeiji.html": {
    "lastmod": "2026-12-31",
-   "hash": "2fc91f5736c071121d00962f96806108466bd0491869594badca313b29133c7f"
+   "hash": "7524b416460e85b0690b99d39a411b6f4fd6c3100a0311f736bd6cbc4f3f8020"
   },
   "hensei/maedatoshiie.html": {
    "lastmod": "2026-12-31",
-   "hash": "8341ff174650c08df340f632ef64ee6c3e8b798be9622d2b2ada6563c5e40c20"
+   "hash": "b62c68bc51ac713e3a38997299f648fc9e0440173d0115a420c7f95584cb76f4"
   },
   "hensei/magaranaotaka.html": {
    "lastmod": "2026-12-31",
-   "hash": "044b965402b64fd7b14e163f7e846d59c834f0178e24f6a32dea61dc0b7d2797"
+   "hash": "d0cce5215e2b8287d62351cf71307d5420d12e5083524fde9c60623d7efda630"
   },
   "hensei/matsu.html": {
    "lastmod": "2026-12-31",
-   "hash": "1eaba3d8d84d3ede3abb6024bdc43504c7c6b44c39d94cfcba78817d7f3151f9"
+   "hash": "e42d177c7af5ae554dbe5fc0ddeef158cdee5631469d924be3f9a8179dd92e17"
   },
   "hensei/matsudairanobuyasu.html": {
    "lastmod": "2026-12-31",
-   "hash": "346e56447bc06d0ab7d9940f5d54ccd242003e3d15f5cb54533e73018524c7ce"
+   "hash": "634c9a37b31e336f1ccf56434bebfab525d380ebd5a2458831082f86ea1c7935"
   },
   "hensei/matsunagahisahide.html": {
    "lastmod": "2026-12-31",
@@ -698,15 +698,15 @@
   },
   "hensei/miyabekeijun.html": {
    "lastmod": "2026-12-31",
-   "hash": "d4f3b6d9b45879cb4f91441020d9eb57ca595406cff57d9ea93a5051ad971058"
+   "hash": "05b7b0b78d3c3f8b46316afcb07a4bfa21c152a6ef57de467c4a31b88ac9c739"
   },
   "hensei/miyoshijikkyuu.html": {
    "lastmod": "2026-12-31",
-   "hash": "0d2f66a103e81d732fc707a5040f9d41ef37ca8bd7e0946307459fe8755b83d5"
+   "hash": "67dcf89ebaefa7a562a4124305cb5608aad64706d42b4d9f0db391cf0698561f"
   },
   "hensei/moriyoshinari.html": {
    "lastmod": "2026-12-31",
-   "hash": "8d46d17a2dabc98608689bd60de8cb13d40f690c184685142bd66e3d38621e78"
+   "hash": "d0ff6654cb7b06dead7fae3406c4990ca0b3aa19294d688bb20b32a4d20d3854"
   },
   "hensei/mourimotonari.html": {
    "lastmod": "2026-12-31",
@@ -714,15 +714,15 @@
   },
   "hensei/mouritakamoto.html": {
    "lastmod": "2026-12-31",
-   "hash": "9dead3b6e9eaae0353e0a586b8f071c5c70f9c893001acb689de865ddedb439d"
+   "hash": "b6ce7eadae0d8e1c9a65262ac6fabec6a944acae84f1cc1b57c819233a1bc4e4"
   },
   "hensei/naganonarimasa.html": {
    "lastmod": "2026-12-31",
-   "hash": "08d1211640a9bea904792258e5f2b5a170f80fe20b4b991f125a042d57412e80"
+   "hash": "a645da4fbf9e4a14a88173dfd73c260297f7a5bc38325b70788f02dcab695d63"
   },
   "hensei/naitoumasatoyo.html": {
    "lastmod": "2026-12-31",
-   "hash": "80a0dae13c54f0c66df225fc91b4332347b2f1b692f76235b6ee4c48a30ca3f6"
+   "hash": "1ec8006113cbf81937eaab9b352d1ce654c4943e4e9ea12e540896c42e390565"
   },
   "hensei/nanbuharumasa.html": {
    "lastmod": "2026-12-31",
@@ -730,47 +730,47 @@
   },
   "hensei/naritakai.html": {
    "lastmod": "2026-12-31",
-   "hash": "c96639b00ff1d0d0d2246f23d59ff3010ee0af1313e91f9ade299662de5a5629"
+   "hash": "e2987dc24d001b5920fd83593c5342b5028c195167f8aca484a920811fa227a3"
   },
   "hensei/nene.html": {
    "lastmod": "2026-12-31",
-   "hash": "7a92d4b09d1e360bef93028c5e8ae5ea3853c699c588bc66ebe02f9afad81b95"
+   "hash": "29641cec25f65ed4997192400acf6521227323aca78f5970cca733d6fba7e58d"
   },
   "hensei/obutoramasa.html": {
    "lastmod": "2026-12-31",
-   "hash": "6ae1c87f8284cfb0ab85adb6aa56881f21dc642bb3d1ee84394a2d67f76a2414"
+   "hash": "d259cb9a07017aa7c5ba8d95e18b930d60a63fdf1384c2e43d8fc9c7e68ea0af"
   },
   "hensei/odanobunaga.html": {
    "lastmod": "2026-12-31",
-   "hash": "e4f3ac86ab731eb31dd18019beca97c0c197e92466c9f4cd6a97a0ec99a7abef"
+   "hash": "be960d27e370cf0a35e883e80898f5d5929f1e129f39cb326caf62ce445f88eb"
   },
   "hensei/ogou.html": {
    "lastmod": "2026-12-31",
-   "hash": "8bbdcb459a91c2d1ee65d9839d8d35faed92d1ad72bf410e484a686a92718fe9"
+   "hash": "ffe9fd342577ea02ba1d7d521bb422be4483928ee0e8fa8bab6362c49b5fa42c"
   },
   "hensei/ohatsu.html": {
    "lastmod": "2026-12-31",
-   "hash": "5a5b44713c09a82010861bc6802c0742d677a9b08f2f09016d89840e3d0d2d45"
+   "hash": "8c88303357ed52e3e4282f5ddd26c29ca3b5c73c132797f6d6f29d229c67e678"
   },
   "hensei/oichi.html": {
    "lastmod": "2026-12-31",
-   "hash": "2d95f03d244a564f77c4791dc00cc4fab8ffedf7b787972a77f0ff0aaab17d21"
+   "hash": "d917517986dda25eba6f30742a32de64301fb33d955972f9a59630dc81d0f8e5"
   },
   "hensei/okabemotonobu.html": {
    "lastmod": "2026-12-31",
-   "hash": "ee0595f481e84f05a5d083ff3a829d4a58118a61122715d20b527ba10278d13b"
+   "hash": "87543b150f6ded4a3382462363708a1ce767691bed1f6920a470058064deb935"
   },
   "hensei/oohouritsuru.html": {
    "lastmod": "2026-12-31",
-   "hash": "7a16501ba690eb4766b76d6656497ea3d270c4377b33a794a4ce3fc293977ca2"
+   "hash": "6f368c0e5966034a5b24b65b53d5ce80b99f9868a798fa7a713665ece4201207"
   },
   "hensei/ookubonagayasu.html": {
    "lastmod": "2026-12-31",
-   "hash": "3570cba6deb396367c25bfae2d6f3b87909e135317aa89efcf9fb9f9b3103eb1"
+   "hash": "4dff005afef6fd9f85f02db87d4e9313a9daadff3443258a0dd8cd84c2e132cd"
   },
   "hensei/ootasukemasa.html": {
    "lastmod": "2026-12-31",
-   "hash": "1a0c2d8f2fcb8911a9a9718381c62842290e6303ca3b7d0103d94bb09b62f4ac"
+   "hash": "002585dc54b87651ba6bbb41260571d2badab7919b3e1b9ed8169dd53b468385"
   },
   "hensei/oouchiyoshitaka.html": {
    "lastmod": "2026-12-31",
@@ -782,7 +782,7 @@
   },
   "hensei/sagarayoshihi.html": {
    "lastmod": "2026-12-31",
-   "hash": "41ed086c95ac1520eb8a7740da1e7abf534fae99f335e6308a38dcc3ec92feb8"
+   "hash": "ddb19c9ce07fcdbae58ad6d5eb8eaf27041c9cd00e8df9a6436d405c97964da6"
   },
   "hensei/saitouyoshitatsu.html": {
    "lastmod": "2026-12-31",
@@ -790,39 +790,39 @@
   },
   "hensei/sakaitadatsugu.html": {
    "lastmod": "2026-12-31",
-   "hash": "024154b678842cb9d5754548241cc7cb3922eebaf2a2f55546570925babc6860"
+   "hash": "33f0a2b1ad8c6f294212ce4452abc0368223b7e9e20f128a21a8709f916700fc"
   },
   "hensei/sakakibarayasumasa.html": {
    "lastmod": "2026-12-31",
-   "hash": "853b94824e365792660d386565a47d7051e7a43ad4d1c1af53c8f11977d94eff"
+   "hash": "74432f4563394880e8d086eac3851681d4b2338f9a72cd43c243d904995968be"
   },
   "hensei/sakumanobumori.html": {
    "lastmod": "2026-12-31",
-   "hash": "3963f6dd99ffc441997cf9bee4fbeab3f55d35b0e4556b421c17126de5724f31"
+   "hash": "6c1a1e06ae2e5476bbe82ef622805790c63415ef53fc4c4829b7eecfd456c9c2"
   },
   "hensei/sanadamasayuki.html": {
    "lastmod": "2026-12-31",
-   "hash": "5e6cb1caf4dc88be504e77ee50bcd7a689f1fcf0a2227c9618efb9fb0a3cc66a"
+   "hash": "bf8c0ec8b5a28d4e728333458a60cb17d600e341403f6abd65b24ad7e7ae70e3"
   },
   "hensei/sassanarimasa.html": {
    "lastmod": "2026-12-31",
-   "hash": "61c4054c64458f73c2da842d3936654c68f4d9712fafa8dda3046736a3712814"
+   "hash": "e8e9b210f9ef70e1e8f15f28a79cfb8df9f04ead23e0c2f464347b2e0c5ed550"
   },
   "hensei/satakeyoshishige.html": {
    "lastmod": "2026-12-31",
-   "hash": "e3444a018e8d7834a5979777f63220a56d0f872d7978a8d5596521553027d4df"
+   "hash": "7b2a6c24ebabc86866b67622774876d0e0bb7c184832a15297df6f20d47964c8"
   },
   "hensei/satomiyoshitaka.html": {
    "lastmod": "2026-12-31",
-   "hash": "62b841060fe8d923c99029f2776081b4ebe2a5ef49cc35c2140fc037248ff136"
+   "hash": "9ccd5c41b296baf907a2e5fd9615bcf9a853b919f0b521c356d2199280f18f26"
   },
   "hensei/sentouin.html": {
    "lastmod": "2026-12-31",
-   "hash": "bcf3866230c6234a52e17cda7546ec50f8848c724181dc70435cf752eef027f4"
+   "hash": "0daf03f4b675b688060cbdd9e3868564fe551fe0becb906113c90e252b1d9cae"
   },
   "hensei/shibatakatsuie.html": {
    "lastmod": "2026-12-31",
-   "hash": "0def9b1ce795b53723e960df9f855e7f9a2ed0ae9ba25acde3b7dcec3ba3e4d4"
+   "hash": "1960d16e7d0a8bce33dadd7e7c7e20e10b1d3af07e899bafc11674004bac7062"
   },
   "hensei/shimazutakahisa.html": {
    "lastmod": "2026-12-31",
@@ -830,11 +830,11 @@
   },
   "hensei/shimazuyoshihisa.html": {
    "lastmod": "2026-12-31",
-   "hash": "65c3c63d69a7e846ba63da90e743a11a472828d91b35f5dfca3583391a096d3d"
+   "hash": "7d05e1d13fca70eaa693849565326ddaa3385c6843acec3e08873c77a092745c"
   },
   "hensei/sogoukazumasa.html": {
    "lastmod": "2026-12-31",
-   "hash": "a3814202bc0fb2f45334441a42efac3e4ea23c3bb017513a644be04625e4df80"
+   "hash": "b5fde910d1400b413e9e3fc0c344e30de179bc3e3cd4767ec16992b083dd547b"
   },
   "hensei/soumamoritane.html": {
    "lastmod": "2026-12-31",
@@ -854,23 +854,23 @@
   },
   "hensei/tachibanadousetsu.html": {
    "lastmod": "2026-12-31",
-   "hash": "73e5d240dafe01dc3a1cedc53e1f883f9abeacf66783f025b2c4e4b7e79cccd3"
+   "hash": "0e8e8a8c6a71125b372dcd4cb918bb026bd1c8f0b442d459a6593512828ce17c"
   },
   "hensei/tachibanaginchiyo.html": {
    "lastmod": "2026-12-31",
-   "hash": "f70884e3d1bf042f6535b699519eb1fd805f624637f2028e616090b778bd2233"
+   "hash": "e84de2f3d7229ecb1b1edb7c468f73b5b2ad2b034b55aff2d74a339f438471fa"
   },
   "hensei/takahashijouun.html": {
    "lastmod": "2026-12-31",
-   "hash": "803d484ebf18a60fd48ed760ce8620558999c695f4f27b6d401e53eb5541f5bb"
+   "hash": "b546369dc9288ad3a51876c1ad6625c29ceb63d7e0df8950c2ee757bd929c1cc"
   },
   "hensei/takedashingen.html": {
    "lastmod": "2026-12-31",
-   "hash": "4de0ad16cb3176c8237000ae1314130db6025cf4dbf0d8ded50abd5a1318b9d3"
+   "hash": "da8ea3f4e9380fc61dca9b2771720cbf805146979a339f2931678c9d6a1ba24e"
   },
   "hensei/takenakahanbee.html": {
    "lastmod": "2026-12-31",
-   "hash": "f23067c1dbffb89889e3e0cac84fa4f87c9d57e4360be9370fa666f1474fae19"
+   "hash": "3c97ddab375e3613e7d3346daeb450dc99ec853b5e3b161bb919be0507c396fb"
   },
   "hensei/tanegashimatokitaka.html": {
    "lastmod": "2026-12-31",
@@ -878,23 +878,23 @@
   },
   "hensei/tokugawaieyasu.html": {
    "lastmod": "2026-12-31",
-   "hash": "3b7607f1816a5a7161f952df562902fca5e0f7ae9b918d345ba70232e04b169a"
+   "hash": "4fbed7b67766a9a09b38a7bf91e6f46743d3e4a8e94dc81e75d1b272a4091b82"
   },
   "hensei/toyotomihideyoshi.html": {
    "lastmod": "2026-12-31",
-   "hash": "624a404aa485aa8b0a369b0c8c17b9674910881e1dabcb23d99e5c5378af1c17"
+   "hash": "589ef6df2714bd2fcf98029a782024e2f5492882d2326373faa6287786602b20"
   },
   "hensei/tsudasanchou.html": {
    "lastmod": "2026-12-31",
-   "hash": "51406e69b5e66e7b71ff260cfde561aa31c4af4e696a9d798fb01fce22f7997e"
+   "hash": "5bb19bbfd57b4fb5c3738324689939ee110fe7ddb8acc0247f9c558f7d2dbd0f"
   },
   "hensei/tsumakihiroko.html": {
    "lastmod": "2026-12-31",
-   "hash": "a97788ad9bafb594a0c2d12c3527bc64e5dba99f6feb4eaf891d76fba6bb3f77"
+   "hash": "53dc67d3175c459599c7ed3e00156e2a3bfb4581f0f5af74762264b9a484a5ea"
   },
   "hensei/uesugikenshin.html": {
    "lastmod": "2026-12-31",
-   "hash": "df0ed2c65b894f1fddf9d8e0fca10bcb89cec99d79340c7a9b5afcdb27614516"
+   "hash": "cf254009529c153162e22d95058d4c18df3786a24cdcd73d423417427796fd5e"
   },
   "hensei/uragamimunekage.html": {
    "lastmod": "2026-12-31",
@@ -902,19 +902,19 @@
   },
   "hensei/usamisadamitsu.html": {
    "lastmod": "2026-12-31",
-   "hash": "b35744292f9575bafe4d77a5f3db615c2635599e1e46a65bbbddc2169cc4bb5c"
+   "hash": "93b61c9eb1ff2b32759c71e91b65e308095552892706ae9639457ac5630443f3"
   },
   "hensei/yagyuumuneyoshi.html": {
    "lastmod": "2026-12-31",
-   "hash": "31afb4ffb91210c707a53c593cb69dbed25be0955f3fc6af54cd43801ee73f47"
+   "hash": "ae5a7ff4e437eaf3fb41580bdde7c482124089e774b07458cc42ae2dfc85ed85"
   },
   "hensei/yamagatamasakage.html": {
    "lastmod": "2026-12-31",
-   "hash": "ec268be7e8c6bb66686246b74f5bfef7de617313c42569fb9ce2f7ec2595b402"
+   "hash": "c7ef2b92e6889aaa11dfde1cd7dfa8ac74001ee6fbe03101871968a9e05626cd"
   },
   "hensei/yamamotokansuke.html": {
    "lastmod": "2026-12-31",
-   "hash": "5fa1c4fa28f2acf3d5e8bae7830260cbcd5f028162cfd00fadae25fd9cab25f5"
+   "hash": "f796ef0ab918182894382b5462ad8372b9e1c04d33b214e3d0dbfd5ed3cb3a75"
   },
   "hensei/yoshiokamyourin.html": {
    "lastmod": "2026-12-31",
@@ -930,15 +930,15 @@
   },
   "ranking.html": {
    "lastmod": "2026-12-31",
-   "hash": "dd2fa6fd0a0bef3f4b2102c53600dcf10c146c5becd01a14d7bd7fa06f4c1887"
+   "hash": "4dca9c6c09b3a1adb5aa6af71bd9d4aa8d322452ff23b47f244be0ed920b6713"
   },
   "senpo.html": {
    "lastmod": "2026-12-27",
    "hash": "9ff70c5466d450eeda671d2b348c77e0230df1cd92b014bfbe9b90187d22175e"
   },
   "senpo/akazonaetai.html": {
-   "lastmod": "2026-12-27",
-   "hash": "0e58c8fcfac09ea578a5c999e1c1641233e3e78fa834aec413f8a4ea8ecd487e"
+   "lastmod": "2026-12-31",
+   "hash": "27b5bd4b5850c6a5eb547b9bd75fe597284c1a73d519f3965ae649efbc915415"
   },
   "senpo/amamidai.html": {
    "lastmod": "2026-12-27",
@@ -949,8 +949,8 @@
    "hash": "1f427b7342f64cd8a1395b0dfefabf5680004a763109119588363928dd2e8e08"
   },
   "senpo/ankoukyuuhei.html": {
-   "lastmod": "2026-12-27",
-   "hash": "53da1a95785e4854e1e4fd04d9bdfa31ecbefafdf573404ca3592e6c0506cbce"
+   "lastmod": "2026-12-31",
+   "hash": "88bc81c292cd82472cc68e8af8ba215885305225bd5e7544d9a2ccbee5f585ce"
   },
   "senpo/arakiri.html": {
    "lastmod": "2026-12-27",
@@ -965,28 +965,28 @@
    "hash": "9c5f0630a7e83e37802bd702dd64d86f30bad86c5589b11bc18f962073710450"
   },
   "senpo/barizougon.html": {
-   "lastmod": "2026-12-27",
-   "hash": "f357aff2ca0a0510415225ff2a43a47573e2492403be173230d10098b583819d"
+   "lastmod": "2026-12-31",
+   "hash": "2c74cb884cde1de5a5b4edd096ee63224fc7b94f0e8adff282f7ef4cc0bb4782"
   },
   "senpo/bishamonten.html": {
-   "lastmod": "2026-12-27",
-   "hash": "51610d6cc9fb544bc41c807fe8a3dec984e8a04f4df712a29d5bc4f9cc2e6287"
+   "lastmod": "2026-12-31",
+   "hash": "6436e145664e9fa8bf9dd5e58052ff9f57c1b063678519074ac9dff9963eb9e1"
   },
   "senpo/bunburyoudou.html": {
-   "lastmod": "2026-12-30",
-   "hash": "45288f291e3b34afff71e9f958fa828ae0c0730d5d1afe0d4ad34606336ea434"
+   "lastmod": "2026-12-31",
+   "hash": "e3fb5c65db3922a5554a7db02f2fc92dd66fd4e2be0f9dc7373790887b3401d2"
   },
   "senpo/bungonoikusagami.html": {
-   "lastmod": "2026-12-30",
-   "hash": "6f5d533d59a3712093c9f863aab7ceda3acfd77fa6d385b96ef519710ba052bd"
+   "lastmod": "2026-12-31",
+   "hash": "e80e5f230ae67e9c4094aee40130aa14a5aba4512eac9fbd84e1de66d15c7a40"
   },
   "senpo/bushinokagami.html": {
-   "lastmod": "2026-12-27",
-   "hash": "3e6bbe1f2ad3a302bb263b0ed6355e0d1ced4a11213bd5a5dc0c7810bef199f6"
+   "lastmod": "2026-12-31",
+   "hash": "4329d5c14a2b98d837493241d0bc5fa079b999cbeca23c4ce02192decc3d5870"
   },
   "senpo/chingyorakugan-insekidoumei.html": {
-   "lastmod": "2026-12-27",
-   "hash": "f34198e3a853a5776abe3597710eb32ffc5bdb5cdd757c79f3a2b47a882753af"
+   "lastmod": "2026-12-31",
+   "hash": "56b1fbb652e99c243422273f3db7ef6a2392ab02301902d502878cb59d603e9c"
   },
   "senpo/chingyorakugan.html": {
    "lastmod": "2026-12-27",
@@ -1045,16 +1045,16 @@
    "hash": "a6f6fe6e9deb816f91a207d762a5a021ce4b80137365aa04b716d4d26e259ef9"
   },
   "senpo/dousatsuhangeki.html": {
-   "lastmod": "2026-12-27",
-   "hash": "b22da2cdbabb9e9a95bf4f6ea17cb5ac1ebdc6516e684796e3ebce017919d689"
+   "lastmod": "2026-12-31",
+   "hash": "e3c9da3f53d3a29cbb5384c84095852b8ba39067b21484defe0253646b3db56e"
   },
   "senpo/echigoniten.html": {
    "lastmod": "2026-12-27",
    "hash": "a3bc5d2b78306b5a7df38848a105752c6778224309c969c5f0b02d338f174959"
   },
   "senpo/echigoryuugungaku.html": {
-   "lastmod": "2026-12-27",
-   "hash": "03865b9cda5712ddda3b80e00b539ed021264d06f33c2451590b00868a1be46a"
+   "lastmod": "2026-12-31",
+   "hash": "6f40aeea05098fedb2f0b4a3ff439fea2cf18e71a10e2a799029666f4111904b"
   },
   "senpo/echigosentegumi.html": {
    "lastmod": "2026-12-27",
@@ -1145,12 +1145,12 @@
    "hash": "4914382164165a790881c4af1f4c14f62f0ca5982310725c8a0f3adcd786d3c3"
   },
   "senpo/gunshin.html": {
-   "lastmod": "2026-12-27",
-   "hash": "227e7611c384c0176ac90460af55e7baaea29dcb90726de6b2ec0b73d17701f6"
+   "lastmod": "2026-12-31",
+   "hash": "406a7836886a5170de68d0b4fc00c92920defac94e6caf2be1c873bdeeb43876"
   },
   "senpo/gurennohonoo.html": {
-   "lastmod": "2026-12-27",
-   "hash": "667d646bc7f1a1511e80e3cbc0a9a9140e4a58c15b18a25ec97b614fd0a076e1"
+   "lastmod": "2026-12-31",
+   "hash": "9ee7758143848031d936635675f505b0884f9706aafceff560a6f4531728afba"
   },
   "senpo/gyomokukonshu.html": {
    "lastmod": "2026-12-27",
@@ -1197,8 +1197,8 @@
    "hash": "3cc37eb8bb803ffe7ba189715c5ce409288ed26a47c1684871cf07370f5c018c"
   },
   "senpo/hotokenokouriki.html": {
-   "lastmod": "2026-12-30",
-   "hash": "af3b5c324d021fe94ef711f0ba0717ed88fbf986ef52efa45fdca6f6bc51d9a2"
+   "lastmod": "2026-12-31",
+   "hash": "0bb260a7e969025dd984ec58c56bec325a88f952af7cb63d4891d7ec5ef782cd"
   },
   "senpo/hyakujutsusenryo.html": {
    "lastmod": "2026-12-30",
@@ -1237,8 +1237,8 @@
    "hash": "08776067181f2d044d37a353f075d6ee2356bdc74761b22ed4bd696228c250b1"
   },
   "senpo/ichiryokutousen.html": {
-   "lastmod": "2026-12-27",
-   "hash": "e3aa416613258c4df50aa0e6b19bd92b0d63a4e336ca0ef9546777ddf15b13f3"
+   "lastmod": "2026-12-31",
+   "hash": "736ddf15208dbf5d15b69f3915c7ac75bbd107db9699a9f1c02297226d1d6332"
   },
   "senpo/ichiryougusoku.html": {
    "lastmod": "2026-12-27",
@@ -1297,16 +1297,16 @@
    "hash": "e7643811956c40449528155108a31b64772f2c6e21598c66d3fdfb54e970b97d"
   },
   "senpo/jinkeikuzushi.html": {
-   "lastmod": "2026-12-30",
-   "hash": "6dedcf8086971c3ef673e6efe3c5bb45cdf7c70dc8d9ecafc42cdeded58b5066"
+   "lastmod": "2026-12-31",
+   "hash": "f16d0c95352c78d4794d5f19b8a5f922f54085d677d851623e3ae404a31ea617"
   },
   "senpo/jinmaemuga.html": {
    "lastmod": "2026-12-27",
    "hash": "11dd8a465ca5a9e03f70c76e0be95ea98307c87f109165487251bd720ac7a371"
   },
   "senpo/jinshanochinyuu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "330c0be227fefd0b90558ae397a03e3ef8ec142ab929015c6163861eca1ae0c4"
+   "lastmod": "2026-12-31",
+   "hash": "f8deda5ef8acf585d00352435b04fb12868ede4ecafcfd84f3e55cf044538060"
   },
   "senpo/jiritsunokokorozashi.html": {
    "lastmod": "2026-12-27",
@@ -1317,16 +1317,16 @@
    "hash": "f2d9ba861e65ba27a1379eccbc662c75a7e5de3294ddb84bcfd07501671c2f4e"
   },
   "senpo/joushuunokouhan.html": {
-   "lastmod": "2026-12-27",
-   "hash": "f1a30404b92e5d17696bcef043bcd1dfbe9f0c11310f583807f8351ec32c9aec"
+   "lastmod": "2026-12-31",
+   "hash": "393cef6c08fe81df4e379b8165e2a393e2bac354d0c3fd89d305f79b6f128a78"
   },
   "senpo/juumenmaifuku.html": {
    "lastmod": "2026-12-30",
    "hash": "d80c40b82db423b8c2867f61a3dcdfd1e94a63893fbc4242b9bbd5af1c74def9"
   },
   "senpo/juunoushugi.html": {
-   "lastmod": "2026-12-30",
-   "hash": "8b222b89cc8e55268d8fd75ff59187043fb6ed101a7f60b744bc7586a5007019"
+   "lastmod": "2026-12-31",
+   "hash": "d084622df8eb2bffe8db59c473e777f1c8048f32078322cd76d5b6ea2081be02"
   },
   "senpo/juuouchitotsu.html": {
    "lastmod": "2026-12-27",
@@ -1369,8 +1369,8 @@
    "hash": "e8dbe2f0bceae099d2e3e5d54ac2404aaeadce7961489021ed17edf9cbd0ec69"
   },
   "senpo/keieisouchou.html": {
-   "lastmod": "2026-12-30",
-   "hash": "b81870db815d3f9f4c32abbc5130fb4d2daa5d665df10e4a4ca3a2262b81b429"
+   "lastmod": "2026-12-31",
+   "hash": "9b8c2e5320a5fe09476d274a0ec71e5a53a46aef6eb0dd489da7f1ed742bf870"
   },
   "senpo/keifuuwau.html": {
    "lastmod": "2026-12-30",
@@ -1401,12 +1401,12 @@
    "hash": "8f1ed8ce8960d83c4d2812b995e3942ad969be586b417d45603e1678d0d0b64c"
   },
   "senpo/kienbanjou.html": {
-   "lastmod": "2026-12-27",
-   "hash": "3ef56d41b837a5eb51b6caec4e295f9887411ad5624c6bcf6a974a747d3b8e75"
+   "lastmod": "2026-12-31",
+   "hash": "ab99560b7df8f431fed3a414471e6711b94bd46f26c6e5a7e25d281d52735285"
   },
   "senpo/kikannogaika.html": {
-   "lastmod": "2026-12-30",
-   "hash": "797c4c44b8b1dd436af6e8266e6581790874fafcc5cac2d71f3313f320f4b184"
+   "lastmod": "2026-12-31",
+   "hash": "141635cf71b0c7b5746d7ee5bbf596e80827d51379f9080b78c7acc362742114"
   },
   "senpo/kinijouzu.html": {
    "lastmod": "2026-12-27",
@@ -1429,8 +1429,8 @@
    "hash": "986e7c128a9f694f9a8340105e930bf5d7dfbe58770956fa8536d49bbd8622e7"
   },
   "senpo/kiseishouten.html": {
-   "lastmod": "2026-12-30",
-   "hash": "0128716bdf3893a819e295accb8a404a923194e25e95f0e1b8567668b252850c"
+   "lastmod": "2026-12-31",
+   "hash": "87d2dd065ce6e1bd7e7eee9bbc82366ac002f0ad2094c9786fcc29889d3f02ce"
   },
   "senpo/kitsutsuki.html": {
    "lastmod": "2026-12-27",
@@ -1469,12 +1469,12 @@
    "hash": "f0da3e85ade5122dd2586ede9efd021319125b3c42e7bcf2dfb65a130b58a7f2"
   },
   "senpo/kouzanmouko.html": {
-   "lastmod": "2026-12-27",
-   "hash": "79bfcdb4698ad2ab8d872d31a7c33103742252dd379622d35868ceeb371c6290"
+   "lastmod": "2026-12-31",
+   "hash": "2c5c4c53bd417531da5fb51c3da3cd0608293af3656e608076134b64132b6dd2"
   },
   "senpo/kubounotachi.html": {
-   "lastmod": "2026-12-30",
-   "hash": "59b698e17a3c69ae2627953e3c861ae8b7c90c9899c2ad12d336b20a16d187c0"
+   "lastmod": "2026-12-31",
+   "hash": "7bb7aba953060b7a86471fdce5f962fca79a172a9f23a543993d47bf8fc6fa33"
   },
   "senpo/kuntoufugi.html": {
    "lastmod": "2026-12-27",
@@ -1485,8 +1485,8 @@
    "hash": "71676d1f83c124692199635a06f79103450d694eff75fd43a7f494ceaf5b6e10"
   },
   "senpo/kyowotsuku.html": {
-   "lastmod": "2026-12-30",
-   "hash": "1a1aa07fb907fd40070a13b32f16733b92f8490a9ca73fd915242d687cbb61f0"
+   "lastmod": "2026-12-31",
+   "hash": "9417b866b06cf5ee6f403a827b4eef0497d3181c2c28d43a10f35bb9c06f7081"
   },
   "senpo/kyuuchoubafuku.html": {
    "lastmod": "2026-12-27",
@@ -1533,20 +1533,20 @@
    "hash": "2279f84ea0b72bc8096fc8051581e96cb903f5424887cf3921b7d24a05e159e6"
   },
   "senpo/mugenhouyou.html": {
-   "lastmod": "2026-12-27",
-   "hash": "ebe2f278efd44bb76a86d83fb1860946c2f26e8e8c30feba0bd0172e4616e9df"
+   "lastmod": "2026-12-31",
+   "hash": "fffd36469708eb5842663d47bbdab4896c2ed3c0c9ee0529eaff72cb6dba6f95"
   },
   "senpo/musousoutou.html": {
-   "lastmod": "2026-12-30",
-   "hash": "fe6ad3ec2de0ed293ecf9d4e058f11e0d0bae92bee200249d8d7eb80bbf07e1f"
+   "lastmod": "2026-12-31",
+   "hash": "6b9f702a54d1e3d7887fc0d2efa8e6a5fa805462efe04e6db502a73967504de8"
   },
   "senpo/mutoudori.html": {
    "lastmod": "2026-12-27",
    "hash": "710ec1393265d5f3bdf1c379ae18281a4447096888b3552810ad00f68d0a7466"
   },
   "senpo/naijonoken.html": {
-   "lastmod": "2026-12-27",
-   "hash": "d40a692b550ed50c46d4ba69d18f5903781764f7cc7405eff8617cfa59e2063c"
+   "lastmod": "2026-12-31",
+   "hash": "2ecae6b43b5811e5a9c3ffba350dbb5321c9c371ac0fbe594b8718ce178fbbaa"
   },
   "senpo/nanbantorai.html": {
    "lastmod": "2026-12-30",
@@ -1565,8 +1565,8 @@
    "hash": "c87ae3c2cfdc0b997276ba8626794225a6d5f0281fec990bb8c1db6eefac6e6e"
   },
   "senpo/nousanokei.html": {
-   "lastmod": "2026-12-30",
-   "hash": "d00f8830109c14db2998491ab6925415d75b1cbf03e97705d3c4a4adcd567467"
+   "lastmod": "2026-12-31",
+   "hash": "22d171bb47054c9e6690f00947c734f006db793762244866b2cac719c40a2377"
   },
   "senpo/nouyouinsou.html": {
    "lastmod": "2026-12-27",
@@ -1617,8 +1617,8 @@
    "hash": "f8d9e0b8b147da3daec0544cebe6efcb83760256609690b9646709bd43e11fbc"
   },
   "senpo/ranseinohana.html": {
-   "lastmod": "2026-12-30",
-   "hash": "582b9d5c71b8e19ef3a32eefb689751246d87d2fe10da323c302854422365424"
+   "lastmod": "2026-12-31",
+   "hash": "376650caab5685e84aa5ea6fd69af22e5f867a5031a1ebc5061dfc3ad22268e2"
   },
   "senpo/reitetsumujou.html": {
    "lastmod": "2026-12-30",
@@ -1629,16 +1629,16 @@
    "hash": "dd5d2650e7fd6b436ee65a1f8a5979951ed05f68a26ed5d0ed90e5e48a6f91f7"
   },
   "senpo/rikuryokudoushin.html": {
-   "lastmod": "2026-12-30",
-   "hash": "5d0cda4a7521d956eab783e190c43d75272722b6b34c10dfed151a5ec423f0fb"
+   "lastmod": "2026-12-31",
+   "hash": "43588f8139d7729eafef9cbf0919f960d4d9fcf20ff94008440b18f53180f3cf"
   },
   "senpo/rishinnokei.html": {
    "lastmod": "2026-12-30",
    "hash": "ea38b3d32c5b1f504c0425a34f7e8628ab6117082f2ae2ff3ce2684dd2d2d492"
   },
   "senpo/rouganichiban.html": {
-   "lastmod": "2026-12-27",
-   "hash": "b5b08df8e7a808b78597e0001ccd4d4f7f6590753430fec6c208d76e7714e7ee"
+   "lastmod": "2026-12-31",
+   "hash": "96077679fe21867b89bc8e80b993c3eaffc06e03411cce5432e9867ff2c86628"
   },
   "senpo/ryoumaimeshiage.html": {
    "lastmod": "2026-12-30",
@@ -1653,16 +1653,16 @@
    "hash": "ad45a42c0eed55031afa0e585b7a50dcb5cae8bbac2073c5818ebe5731ffaf28"
   },
   "senpo/sakaimefunsen.html": {
-   "lastmod": "2026-12-27",
-   "hash": "cd910e5939756887c2b309852b6bb00820acd1655e11a80a3fb13c436e5563ce"
+   "lastmod": "2026-12-31",
+   "hash": "2927e1fb043619fe7d4be110989f3187d40e06a5b78a7e7d955db755e78d44f4"
   },
   "senpo/sanbounojogen.html": {
    "lastmod": "2026-12-30",
    "hash": "d6a7c46c5c09c0b81a81423913af50f4a340a175ae34afad0bd697ea973bc7c0"
   },
   "senpo/sankaisugegasa.html": {
-   "lastmod": "2026-12-30",
-   "hash": "573c7e1253d1693c8f5f8f57ca397daec803fdd71fbdb2cb944cb2c54c8f6c3c"
+   "lastmod": "2026-12-31",
+   "hash": "84be08e35eb44faaae48318457f00e7927faa59c071f71f570a588388004a880"
   },
   "senpo/sanpoukyougeki.html": {
    "lastmod": "2026-12-30",
@@ -1677,8 +1677,8 @@
    "hash": "f84cee9bc95781789f6f550607e3d4392b467e323ea5e5e8715b41c5532608de"
   },
   "senpo/sasanosaizou.html": {
-   "lastmod": "2026-12-27",
-   "hash": "2016cea7db9883b0b6975d950e4644dbb9003aca20cacafc5d201520ea64483f"
+   "lastmod": "2026-12-31",
+   "hash": "7800bfa94df7e1f9540d1a0632c1ce2a9875979d3dbc88105d25396054580977"
   },
   "senpo/satsumateppoutai.html": {
    "lastmod": "2026-12-27",
@@ -1693,12 +1693,12 @@
    "hash": "bfbd9087a56286c4c018834e80a50fbfb32f70b96eaa96a29ef437f0c079800e"
   },
   "senpo/sekisuiseien.html": {
-   "lastmod": "2026-12-27",
-   "hash": "227fe37aeab8cfb18d3ab71402e504c037a7b31012600811f89cd0d5c052a00a"
+   "lastmod": "2026-12-31",
+   "hash": "64ad63f221cf318b883d46e4d516fd50a9205766f1c03e53804e1933704267b2"
   },
   "senpo/semenosanza.html": {
-   "lastmod": "2026-12-27",
-   "hash": "7b8705c24e68cc07b91f3f71b9ef1e459b77c4c0340b30448c3b550899e5d083"
+   "lastmod": "2026-12-31",
+   "hash": "7debc0572ea873bf3996340b18dbbc3be07e5fbc31a86793edc6c2a408178961"
   },
   "senpo/sengunhekieki.html": {
    "lastmod": "2026-12-27",
@@ -1709,8 +1709,8 @@
    "hash": "b3be44d886108e7f2892ba0aced16e64f7b5dc502e21d3186742af212550fb94"
   },
   "senpo/senishouchin.html": {
-   "lastmod": "2026-12-27",
-   "hash": "764a5d95afd6c27a2b39b284c6cc051c2ec8819cce13616c8d9b4326e7bced36"
+   "lastmod": "2026-12-31",
+   "hash": "115e38a074dbe29f5cb5f28c8026a5cd7d307b5f3099c0a3a4ad067dc4c8f25e"
   },
   "senpo/senjinkobu.html": {
    "lastmod": "2026-12-30",
@@ -1745,16 +1745,16 @@
    "hash": "d1d8a2a64ce48f0c7bf6687e934133ff33608797f958ebab8349cb571082ab28"
   },
   "senpo/shichihonyarihittou.html": {
-   "lastmod": "2026-12-27",
-   "hash": "5f05e8ffe153991b38a3abd094f38616045ff0423f2010ebb6b023603ac56e18"
+   "lastmod": "2026-12-31",
+   "hash": "ec15e85cae6c4b3991984c2340b7d66cbb87f0be2866df4221068b54d33913ce"
   },
   "senpo/shichijuuninokei.html": {
    "lastmod": "2026-12-30",
    "hash": "9a68b58b1fa7c7c9dd3716e4c64c9045aaa3e364b0702b5c3f3550b653360683"
   },
   "senpo/shichuukyuukatsu.html": {
-   "lastmod": "2026-12-27",
-   "hash": "11fbda9b1b4d64562bc3e1688517272c5e85cb4c93556644c05de78e0e3003ce"
+   "lastmod": "2026-12-31",
+   "hash": "2f3820b0122ea511fadef6b5115b134e13662c372bbc8cd8229de4b96ec6738a"
   },
   "senpo/shikaifukuzen.html": {
    "lastmod": "2026-12-27",
@@ -1773,12 +1773,12 @@
    "hash": "47ffb8e0467d0664dcb140f32e1f720dc741b574a08484fe5d5c22cfba19218a"
   },
   "senpo/shinryoenbou.html": {
-   "lastmod": "2026-12-30",
-   "hash": "9aa7ec325c28d66e70b8f35cf444b3036ccbb958b35b744972ff2aefe0f557f1"
+   "lastmod": "2026-12-31",
+   "hash": "3f5cdbf3a3e66d5202a317cdbc5f4817f1fee40d3ca6cb872c24a25b3fcc71d4"
   },
   "senpo/shinsei.html": {
-   "lastmod": "2026-12-30",
-   "hash": "ce23aac5d62192a240d1662e71d23a91aae201e23c5a90f805f1e9d6d6d98b82"
+   "lastmod": "2026-12-31",
+   "hash": "21e86a61e17f5e249d8fff9c7c0fe8f4a1eeceb8329bd55e260179ded834ef71"
   },
   "senpo/shinshutsukibotsu.html": {
    "lastmod": "2026-12-30",
@@ -1805,8 +1805,8 @@
    "hash": "1d022a1fe8967b7d773caac3872d147828d9a294d9dbb26116fe306e449fc44e"
   },
   "senpo/shokoumuteki.html": {
-   "lastmod": "2026-12-30",
-   "hash": "d666040d4384de42f1f9345760d633ef39dfeb37d84df022d67c78476dfc4c93"
+   "lastmod": "2026-12-31",
+   "hash": "d7351eb6b6848536b1866fe84f16e884c9d36c86e83d04d5e1985884d6befdad"
   },
   "senpo/shoryouyakuchou.html": {
    "lastmod": "2026-12-30",
@@ -1837,8 +1837,8 @@
    "hash": "7ba77931d644ae03347f1dc7b923f67ab1bc72f659b2b7da808abf3e1ae9824a"
   },
   "senpo/souhei.html": {
-   "lastmod": "2026-12-27",
-   "hash": "35d72dbc42df9c22d006bc1f2d634ee6db4b4689adeea1e0a12871fd9ea291fe"
+   "lastmod": "2026-12-31",
+   "hash": "0eaff27c076549122422d52d8da9b11b4843ea9f2a5393825e9acd8a80debb01"
   },
   "senpo/soumokukaihei.html": {
    "lastmod": "2026-12-30",
@@ -1853,8 +1853,8 @@
    "hash": "98decb716933b67c6b3017a7ad4cf1405338b82ce26a253fb6c87a2a964c5965"
   },
   "senpo/suteminosaihai.html": {
-   "lastmod": "2026-12-27",
-   "hash": "f3b1039ca3f809d4d567f1a3613ae5bcf9e917503edcb30804e599d723f4a103"
+   "lastmod": "2026-12-31",
+   "hash": "624d7cd1414e1b447176526ca4861e5f0b10eab44bed477eddac284f9d475959"
   },
   "senpo/suwanohikari.html": {
    "lastmod": "2026-12-27",
@@ -1873,8 +1873,8 @@
    "hash": "23c8e0e5b7e2dcf2b8a047a28506f44497cded02752b6351cb06fcf60c6e3044"
   },
   "senpo/taikutanren.html": {
-   "lastmod": "2026-12-27",
-   "hash": "35157eb776dbcbb43b54a3ce2e45e36cdc90f4e2f990d0c9576c53d797f1b3d3"
+   "lastmod": "2026-12-31",
+   "hash": "9c816219194881facb4dc038baac498275c8424fefcac9387495bb86a80aeea0"
   },
   "senpo/takedanoakazonae.html": {
    "lastmod": "2026-12-27",
@@ -1897,12 +1897,12 @@
    "hash": "e3001a8a04593a45c3f03d04a99e6a36bb55b3e801f0645fa635ecf20edfce14"
   },
   "senpo/tenkaseihitsu.html": {
-   "lastmod": "2026-12-30",
-   "hash": "2d5f8ae81c5660a912b1e9fe4bd88ffc559c5702d32abef2c6f2f6f788f68f16"
+   "lastmod": "2026-12-31",
+   "hash": "1accdaa95c3b1591118d42cc47dcde59b4c1d8e456a81cd04162befcb061ca43"
   },
   "senpo/tenmashikku.html": {
-   "lastmod": "2026-12-30",
-   "hash": "f43e86c9d0148093f630c366cb661e6934a980377bed8d5becb8ad28fa8b60f5"
+   "lastmod": "2026-12-31",
+   "hash": "621738d805f1f4fc32e2c897f7cb73149142c54c83e924c3d450d965635f9167"
   },
   "senpo/teppoumougeki.html": {
    "lastmod": "2026-12-30",
@@ -1917,8 +1917,8 @@
    "hash": "e79b0b14d0cc8d0b44e1cef5e9cfe05ae5ec5a25a476ca99d6c90507526ef9a0"
   },
   "senpo/toseihokuten.html": {
-   "lastmod": "2026-12-27",
-   "hash": "29e7e5bad4910067c2822e9c6fc31c6d6d3715c71663101b651199bb672558ab"
+   "lastmod": "2026-12-31",
+   "hash": "32a1a9283d53610630b91d010f49aa92a1f33c51c58bc124456f67bdc5102bb1"
   },
   "senpo/tougokumusounorei.html": {
    "lastmod": "2026-12-27",
@@ -1949,24 +1949,24 @@
    "hash": "3e9f31c6a965e628de9fd090d26e61ef65e1fd6dfa18ab5fb0b48e1d3cf77982"
   },
   "senpo/yashamino.html": {
-   "lastmod": "2026-12-27",
-   "hash": "605d6c9b397f0f5eba7939c0cf32dd99523362d935d685a73568969390fadc43"
+   "lastmod": "2026-12-31",
+   "hash": "f95cb3e547e54af4ab94aadaa21b974fe67bb8ea257e03366b37718dd2173098"
   },
   "senpo/youkaitaiji.html": {
    "lastmod": "2026-12-30",
    "hash": "1382efe5bf74b52276d1326ea35c08ea66f6d062668a6181f719d3751e70d91a"
   },
   "senpo/yuubimukan.html": {
-   "lastmod": "2026-12-30",
-   "hash": "d43d33bb0a8ab3702e09601313ebe6c9eb20f6c3853bcb497eb2877a5bad9b43"
+   "lastmod": "2026-12-31",
+   "hash": "cc16dcdf05b0ca9f6256d088204f4dfad21c3922fab8bcbd27fba7ff3e03fb03"
   },
   "senpo/yuumoumuhi.html": {
    "lastmod": "2026-12-30",
    "hash": "5a83d1f108764f67e1cfa1971d0ad5922eb8b1b3798a96a6cc8b0f2310b590a6"
   },
   "senpo/yuushifubatsu.html": {
-   "lastmod": "2026-12-27",
-   "hash": "ee8ccd1e6d1254083b279bbccc9ca5b92391de031b228ecdd169100c1cc4b14c"
+   "lastmod": "2026-12-31",
+   "hash": "03faa11dbd4dbdada9466d208602bf0992eb5b20530d234bc11295ca24690eeb"
   },
   "senpo/yuuzuujizai.html": {
    "lastmod": "2026-12-27",

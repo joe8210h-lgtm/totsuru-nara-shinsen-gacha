@@ -1484,6 +1484,11 @@
     /* ダメージ相: 行の兵損を対象人数（通常攻撃は単体）へ配分。
        大将潰走の時点で戦闘終了。以降の行動行は表示しない。 */
     var routedMid=false;
+    /* 配分順序で大将兵力が0になっても、代表過程が引分・非決着ターンなら
+       潰走終了として後続判定行を消さない（二重構造の配分順序由来。
+       2027-01-01: 14:28威風凜々・12:31越後二天のT8判定行欠落）。 */
+    var routGate=(typeof rep.result==='number'&&rep.result!==0
+     &&t===rep.turns.length-1);
     /* 鉄壁付与を登録（付与ターン＋次ターンまで有効=2ターン） */
     ownTurns[t].concat(enemyTurns[t]).forEach(function(x){
      (x.effects||[]).forEach(function(e){
@@ -1501,6 +1506,11 @@
        不発消失を通す。鉄壁0損失でも突撃判定は被弾適用前に確定済み
        のため命中扱いは現行維持。 */
     function applyHit(x,targetSideLabel,m,amount,seedSuffix){
+     /* 代表過程が決着ターンでない間は大将兵力を0表示にしない
+        （配分順序の潰走先行で後続ターン行動と矛盾するため。
+        2027-01-01台帳ledger_source_target_order増加の是正）。 */
+     var cap=(m===own[0]||m===enemy[0])&&!routGate
+      ?Math.max(0,m.remain-1):m.remain;
      var tkey=targetSideLabel+'|'+m.name;
      var tlist=(teppekiCharges[tkey]||[])
       .filter(function(c){return c.left>0&&t<=c.until;});
@@ -1508,7 +1518,7 @@
        +'|'+m.taken+(seedSuffix||''))>=tlist[0].prob){
       var fail={name:m.name,tactic:tlist[0].tactic,before:tlist[0].left};
       tlist.forEach(function(c){c.left=0;});
-      var d1=Math.min(amount,m.remain);
+      var d1=Math.min(amount,cap);
       m.remain-=d1;m.taken+=d1;x.dmgTroops+=d1;
       return {delta:d1,teppekiFail:fail};
      }
@@ -1517,7 +1527,7 @@
       return {delta:0,nullified:amount,
        teppeki:{tactic:ch.tactic,before:before,left:ch.left}};
      }
-     var d2=Math.min(amount,m.remain);
+     var d2=Math.min(amount,cap);
      m.remain-=d2;m.taken+=d2;x.dmgTroops+=d2;
      return {delta:d2};
     }
@@ -1525,8 +1535,13 @@
      /* 大将潰走後でも判定行（不発・制御不可）は消さない
         （2027-01-01監査judgment_row_missing是正: 最終ターンに
         通常攻撃行だけ残り能動・突撃判定行がafterEndで消えていた） */
-     if(routedMid&&!x._extraApplied){
-      if(x.inactive&&!x._dmgTotal)return;
+     if(routedMid&&routGate&&!x._extraApplied){
+      /* 不発の判定行は配分総量(_dmgTotal)が付いていても消さない。
+         通常攻撃行が残るブロックで突撃・能動の判定行だけ欠ける
+         judgment_row_missing/assault_judge_row_missingの是正
+         （2027-01-01: 14:28威風凜々・12:31越後二天、いずれもT8連撃時）。 */
+      if(x.inactive){x.effects=(x.effects||[]).filter(function(e){
+       return e.kind!=='loss'&&e.kind!=='heal';});return;}
       x.afterEnd=true;return;}
      var sd0=x.side==='自軍'?sides[0]:sides[1];
      if(x._extraApplied){
@@ -1919,7 +1934,7 @@
        潰走後は回復も行わず、兵力0の武将は回復対象にしない（復活させない）。 */
     function applyHealLine(x){
      var sd=x.side==='自軍'?sides[0]:sides[1];
-     if(routedMid){
+     if(routedMid&&routGate){
       if(sd._healLines.indexOf(x)>=0&&x._healTotal>0)x.afterEnd=true;
       return;}
      if(sd._healLines.indexOf(x)<0)return;
@@ -2820,8 +2835,15 @@
      }).forEach(function(x){
       /* 大将潰走の時点で戦闘終了。以降の行動行は表示しない
          （2026-12-27 共有リンク解析: 潰走後に大将・副将が行動していた） */
-      if(state['自軍'][0].remain<=0||state['相手軍'][0].remain<=0){
-       x.afterEnd=true;return;}
+      if((state['自軍'][0].remain<=0||state['相手軍'][0].remain<=0)
+       &&typeof rep.result==='number'&&rep.result!==0
+       &&rt2===rep.turns.length-1){
+       /* 不発判定行は残す（通常攻撃行のあるブロックで判定行だけ
+          欠ける表示の是正、2027-01-01）。兵損・回復効果は付けない。 */
+       if(x.inactive&&!x.extraLine){
+        x.effects=(x.effects||[]).filter(function(e){
+         return e.kind!=='loss'&&e.kind!=='heal';});
+       }else{x.afterEnd=true;return;}}
       /* 兵力0の武将は行動しない（潰走後の通常攻撃残行の是正）。
          blockedByがあっても兵力0ブロックは出さない（2027-01-01監査
          judgment_row_missing是正: 制御判定行だけ残り能動・突撃の

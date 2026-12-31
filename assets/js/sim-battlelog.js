@@ -3201,7 +3201,7 @@
       +'">は兵力を<span class="bl-loss-num">0'
       +remainHtml+'</span>損失</span></div>'
       +(e.teppeki.left<=0?'<div class="bl-log-eff">'+who
-       +'<span class="bl-eff-delta '+targetCls+'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'');
+       +'<span class="bl-eff-delta '+targetCls+'">「<span class="bl-eff-name">鉄壁（0）</span>」効果が消失</span></div>':'');
     if(e.kind==='loss'){
      var actorCls=(x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy';
      return (e.teppekiFail?'<div class="bl-log-eff">'+who
@@ -3209,7 +3209,7 @@
        +'」による「<span class="bl-eff-name">鉄壁（'+e.teppekiFail.before
        +'）</span>」効果が確率により不発</span></div>'
        +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls
-       +'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'')
+       +'">「<span class="bl-eff-name">鉄壁（0）</span>」効果が消失</span></div>':'')
       +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
       +(x.extraLine==='dot'?'は「'+esc(String(x.what).replace(/による継続ダメージ$/,''))+'」により、兵力'
         :x.what==='通常攻撃'?'は兵力を'

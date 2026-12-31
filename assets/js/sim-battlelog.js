@@ -4683,6 +4683,7 @@
     +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の代表1戦のログです。勝率・残兵は全試行の平均です。</div>';
   }else{
    log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ（代表1戦）</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
+    +(d&&d.logSource==='legacy-fallback'?'<div class="bl-note">代表ログは旧方式で表示しています。勝率・残兵の平均は通常どおりです。</div>':'')
     +'<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-heal-num">回復量は緑</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
     +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の代表1戦のログです。勝率・残兵は全試行の平均です。</div>';
   }

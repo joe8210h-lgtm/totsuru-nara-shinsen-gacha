@@ -2870,6 +2870,12 @@
        if(!m)return;
        if(e.kind==='loss'){
         var delta=Math.max(0,Math.min(e.delta||0,m.remain));
+        /* 残差・軍学等の別経路でも、代表過程が決着ターンでない間は
+           大将兵力を0表示にしない（表示順リプレイが最終出口。
+           2027-01-01台帳ledger_source_target_order是正） */
+        var isLeader=(state[e.side]||[])[0]===m;
+        var decisive=(typeof rep.result==='number'&&rep.result!==0);
+        if(isLeader&&!decisive)delta=Math.min(delta,Math.max(0,m.remain-1));
         e.delta=delta;m.remain-=delta;m.taken+=delta;e.remain=m.remain;
         var atkSide=x.dmgSide||x.side;
         if(e.side!==atkSide&&delta>0){

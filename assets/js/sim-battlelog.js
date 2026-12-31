@@ -391,7 +391,7 @@
        再配分する（表示兵損合計=計算総量を保つ）。 */
     var preventedNames={},preventedKeys={};
     (rt&&rt.events||[]).forEach(function(e,ei){
-     var pm=String(e).match(/^\[([^\]]+)\]「剣圧」効果により通常攻撃を阻止/);
+     var pm=String(e).match(/^\[([^\]]+)\]「剣圧」効果により通常攻撃不可/);
      if(!pm)return;
      var meta=(rt.eventMeta||[])[ei];
      if(meta&&meta.side&&typeof meta.slot==='number'&&meta.slot>=0)
@@ -1363,7 +1363,7 @@
       return dotSourceLabel(sd.label==='自軍'?data.own:data.enemy,m.name,foeTurns,i+t);
      },'',999,'dot',true,dotGrantLabel);
      applyTaken(sd.counterTaken,'剣圧（反撃）','指揮',500,'counter',true,
-      function(){return '[足利義輝]の反撃（兵刃125%・剣圧消費）';});
+      function(){return '[足利義輝]の反撃（兵刃125%）';});
      sd._planGun=function(){
       var leader=sd.mine[0];if(!leader)return;
       var leaderSpeed=Math.max.apply(null,sd.lines
@@ -3051,43 +3051,33 @@
     return '';
    if(x.dead){if(seenDead||hasActLine)return '';seenDead=true;}
    var act,actCls;
-   if(x.dead){act='潰走（行動不可）';actCls='bl-act-off';}
+   if(x.dead){act='潰走';actCls='bl-act-off';}
    else if(x.prepPhase){act='発動準備';actCls='bl-act-prep';}
-   else if(x.diverted){act='（混乱で同軍の武将へ）';actCls='bl-act-off';}
+   else if(x.diverted){act='通常攻撃';actCls='bl-act-normal';}
    else if(x.what==='通常攻撃'&&!x.inactive){act='通常攻撃';actCls='bl-act-normal';}
    else if(x.inactive){
     /* 実ゲーム文型: 無策=能動戦法発動不可、封撃=通常攻撃不可、
        麻痺・威圧=行動不能、確率不発はその旨を明記する */
-    act=x.blockedBy==='剣圧封撃'?(x.what==='通常攻撃'?'通常攻撃は剣圧封撃で不発':x.what+'は剣圧封撃で不発')
-     :x.blockedBy==='無策'?'能動戦法発動不可'
-     :x.blockedBy==='封撃'?'通常攻撃不可'
-     :(x.blockedBy==='麻痺'||x.blockedBy==='威圧')?'行動不能（'+x.blockedBy+'）'
-     :x.blockedBy?x.blockedBy+'で不発'
-     :(x.cooldownPhase?'再発動不可で不発':'確率により不発');
+    act=x.blockedBy==='無策'?'能動戦法発動不可'
+     :(x.blockedBy==='封撃'||x.blockedBy==='剣圧封撃')?'通常攻撃不可'
+     :(x.blockedBy==='麻痺'||x.blockedBy==='威圧')?'行動不能'
+     :'確率により不発';
     actCls='bl-act-off';}
    else if(x.extraLine){
-    act=x.extraLine==='counter'?'反撃（剣圧を消費）'
-     :x.extraLine==='counter2'?'反撃'
-     :x.extraLine==='counterAssault'?'反撃による突撃発動'
-     :x.extraLine==='dot'?'準備期間の'+x.what
-     :x.extraLine==='rendou'?'通常攻撃後の追加攻撃'
-     :x.extraLine==='gun'?'斉射（行動後）'
-     :x.extraLine==='mikawaYobi'?'確率により不発':'守禦（行動後・回復）';
+    act=x.extraLine==='counter'||x.extraLine==='counter2'?'反撃'
+     :x.extraLine==='mikawaYobi'?'確率により不発':'発動';
     actCls=x.extraLine==='mikawaYobi'?'bl-act-off'
      :'bl-act-on '+((x.dmgSide||(side==='own'?'自軍':'相手軍'))==='自軍'?'bl-own':'bl-enemy');}
    else if(x.counterOnly){
     /* 公方之太刀は開始時に剣圧を付与するだけで即時ダメージは無い。
        2ターン目以降は付与済みであることと消費条件を明示する。 */
-    act=turnIndex===0?'剣圧を付与（相手全体に3スタック）'
-     :'剣圧付与済み（残スタックは相手の通常攻撃で消費）';
+    act='発動';
     actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    else if(isStaticTac(x.cls)){
     /* 回復を含む常時戦法は、回復が戦闘開始前発動と読めないようラベルを分ける。
        付与（統率上昇・回生付与等）は開始前、回復数値はターン内被ダメージ後。 */
     var hasHeal=(x.heal||0)>0||(x.effects||[]).some(function(e){return e.kind==='heal'||e.kind==='healFull';});
-    act=(x.conditional?'条件を満たす間、効果が適用中'
-     :hasHeal?'常時効果が適用中'
-     :(turnIndex===0?'常時効果を適用済み':'常時効果が適用中'));
+    act='発動';
     actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    else if(/(継続ダメージ・常時効果)$/.test(x.what)){act=x.what;actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
    else{act='発動';actCls='bl-act-on '+(side==='own'?'bl-own':'bl-enemy');}
@@ -3133,17 +3123,7 @@
     var atkCls=(x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy';
     var atkNameHtml='<span class="bl-eff-who '+atkCls+'">['
      +esc(x.actorName||x.name)+']</span>';
-    function subHtml(label){
-     if(!label)return '';
-     var h=esc(label);
-     h=h.replace(/(武勇最高値 )([^）]+)/,
-      '$1<span class="bl-eff-who '+atkCls+'">$2</span>');
-     h=h.replace(/「([^」]+)」の反撃/,
-      '「<span class="bl-eff-who '+atkCls+'">$1</span>」の反撃');
-     h=h.replace(/\[([^\]]+)\]/g,
-      '<span class="bl-eff-who '+atkCls+'">[$1]</span>');
-     return '<span class="bl-eff-sub">'+h+'</span>';
-    }
+    function subHtml(label){return '';}
     var remainHtml=typeof e.remain==='number'
      ?'（'+fmt(e.remain)+'）':'';
     var healRemainHtml=typeof e.remain==='number'
@@ -3152,29 +3132,23 @@
      /* 連動・常時効果は発生源戦法名と対象武将を必ず明記する
         （2026-12-25 J指示: 発生源を明記しないと、
         どの武将がどの戦法の連動効果を受けたかわからない） */
-     if(/^連動攻撃/.test(e.text||'')&&e.tactic)
-      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
-       +'「'+esc(e.tactic)+'」次ターン開始時の攻撃'
-       +esc(String(e.text).replace(/^連動攻撃/,''))
-       +'（攻撃者）</span></div>';
+     if(/^連動攻撃/.test(e.text||''))return '';
      if(e.text==='三河武士-予備不発')
       return '<div class="bl-log-eff">'+who
        +'<span class="bl-eff-delta '+grantCls+'">['
-       +esc(x._yobiHolder||'')+']の「三河武士」の「三河武士-予備」'
+       +esc(x._yobiHolder||'')+']の「三河武士」'
        +'効果が確率により不発</span></div>';
      var renGrantM=String(e.text||'').match(/^連撃(\d+(?:\.\d+)?%|\d+回)?付与(（[^）]+）)?$/);
      if(renGrantM)
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
        +((e.tactic||(x.what!=='通常攻撃'?x.what:''))?'「'+esc(e.tactic||x.what)+'」による':'')
-       +'「<span class="bl-eff-name">連撃'+(renGrantM[1]||'')+(renGrantM[2]||'')
+       +'「<span class="bl-eff-name">連撃'
        +'</span>」効果付与済み</span></div>';
      var tgm=String(e.text||'').match(/^鉄壁(\d+(?:\.\d+)?)%・(\d+)回分付与$/);
      if(tgm)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +'「<span class="bl-eff-name">鉄壁（'+tgm[2]+'）</span>」効果付与済み</span></div>';
      if(e.rateUp){
-      var ru=e.rateUp,ruTxt=(typeof ru.base==='number'
-       ?'（基礎'+ru.base+'%＋'+ru.up+'%→'+Math.min(100,ru.base+ru.up)+'%）'
-       :'（＋'+ru.up+'%）');
+      var ru=e.rateUp,ruTxt='（＋'+ru.up+'%）';
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
        +'『<span class="bl-eff-name">「'+esc(ru.tac)+'」発動確率上昇'+ruTxt
        +'</span>』効果付与済み</span></div>';}
@@ -3183,9 +3157,13 @@
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
        +'『<span class="bl-eff-name">「'+esc(e.tactic)+'」発動確率上昇（＋'+grm[1]
        +'%）</span>』効果付与済み</span></div>';
-     if(e.kind==='buff')
+     if(e.kind==='buff'){
+      var bt=String(e.text||'強化付与')
+       .replace(/（[^）]*(?:累計|減衰|ターン目)[^）]*）/g,'')
+       .replace(/（\d+ターン）/g,'').replace(/・最大到達/g,'');
+      if(/カウンタ|予約|溜め|蓄積|弾丸|リセット|全消費|獲得（残|装填/.test(bt))return '';
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
-       +'『<span class="bl-eff-name">'+esc(e.text||'強化付与')+'</span>』効果付与済み</span></div>';
+       +'『<span class="bl-eff-name">'+esc(bt)+'</span>』効果付与済み</span></div>';}
      if(e.negatedByInsight){
       var negM=String(e.text||'').match(/^(混乱|無策|封撃|麻痺|威圧|挑発|牽制|疲弊)/);
       var negName=negM?negM[1]:String(e.text||'弱体').replace(/付与.*$/,'');
@@ -3194,58 +3172,34 @@
      var ctrlM=String(e.text||'').match(/^(混乱|無策|封撃|麻痺|威圧|挑発|牽制|疲弊)付与/);
      if(ctrlM)return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
       +'『<span class="bl-eff-name">'+ctrlM[1]+'</span>』効果付与済み</span></div>';
-     var dotGrant=/^(火傷|水攻め|中毒|恐慌|潰走|消沈|一揆|破壊|乱兵)/.test(e.text||'')
-      ?'<span class="bl-eff-sub">付与: '+esc(e.tactic||x.what)+'・'
-       +((typeof e.grantTurn==='number'?e.grantTurn:turnIndex)+1)+'ターン目</span>':'';
+     var dotGrant='';
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+grantCls+'">'
       +(e.tactic?'「'+esc(e.tactic)+'」による':'')
-      +'「'+esc(e.text||'弱体付与')+'」効果を発動</span>'+dotGrant+'</div>';}
+      +'「'+esc(String(e.text||'弱体付与').replace(/（[^）]*(?:累計|減衰|ターン目)[^）]*）/g,'').replace(/（\d+ターン）/g,''))+'」効果を発動</span>'+dotGrant+'</div>';}
     if(e.kind==='healFull'){
      if(e.delta>0)return ''; /* 超過分は回復量に数えず表示もしない */
      return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
       +'<span class="bl-heal-num">0</span>'
-      +healRemainHtml+'兵力を回復</span><span class="bl-eff-sub">兵力最大のため回復0</span></div>';}
+      +healRemainHtml+'兵力を回復</span></div>';}
     if(e.kind==='loss'&&e.teppeki)
      return '<div class="bl-log-eff">'
-      +''+who+'<span class="bl-eff-delta '+targetCls+'">「'
+      +who+'<span class="bl-eff-delta '+targetCls+'">「'
       +esc(e.teppeki.tactic)+'」による「<span class="bl-eff-name">鉄壁（'+e.teppeki.before
       +'）</span>」効果を発動</span></div>'
-      +'<div class="bl-log-eff">'
-      +''
-      +(e.subLabel?'<span class="bl-eff-sub">'+esc(e.subLabel).replace(/\[([^\]]+)\]/g,
-        '<span class="'+((x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy')+'">[$1]</span>')+'</span>'
-       :(x.what==='通常攻撃'?'<span class="bl-eff-sub"><span class="'
-        +((x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy')+'">['
-        +esc(x.actorName||x.name)+']</span>が'+who+'に通常攻撃</span>':''))
-      +who+'<span class="bl-eff-delta '+targetCls+'">は兵力を<span class="bl-loss-num">0'
+      +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls
+      +'">は兵力を<span class="bl-loss-num">0'
       +remainHtml+'</span>損失</span></div>'
       +(e.teppeki.left<=0?'<div class="bl-log-eff">'+who
        +'<span class="bl-eff-delta '+targetCls+'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'');
     if(e.kind==='loss'){
-     /* 表記ルール: 武将名の色は所属で統一（自軍青・相手軍赤）。
-        攻撃側名は対象側の色を継承させず、攻撃側の所属色で出す。
-        同名武将が両軍にいる場合も色で区別できる。 */
      var actorCls=(x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy';
-     var subHtml=function(lbl){
-      if(!lbl)return '';
-      var h=esc(lbl).replace(/\[([^\]]+)\]/g,
-       '<span class="'+actorCls+'">[$1]</span>');
-      h=h.replace(/(武勇最高値 )([^）]+)/,
-       '$1<span class="'+actorCls+'">$2</span>');
-      return '<span class="bl-eff-sub">'+h+'</span>';};
      return (e.teppekiFail?'<div class="bl-log-eff">'+who
        +'<span class="bl-eff-delta '+targetCls+'">「'+esc(e.teppekiFail.tactic)
        +'」による「<span class="bl-eff-name">鉄壁（'+e.teppekiFail.before
        +'）</span>」効果が確率により不発</span></div>'
        +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls
        +'">「<span class="bl-eff-name">鉄壁</span>」効果が消失</span></div>':'')
-      +'<div class="bl-log-eff">'
-      +''
-      +subHtml(e.branchLabel)+subHtml(e.subLabel)
-      +(x.what==='通常攻撃'
-       ?'<span class="bl-eff-sub"><span class="'+actorCls+'">['
-        +esc(x.actorName||x.name)+']</span>が'+who+'に通常攻撃</span>':'')
-      +who+'<span class="bl-eff-delta '+targetCls+'">'
+      +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
       +(x.extraLine==='dot'?'は「'+esc(String(x.what).replace(/による継続ダメージ$/,''))+'」により、兵力'
         :x.what==='通常攻撃'?'は兵力を'
         :'は<span class="'+actorCls+'">['+esc(x.actorName||x.name)+']</span>の『'+esc(x.what)+'』のダメージにより、兵力')
@@ -3261,7 +3215,7 @@
    if(x.stateEffect){
     var parts=(x.stateParts&&x.stateParts.length?x.stateParts
      :[{text:x.stateEffect,grantSide:x.side}])
-     .filter(function(pt){return !/^連撃継続中$/.test(pt.text||'');});
+     .filter(function(pt){return !/継続中$/.test(pt.text||'');});
     if(!parts.length)return '';
     var partsHtml=parts.map(function(pt){
      /* 表記ルール1: 武将名は所属色（自軍青・相手軍赤）で統一する。
@@ -3297,22 +3251,22 @@
    +(isLeaderBlock?'<span class="bl-res-leader">大将</span>':'')
    +'<span class="bl-log-name">['+esc(name)+']</span>'
    +'<span class="bl-side bl-'+side+'">'+(side==='own'?'自軍':'相手軍')+'</span>'
-   +(snap?'<span class="bl-log-stats">Lv50　兵力 <b>'+fmt(snap.remain)+'</b>　撃破数 <b class="bl-num-fire">'+fmt(turnDealt)+'</b>　救援 <b class="bl-num-heal">'+fmt(turnHeal)+'</b>'+(speed?'　行動開始 速度 <b>'+fmt(speed)+'</b>'+(baseSpeed&&baseSpeed!==speed?'（基礎'+fmt(baseSpeed)+'）':''):'')+'</span>':'')
+   +(snap?'<span class="bl-log-stats">Lv50　兵力 <b>'+fmt(snap.remain)+'</b>　撃破数 <b class="bl-num-fire">'+fmt(turnDealt)+'</b>　救援 <b class="bl-num-heal">'+fmt(turnHeal)+'</b>'+(speed?'　行動開始 速度 <b>'+fmt(speed)+'</b>':'')+'</span>':'')
    +'</div>'+rows+'</div>';
  }
  function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex,events,eventMeta){
   /* 剣圧付与の三重表示を集約（2026-12-23フルスキャン是正）:
      対象ごとの発動行＋スタック付与行＋相手全体行を1行へまとめる。
      サーバーイベント自体は変えない。 */
-  if(events&&events.some(function(e){return /剣圧3スタック付与/.test(e);})){
+  if(events&&events.some(function(e){return /『剣圧（3）』効果付与済み/.test(e);})){
    var grantAggDone={},keptEvents=[],keptMeta=[];
    events.forEach(function(e,ei){
     var meta=(eventMeta||[])[ei]||{};
-    if(/剣圧3スタック付与|剣圧を付与（相手全体に3スタック）/.test(e))return;
+    if(/『剣圧（3）』効果付与済み/.test(e))return;
     if(/「公方之太刀」による「剣圧」効果を発動/.test(e)){
      var gk=meta.grantSide||meta.side||'unknown';
      if(grantAggDone[gk])return;grantAggDone[gk]=true;
-     e='[足利義輝]「公方之太刀」による「剣圧」効果を発動（相手全体に3スタック付与）';}
+     e='[足利義輝]「公方之太刀」による「剣圧」効果を発動';}
     keptEvents.push(e);keptMeta.push(meta);});
    events=keptEvents;eventMeta=keptMeta;
   }
@@ -3323,7 +3277,7 @@
      反撃ダメージのみ発生する（2026-12-23 J指摘）。 */
   var preventedNames={},preventedKeys={};
   (events||[]).forEach(function(e,ei){
-   var pm=e.match(/^\[([^\]]+)\]「剣圧」効果により通常攻撃を阻止/);
+   var pm=e.match(/^\[([^\]]+)\]「剣圧」効果により通常攻撃不可/);
    if(!pm)return;
    var meta=(eventMeta||[])[ei];
    if(meta&&meta.side&&typeof meta.slot==='number'&&meta.slot>=0)
@@ -3381,7 +3335,7 @@
    var target=m[1];
    var targetSide=meta.side?(meta.side==='自軍'?'own':'enemy')
     :(sideMap[target]==='both'?null:sideMap[target]);
-   var isGrant=/剣圧3スタック付与|「公方之太刀」による「剣圧」/.test(e);
+   var isGrant=/剣圧（3）|「公方之太刀」による「剣圧」/.test(e);
    var isYoshiSelf=target==='足利義輝';
    var grantSide=meta.grantSide?(meta.grantSide==='自軍'?'own':'enemy')
     :(isYoshiSelf?targetSide:(targetSide==='own'?'enemy':'own'));
@@ -3392,7 +3346,7 @@
    if(!groups[key]){
     groups[key]={name:blockName,side:blockSide,lines:[],total:0};
     order.push(groups[key]);}
-   var text=e.replace(/（約\d+兵の損失、残(\d+)）/,'（残$1スタック）');
+   var text=e;
    var bracketNo=0;
    var html=esc(text)
     .replace(/\[([^\]]+)\]/g,function(mm,nm){
@@ -3409,10 +3363,10 @@
      return '<span class="bl-'+sd+'">['+nm+']</span>';})
     .replace(/「(公方之太刀|剣圧|与ダメージ低下)」/g,
      '<span class="bl-'+grantSide+'">「$1」</span>')
-    .replace(/(剣圧3スタック付与|通常攻撃ダメージ(?:\d+%上昇|\+\d+%)|与ダメージ\d+\.\d+%低下)/g,
+    .replace(/(剣圧（3）|通常攻撃ダメージが\d+%増加|与ダメージが\d+%減少)/g,
      '<span class="bl-'+grantSide+'">$1</span>');
-   var phase=isGrant?11:/通常攻撃ダメージ|武門棟梁|剣豪将軍|与ダメージ10\.00%低下/.test(e)?12
-    :/通常攻撃を阻止|封撃が無効|兵刃ダメージ125%|効果が消失/.test(e)?24
+   var phase=isGrant?11:/通常攻撃ダメージ|武門棟梁|剣豪将軍|与ダメージが10%減少/.test(e)?12
+    :/通常攻撃不可|無効化|効果が消失/.test(e)?24
     :isYoshiSelf?31:33;
    groups[key].lines.push({side:blockSide==='own'?'自軍':'相手軍',name:blockName,
     /* meta.slotはイベント対象の配置で、付与集約後はブロック武将と
@@ -4039,7 +3993,7 @@
           if(x._rendouSources.indexOf(n)<0)x._rendouSources.push(n);
           var rpm=text.match(/連動攻撃(\d+(?:\.\d+)?)%/);
           x._rendouPct=rpm?parseFloat(rpm[1]):174;
-          row.text=text+'（次ターン開始時）';
+          row.text=text;
          }
          /* 発動率上昇は対象戦法ごとに基礎値・上昇分・合算後（上限100）を
             表記する。対象限定は正本どおり: 独立独歩は突撃のみ、
@@ -4683,7 +4637,6 @@
     +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の代表1戦のログです。勝率・残兵は全試行の平均です。</div>';
   }else{
    log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ（代表1戦）</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
-    +(d&&d.logSource==='legacy-fallback'?'<div class="bl-note">代表ログは旧方式で表示しています。勝率・残兵の平均は通常どおりです。</div>':'')
     +'<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-heal-num">回復量は緑</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)
     +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の代表1戦のログです。勝率・残兵は全試行の平均です。</div>';
   }

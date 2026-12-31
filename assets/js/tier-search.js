@@ -3,7 +3,6 @@
 var input=document.getElementById('tier-search-input');if(!input)return;
 var clear=document.getElementById('tier-search-clear'),count=document.getElementById('tier-search-count'),none=document.getElementById('tier-search-none');
 var results=document.getElementById('tier-search-results');
-var yoshiteru=document.getElementById('ashikaga-yoshiteru');
 var tiles=[].slice.call(document.querySelectorAll('.tile'));
 var rows=[].slice.call(document.querySelectorAll('.tier-row'));
 function norm(x){return (x||'').toLowerCase().replace(/[\u30a1-\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);}).replace(/\s+/g,'');}
@@ -26,7 +25,6 @@ function apply(){
  tiles.forEach(function(t){var hit=!q||t._search.indexOf(q)>=0;t.style.display=hit?'':'none';if(q&&hit)hits.push(t);});
  if(q){
   rows.forEach(function(r){r.style.setProperty('display','none','important');});
-  if(yoshiteru)yoshiteru.style.setProperty('display','none','important');
   results.innerHTML=hits.map(function(t){
    var sub=[t._faction,t._score].filter(Boolean).join('　');
    return '<a class="busho-suggest-item tier-search-item" role="option" href="'+esc(t._href)+'">'
@@ -39,7 +37,6 @@ function apply(){
   results.hidden=hits.length===0;
  }else{
   rows.forEach(function(r){r.style.removeProperty('display');});
-  if(yoshiteru)yoshiteru.style.removeProperty('display');
   results.innerHTML='';results.hidden=true;
  }
  count.textContent=q?hits.length+'名が該当':'';

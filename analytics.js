@@ -178,6 +178,34 @@
     if (/\/shindan\.html$/.test(path)) return 'shindan';
     return 'other';
   }
+  /* 流入分類（2026-12-31再分化）: 検索/SNS/既知外部サイト別、
+     サイト内・旧ドメイン(own-site)と参照元なし(direct)を分ける。
+     未知外部ホストは other のまま参照元ホストを送る。 */
+  var ARRIVAL_HOSTS = ('google:google.com,google.co.jp,google.ne.jp,' +
+    'com.google.android.googlequicksearchbox;yahoo:search.yahoo.co.jp,' +
+    'search.yahoo.com;bing:bing.com;duckduckgo:duckduckgo.com;' +
+    'brave:search.brave.com;ecosia:ecosia.org;startpage:startpage.com;' +
+    'yandex:yandex.com,yandex.ru,ya.ru;naver:search.naver.com,naver.com;' +
+    'seznam:search.seznam.cz,seznam.cz;baidu:baidu.com;' +
+    'mojeek:mojeek.com;qwant:qwant.com;x:x.com,twitter.com,t.co;' +
+    'discord:discord.com,discordapp.com,discord.gg;' +
+    'facebook:facebook.com,fb.com;instagram:instagram.com;' +
+    'threads:threads.net,threads.com;youtube:youtube.com,youtu.be;' +
+    'line:line.me;reddit:reddit.com,redd.it;' +
+    'docomo-portal:service.smt.docomo.ne.jp,smt.docomo.ne.jp;' +
+    'github:github.com;wikipedia:wikipedia.org').split(';')
+    .map(function (e) { var i = e.indexOf(':');
+      return [e.slice(0, i), e.slice(i + 1).split(',')]; });
+  var ARRIVAL_KEYS = ARRIVAL_HOSTS.map(function (e) { return e[0]; })
+    .concat(['word-of-mouth', 'own-site', 'direct', 'other']);
+  var OWN_HOSTS = ['joe8210h-lgtm.github.io', 'totsuru.com',
+    'www.totsuru.com', 'totsuru-nara-shinsen-gacha.vercel.app',
+    'totsuru-nara-shinsen-busho.vercel.app'];
+  function hostMatches(host, suffixes) {
+    return suffixes.some(function (suffix) {
+      return host === suffix || host.slice(-(suffix.length + 1)) === '.' + suffix;
+    });
+  }
   function arrivalClass(ref) {
     var via = '';
     try { via = new URLSearchParams(location.search || '').get('via') || ''; } catch (e) {}
@@ -186,21 +214,22 @@
     var hasShare = false;
     try { hasShare = !!new URLSearchParams(location.search || '').get('s'); } catch (e) {}
     if (via === 'share' || via === 'word-of-mouth' || hasShare) cls = 'word-of-mouth';
-    else if (via === 'google' || via === 'x' || via === 'discord') cls = via;
-    else if (/^(www\.)?google\.[a-z]{2,}(\.[a-z]{2})?$/.test(host)) cls = 'google';
-    else if (host === 'x.com' || host === 'www.x.com' || host === 'twitter.com' ||
-             host === 'www.twitter.com' || host === 'mobile.twitter.com' || host === 't.co') cls = 'x';
-    else if (host === 'discord.com' || host === 'www.discord.com' || host === 'discordapp.com' ||
-             host === 'canary.discord.com' || host === 'ptb.discord.com' || host === 'discord.gg') cls = 'discord';
-    else if (host === 'direct' || host === 'joe8210h-lgtm.github.io' || host === 'totsuru.com' || host === 'www.totsuru.com' ||
-             host === 'totsuru-nara-shinsen-gacha.vercel.app' ||
-             host === 'totsuru-nara-shinsen-busho.vercel.app') {
+    else if (ARRIVAL_KEYS.indexOf(via) >= 0 && via !== 'direct' &&
+             via !== 'own-site' && via !== 'other') cls = via;
+    else {
+      for (var i = 0; i < ARRIVAL_HOSTS.length && !cls; i++) {
+        if (hostMatches(host, ARRIVAL_HOSTS[i][1])) cls = ARRIVAL_HOSTS[i][0];
+      }
+    }
+    if (!cls && (host === 'direct' || !host || OWN_HOSTS.indexOf(host) >= 0)) {
       try {
         var saved = sessionStorage.getItem(ARRIVAL_KEY);
-        if (['google', 'x', 'discord', 'word-of-mouth', 'direct', 'other'].indexOf(saved) >= 0) cls = saved;
+        if (ARRIVAL_KEYS.indexOf(saved) >= 0 && saved !== 'direct' &&
+            saved !== 'own-site' && saved !== 'other') cls = saved;
       } catch (e) {}
-      if (!cls) cls = 'direct';
-    } else cls = 'other';
+      if (!cls) cls = OWN_HOSTS.indexOf(host) >= 0 ? 'own-site' : 'direct';
+    }
+    if (!cls) cls = 'other';
     try { sessionStorage.setItem(ARRIVAL_KEY, cls); } catch (e) {}
     return cls;
   }

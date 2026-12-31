@@ -109,6 +109,239 @@ Disallow: /
 User-agent: VelenPublicWebCrawler
 Disallow: /
 
+# search-bots-allow
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: YandexBot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: YandexImages
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Baiduspider
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Yeti
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: SeznamBot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: MojeekBot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Qwantify
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Applebot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Sogou web spider
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: facebookexternalhit
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Twitterbot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Discordbot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Slackbot-LinkExpanding
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: LinkedInBot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: TelegramBot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: Pinterestbot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+User-agent: LineBot
+Allow: /
+Disallow: /api/
+Disallow: /tools/
+Disallow: /icon-src/
+Disallow: /ops.html
+Disallow: /ops-data.json
+Disallow: /npc.html
+Disallow: /tools.html
+Disallow: /samples.html
+
+# /search-bots-allow
 User-agent: *
 Allow: /
 Disallow: /api/
@@ -121,3 +354,4 @@ Disallow: /tools.html
 Disallow: /samples.html
 
 Sitemap: https://totsuru.com/sitemap.xml
+Sitemap: https://totsuru.com/sitemap-images.xml

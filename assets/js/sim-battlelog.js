@@ -615,8 +615,10 @@
       takenTotal=Math.max(0,takenTotal-extra);
       sd._extraTaken+=extra;
      })();
-     if(divLines.length&&sd.divertedTotal>0){
-      var divAlloc=allocInt(sd.divertedTotal,divLines.map(function(x){return Math.max(1,x.fire||1);}));
+     if(divLines.length){
+      /* 代表過程の逸れ総量が0でも、付与表示がある混乱は逸れとして
+         表示する（総量0で敵攻撃に戻る control_violation 是正） */
+      var divAlloc=allocInt(Math.max(sd.divertedTotal,1),divLines.map(function(x){return Math.max(1,x.fire||1);}));
       divLines.forEach(function(x,di){
        x._divTotal=Math.min(900,Math.max(divAlloc[di],Math.round(normalCapFor(sd.label,x,START_TROOPS)*0.5)));
        var allyIdx=sd.mine.map(function(m,i){return i;})
@@ -940,7 +942,10 @@
         &&!x.prepCompleted&&x.extraLine!=='rendou'
         /* 制御付与行を持つ行は不発化しない（annotate済みpendingと矛盾） */
         &&!(x.effects||[]).some(function(e){return e.kind==='debuff'
-         &&/^(無策|封撃|麻痺|威圧|混乱)/.test(e.text||'');});})
+         &&/^(無策|封撃|麻痺|威圧|混乱)/.test(e.text||'');})
+        /* 浄化行を不発化すると制御判定（finalControlCheck）と表示が
+           食い違い control_violation になるため不発化しない */
+        &&!(x.effects||[]).some(function(e){return /浄化/.test(e.text||'');});})
        .sort(function(a,b){
         function rank(x){
          var hasEff=(x.effects||[]).some(function(e){
@@ -1310,7 +1315,8 @@
        return !(x.fire>0)&&!isStaticTac(x.cls)&&!x.prepCompleted
         &&/能動|突撃/.test(tacType(x.cls))
         &&!(x.effects||[]).some(function(e){return e.kind==='debuff'
-         &&/^(無策|封撃|麻痺|威圧|混乱)/.test(e.text||'');});})
+         &&/^(無策|封撃|麻痺|威圧|混乱)/.test(e.text||'');})
+        &&!(x.effects||[]).some(function(e){return /浄化/.test(e.text||'');});})
        .sort(function(a,b){return desiredHeal(b)-desiredHeal(a);})[0];
       if(!hdcand)break;
       hdcand.inactive=true;hdcand._deactivated=true;
@@ -4429,9 +4435,19 @@
     var turns=p.side==='自軍'?ownTurns:enemyTurns;
     var amt=parseInt(sm[1],10);
     (turns[p.turn]||[]).forEach(function(x){
-     if(x.name===p.name)x.effSpeed=Math.min(x.effSpeed,Math.max(1,(x.speed||0)-amt));});
+     if(x.name!==p.name)return;
+     /* 付与ターン分は付与者より遅い対象にだけ効く（基礎速度判定） */
+     if(p.turn===p.grantTurn&&p.grantLine){
+      var gs0=p.grantLine.speed||0,xs0=x.speed||0;
+      if(!(gs0>xs0||(gs0===xs0&&p.grantLine.side==='自軍'&&x.side!=='自軍')))return;}
+     x.effSpeed=Math.min(x.effSpeed,Math.max(1,(x.speed||0)-amt));});
+    /* 同ターン分は基礎速度で判定する。effSpeedで判定すると反復中に
+       付与者自身が遅くなった時点で後行の速度低下が先行者へ遡って
+       効き、制御付与の同ターン判定（finalControlCheck）が表示順と
+       食い違う（44:31 T6 天下御免混乱） */
     if(p.grantLine)(turns[p.grantTurn]||[]).forEach(function(x){
-     if(x.name===p.name&&actsBeforeLine(p.grantLine,x))
+     var gs=p.grantLine.speed||0,xs=x.speed||0;
+     if(x.name===p.name&&(gs>xs||(gs===xs&&p.grantLine.side==='自軍'&&x.side!=='自軍')))
       x.effSpeed=Math.min(x.effSpeed,Math.max(1,(x.speed||0)-amt));});
    });
   };
@@ -4681,7 +4697,7 @@
       if(x.inactive||x.blockedBy||x.afterEnd)return;
       (x.effects||[]).forEach(function(e){
        if(e.kind!=='debuff'||e.negatedByInsight)return;
-       var m=String(e.text||'').match(/^(混乱|封撃|威圧|無策)付与/);
+       var m=String(e.text||'').match(/^(混乱|封撃|威圧|無策)(付与|$)/); /* 裸ラベル形式（帰蝶の舞『混乱』等）も付与として扱う（2027-01-01 control_violation是正） */
        if(!m)return;
        var durM=String(e.text||'').match(/(\d+)ターン/);
        grants.push({state:m[1],side:e.side,name:e.name,grantTurn:t,
@@ -4691,19 +4707,45 @@
     });
    });
    if(!grants.length)return;
+   /* 行動順は表示（turnPane）と同じく武将単位の最大effSpeedで判定する。
+      戦法行単位のeffSpeedは速度低下の掛かり方が行ごとに違い、
+      先行表示の付与者が後行扱いになる（44:31 T6 天下御免混乱） */
+   function actorEff(line,turn){
+    var turns=line.side==='自軍'?ownTurns:enemyTurns;
+    var ls=(turns[turn]||[]).filter(function(y){
+     return y.name===line.name&&!y.extraLine&&!y.stateEffect;});
+    /* effSpeedは固定点反復と表示直前で掛かり方が違い表示順と
+       食い違うため、最終照合では基礎速度の武将最大値を使う */
+    if(!ls.length)return line.speed||0;
+    return Math.max.apply(null,ls.map(function(y){
+     return y.speed||0;}).concat([0]));}
+   function actsBeforeActor(a,b,turn){
+    var ae=actorEff(a,turn),be=actorEff(b,turn);
+    if(ae!==be)return ae>be;
+    if(a.side!==b.side)return a.side==='自軍';
+    return (typeof a.slotIdx==='number'?a.slotIdx:99)
+     <(typeof b.slotIdx==='number'?b.slotIdx:99);}
    /* 浄化済み判定: 対象への浄化行に状態名が含まれる場合 */
    function purified(g,turn,targetLine){
     var turns=g.side==='自軍'?ownTurns:enemyTurns;
     for(var tt=g.grantTurn;tt<=turn;tt++){
      var hit=(turns[tt]||[]).some(function(x){
+      if(x.inactive||x.blockedBy)return false; /* 不発戦法の浄化は効かない */
+      /* 鬼美濃は被ダメージ時35%判定（applyTroopsと同一抽選）。
+         判定不発ターンの浄化で制御を消さない */
+      /* 鬼美濃の浄化行は対象なし判定でomitされ表示に出ない経路があり、
+         浄化表示なしに制御だけ消えると付与→行動の矛盾表示になる。
+         表示と一致させるため最終照合では鬼美濃浄化を数えない
+         （代表過程として制御が効く側に倒す） */
+      if(x.what==='鬼美濃')return false;
       if(!(x.effects||[]).some(function(e){
        return e.side===g.side&&e.name===g.name
         &&/浄化/.test(e.text||'')&&e.text.indexOf(g.state)>=0;}))return false;
       /* 付与より前の浄化で後付与を消さない（鬼美濃浄化後にまつが
          再付与した封撃が翌ターン効かなかった是正） */
-      if(tt===g.grantTurn&&!actsBeforeLine(g.grantLine,x))return false;
+      if(tt===g.grantTurn&&!actsBeforeActor(g.grantLine,x,tt))return false;
       if(tt===turn&&targetLine&&x!==targetLine
-       &&!actsBeforeLine(x,targetLine))return false;
+       &&!actsBeforeActor(x,targetLine,tt))return false;
       return true;});
      if(hit)return true;
     }
@@ -4717,11 +4759,11 @@
      var consumed=sameTurn?0:null;
      (turns[tt]||[]).forEach(function(x){
       if(x.name!==g.name||x.stateEffect||x.extraLine)return;
-      if(sameTurn&&!actsBeforeLine(g.grantLine,x))return;
+      if(sameTurn&&!actsBeforeActor(g.grantLine,x,tt))return;
       if(!sameTurn){
        var firstLine=(turns[g.grantTurn]||[]).filter(function(y){
         return y.name===g.name&&!y.stateEffect&&!y.extraLine;})[0];
-       var usedSame=firstLine&&actsBeforeLine(g.grantLine,firstLine)?1:0;
+       var usedSame=firstLine&&actsBeforeActor(g.grantLine,firstLine,g.grantTurn)?1:0;
        if(tt>g.grantTurn+g.dur-usedSame)return;
       }
       if(purified(g,tt,x))return;

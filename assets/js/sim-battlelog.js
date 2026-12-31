@@ -1626,7 +1626,8 @@
        m.remain-=delta;m.taken+=delta;x.dmgTroops+=delta;
        if(sd._takenQuota)sd._takenQuota[ti]=Math.max(0,sd._takenQuota[ti]-delta);
        x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:delta,
-        remain:m.remain,subLabel:sub,branchLabel:null,
+        remain:m.remain,subLabel:sub,
+        branchLabel:x._sagamiBranch?'「相模の獅子」による計略ダメージ':null,
         teppekiFail:(x._teppekiFail&&x._teppekiFail.name===m.name)?x._teppekiFail:null});
       });
       /* 海道一の属性変動: 射撃ごとに統率-6%分を武勇・知略へ（最大8回）。

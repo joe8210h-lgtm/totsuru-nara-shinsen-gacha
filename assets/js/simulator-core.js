@@ -1160,7 +1160,7 @@ function aggMeta(action){
   if(aggOptedOut())return null;
   var legacy=false;
   try{legacy=localStorage.getItem('shinsen_self_access')==='1';}catch(e){}
-  var source=location.hostname==='joe8210h-lgtm.github.io'?'github-pages'
+  var source=(location.hostname==='joe8210h-lgtm.github.io'||location.hostname==='totsuru.com'||location.hostname==='www.totsuru.com')?'github-pages'
     :(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app'||location.hostname==='totsuru-nara-shinsen-busho.vercel.app')?'vercel':'other';
   var w=Math.min(screen.width||innerWidth||0,innerWidth||screen.width||0);
   var device=w&&w<768?'mobile':w&&w<1024?'tablet':'desktop';
@@ -1201,7 +1201,7 @@ function aggSaved(st){
   }catch(e){}
 }
 window.__aggSaved=aggSaved;
-var API_ENABLED=(location.hostname==='totsuru-nara-shinsen-gacha.vercel.app'||location.hostname==='totsuru-nara-shinsen-busho.vercel.app'||location.hostname==='joe8210h-lgtm.github.io');
+var API_ENABLED=(location.hostname==='totsuru.com'||location.hostname==='www.totsuru.com'||location.hostname==='totsuru-nara-shinsen-gacha.vercel.app'||location.hostname==='totsuru-nara-shinsen-busho.vercel.app'||location.hostname==='joe8210h-lgtm.github.io');
 var lastResult=null,evalTimer=null,evalSeq=0;
 function escHtml(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function visibleLines(lines){return (lines||[]).filter(function(l){return !/^ステ合計/.test(l);}).map(function(l){return String(l).replace(/^役割：/,'各期待値：');});}

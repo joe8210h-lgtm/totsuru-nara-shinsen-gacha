@@ -20,7 +20,7 @@
     status.className = 'battle-status' + (kind ? ' ' + kind : '');
   }
   function source() {
-    if (location.hostname === 'joe8210h-lgtm.github.io') return 'github-pages';
+    if (location.hostname === 'joe8210h-lgtm.github.io' || location.hostname === 'totsuru.com' || location.hostname === 'www.totsuru.com') return 'github-pages';
     if (/totsuru-nara-shinsen-(gacha|busho)\.vercel\.app$/.test(location.hostname)) return 'vercel';
     return 'other';
   }

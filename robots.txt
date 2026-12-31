@@ -120,4 +120,4 @@ Disallow: /npc.html
 Disallow: /tools.html
 Disallow: /samples.html
 
-Sitemap: https://joe8210h-lgtm.github.io/totsuru-nara-shinsen-gacha/sitemap.xml
+Sitemap: https://totsuru.com/sitemap.xml

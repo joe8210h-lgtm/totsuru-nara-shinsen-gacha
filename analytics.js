@@ -192,7 +192,7 @@
              host === 'www.twitter.com' || host === 'mobile.twitter.com' || host === 't.co') cls = 'x';
     else if (host === 'discord.com' || host === 'www.discord.com' || host === 'discordapp.com' ||
              host === 'canary.discord.com' || host === 'ptb.discord.com' || host === 'discord.gg') cls = 'discord';
-    else if (host === 'direct' || host === 'joe8210h-lgtm.github.io' ||
+    else if (host === 'direct' || host === 'joe8210h-lgtm.github.io' || host === 'totsuru.com' || host === 'www.totsuru.com' ||
              host === 'totsuru-nara-shinsen-gacha.vercel.app' ||
              host === 'totsuru-nara-shinsen-busho.vercel.app') {
       try {
@@ -260,7 +260,7 @@
   function sendNow(eventName, page, extra) {
     try {
       if (optedOut()) return;
-      var source = location.hostname === 'joe8210h-lgtm.github.io' ? 'github-pages'
+      var source = (location.hostname === 'joe8210h-lgtm.github.io' || location.hostname === 'totsuru.com' || location.hostname === 'www.totsuru.com') ? 'github-pages'
         : (location.hostname === 'totsuru-nara-shinsen-gacha.vercel.app' || location.hostname === 'totsuru-nara-shinsen-busho.vercel.app') ? 'vercel' : 'other';
       var ref = 'direct';
       if (document.referrer) {

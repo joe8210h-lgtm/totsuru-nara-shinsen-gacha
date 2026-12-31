@@ -2266,7 +2266,7 @@ try{
 }catch(e){}}
 function shareUrlFor(st,name,enemyData){
 var payload={v:3,name:name||'',state:st,enemy:enemyData||enemyShareData()};
-return 'https://joe8210h-lgtm.github.io/totsuru-nara-shinsen-gacha/?s='+shareEncodePayload(payload)+'&via=share#simulator';}
+return 'https://totsuru.com/?s='+shareEncodePayload(payload)+'&via=share#simulator';}
 function formationText(st,name){
 var names=(st.slots||[]).map(function(x){return x.name;}).filter(Boolean).join('＋');
 var nums='';

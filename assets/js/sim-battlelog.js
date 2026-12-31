@@ -281,7 +281,7 @@
    (atk.tacs||[]).forEach(function(tc){
     if(!isStaticTac(tc.cls))return;
     (tc.effectSpec||tc.supportSpec||[]).forEach(function(sp){
-     var m=String(sp.label||'').match(/(?:兵刃与ダメージ|通常攻撃ダメージ|与ダメージ)(\d+(?:\.\d+)?)%上昇/);
+     var m=String(sp.label||'').match(/(?:兵刃与ダメージ|通常攻撃ダメージ|通常攻撃の与ダメージ|与ダメージ)(?:上昇が)?(\d+(?:\.\d+)?)%(?:上昇|に増加|増加)/);
      if(m&&!/計略与ダメージ/.test(sp.label))buffPct+=parseFloat(m[1]);
     });
    });
@@ -1021,7 +1021,7 @@
       if(short<=0)return;
       var donors=[];
       floors.forEach(function(f,i){
-       var over=dmgAlloc[i]-Math.max(f,Math.round(dmgDesired[i]*0.35));
+       var over=dmgAlloc[i]-Math.max(f,Math.round(dmgDesired[i]*0.75));
        if(over>0)donors.push({i:i,cap:Math.min(over,Math.floor(dmgAlloc[i]*0.5))});});
       var donorCap=donors.reduce(function(a,d){return a+d.cap;},0);
       var fund=Math.min(short,donorCap);
@@ -1041,6 +1041,93 @@
       var raiseRatio=short>0?Math.min(1,(fund+added)/short):1;
       floors.forEach(function(f,i){
        if(dmgAlloc[i]<f)dmgAlloc[i]+=Math.round((f-dmgAlloc[i])*raiseRatio);});
+     })();
+     /* 配分後クランプ＋通常床優先（2027-01-01総当たり監査是正）:
+        - 通常行はモデル上限（normalCapFor、連撃は1.94倍）でクランプし
+          超過分は戦法行へ比例再配分する（前田利家T2の上限超過）。
+        - 戦法行は率×モデル基礎値水準（desiredの1.35倍）でクランプし
+          超過分は通常行（上限内）へ再配分、残りは総量から落とす
+          （turn_mean_anomaly高値側）。
+        - 通常床が未達なら戦法行の床超え分から優先的に充てる
+          （turn_normal_average_low）。総量は増やさない。 */
+     (function(){
+      var caps=activeDmg.map(function(x,i){
+       var actor0=memberOf(sd.mine,x);
+       var cap=normalCapFor(sd.label,x,actor0?actor0.remain:START_TROOPS);
+       if(x.what==='通常攻撃')return Math.round(cap*(x.rengeki?1.94:1));
+       return Math.max(Math.round(dmgDesired[i]*1.35),
+        Math.round(cap*0.87*((x.dmgPct||160)/100)*Math.max(1,x.tgFire||1)*1.15));
+      });
+      /* 通常床優先: 戦法行から徴収 */
+      activeDmg.forEach(function(x,i){
+       if(x.what!=='通常攻撃')return;
+       var floor=x._dmgFloor||0;
+       if(dmgAlloc[i]>=floor)return;
+       var need=Math.min(floor,caps[i])-dmgAlloc[i];
+       if(need<=0)return;
+       var donors=[];
+       activeDmg.forEach(function(y,j){
+        if(y.what==='通常攻撃')return;
+        var keep=Math.max(y._dmgFloor||0,Math.round(dmgDesired[j]*0.75));
+        if(dmgAlloc[j]>keep)donors.push({j:j,cap:dmgAlloc[j]-keep});});
+       var donorCap=donors.reduce(function(a,d){return a+d.cap;},0);
+       var fund=Math.min(need,donorCap);
+       if(fund<=0)return;
+       var cuts=allocInt(fund,donors.map(function(d){return d.cap;}));
+       donors.forEach(function(d,k){dmgAlloc[d.j]-=Math.min(cuts[k],d.cap);});
+       dmgAlloc[i]+=fund;
+      });
+      /* per-line上限クランプと超過再配分（2巡） */
+      for(var pass=0;pass<2;pass++){
+       var excess=0;
+       activeDmg.forEach(function(x,i){
+        if(dmgAlloc[i]>caps[i]){excess+=dmgAlloc[i]-caps[i];dmgAlloc[i]=caps[i];}});
+       if(excess<=0)break;
+       var receivers=[];
+       activeDmg.forEach(function(x,i){
+        if(dmgAlloc[i]<caps[i])receivers.push({i:i,room:caps[i]-dmgAlloc[i],
+         w:Math.max(1,dmgDesired[i])});});
+       var room=receivers.reduce(function(a,r){return a+r.room;},0);
+       var give=Math.min(excess,room);
+       if(give>0){
+        var adds=allocInt(give,receivers.map(function(r){return r.w;}));
+        receivers.forEach(function(r,k){
+         dmgAlloc[r.i]+=Math.min(adds[k],r.room);});
+       }
+       /* 再配分できない超過分は総量から落とし借入も戻す */
+       var dropped=excess-give;
+       if(dropped>0){
+        dmgTotalAlloc-=dropped;
+        applyTroops._borrow[borrowKey]=Math.max(0,
+         (applyTroops._borrow[borrowKey]||0)-dropped);
+       }
+      }
+      /* 高率・複数対象戦法（かかれ柴田154%全体等）の水準保証:
+         per対象が同一武将の通常攻撃を大きく下回る逆転表示を防ぐ。
+         不足分は他戦法行の余剰、次いで借入枠から充てる。 */
+      activeDmg.forEach(function(x,i){
+       if(x.what==='通常攻撃'||(x.dmgPct||0)<140||(x.tgFire||1)<2)return;
+       var nIdx=activeDmg.findIndex(function(y){
+        return y.what==='通常攻撃'&&y.name===x.name&&!y.rengeki;});
+       if(nIdx<0)return;
+       /* 通常行は後段の統合で増えるため、配分時点の通常量でなく
+          モデル上限（normalCapFor）を基準にする */
+       var actor1=memberOf(sd.mine,x);
+       var cap1=normalCapFor(sd.label,x,actor1?actor1.remain:START_TROOPS);
+       var need=Math.round(Math.max(dmgAlloc[nIdx],cap1*1.15)
+        *(x.tgFire||1))-dmgAlloc[i];
+       if(need<=0)return;
+       activeDmg.forEach(function(y,j){
+        if(need<=0||j===i||y.what==='通常攻撃')return;
+        var keep=Math.max(y._dmgFloor||0,Math.round(dmgDesired[j]*0.75));
+        var take=Math.min(need,Math.max(0,dmgAlloc[j]-keep));
+        dmgAlloc[j]-=take;dmgAlloc[i]+=take;need-=take;
+       });
+       if(need>0){
+        dmgAlloc[i]+=need;dmgTotalAlloc+=need;
+        applyTroops._borrow[borrowKey]=(applyTroops._borrow[borrowKey]||0)+need;
+       }
+      });
      })();
      fireLines.forEach(function(x){x._dmgTotal=0;});
      activeDmg.forEach(function(x,i){x._dmgTotal=dmgAlloc[i];});
@@ -1150,8 +1237,13 @@
      var healRepayCap=Math.floor(healedTotal*0.5);
      var healRepay=healBorrowLeft>0?Math.min(healRepayCap,healBorrowLeft):0;
      var healedAdj=healedTotal-healRepay;
-     var healBorrowCap=Math.max(0,futureCapacity(sd.label,'heal')+600
-      -Math.max(0,healBorrowLeft-healRepay));
+     /* 回復借入枠はターン総量比でも上限を付ける（2027-01-01監査
+        rep_heal_total_diff是正）: 借入は当ターン回復総量の80%+400まで。
+        ログ回復が代表過程の2.5倍級へ膨らむ経路を塞ぐ。 */
+     var healBorrowCap=Math.min(
+      Math.max(0,futureCapacity(sd.label,'heal')+600
+       -Math.max(0,healBorrowLeft-healRepay)),
+      Math.round(healedTotal*0.8)+400);
      var healBudget=healedAdj+healBorrowCap;
      var healLines=sd.lines.filter(function(x){
       return x.heal>0&&!x.dead&&!x.blockedBy&&!x.cooldownPhase&&!x.prepPhase;});
@@ -1424,7 +1516,12 @@
      return {delta:d2};
     }
     function applyDamageLine(x){
-     if(routedMid&&!x._extraApplied){x.afterEnd=true;return;}
+     /* 大将潰走後でも判定行（不発・制御不可）は消さない
+        （2027-01-01監査judgment_row_missing是正: 最終ターンに
+        通常攻撃行だけ残り能動・突撃判定行がafterEndで消えていた） */
+     if(routedMid&&!x._extraApplied){
+      if(x.inactive&&!x._dmgTotal)return;
+      x.afterEnd=true;return;}
      var sd0=x.side==='自軍'?sides[0]:sides[1];
      if(x._extraApplied){
       if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
@@ -1654,6 +1751,46 @@
       if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
       return;
      }
+     /* 電光雷轟ダブル雷鳴の配分表示（2027-01-01）: 麻痺中2名以上
+        ターンは総量を2セットへ等分し、各セットを敵生存者へ配分する。
+        合計は不変。鉄壁判定はセットごと、同一対象への2セット被弾を
+        prev統合で1行へ潰さない（raimeiSetで区別）。 */
+     if(x.what==='電光雷轟'&&x._raimeiSets>=2){
+      var setAlloc=allocInt(x._dmgTotal,[1,1]);
+      setAlloc.forEach(function(setTotal,setIdx){
+       var aliveSet=sd.foe.map(function(m,i){return i;})
+        .filter(function(i){return sd.foe[i].remain>0;});
+       if(!aliveSet.length||setTotal<1)return;
+       var allocSet=allocInt(setTotal,aliveSet.map(function(mi){
+        return sd.foe[mi].weight;}));
+       aliveSet.forEach(function(mi,ai){
+        var m=sd.foe[mi],delta=Math.min(allocSet[ai],m.remain);
+        if(delta<1)return;
+        var tkey=sd.foeLabel+'|'+m.name,tlist=(teppekiCharges[tkey]||[])
+         .filter(function(c){return c.left>0&&t<=c.until;});
+        if(tlist.length&&hash01('teppeki|'+tkey+'|'+t+'|'+x.name+'|'+x.what
+          +'|raimei'+setIdx+'|'+m.taken)>=tlist[0].prob){
+         x._teppekiFail={name:m.name,tactic:tlist[0].tactic,before:tlist[0].left};
+         tlist.forEach(function(c){c.left=0;});
+        }else if(tlist.length){
+         var ch=tlist[0],before=ch.left;ch.left--;
+         x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:0,
+          remain:m.remain,subLabel:null,_nullified:delta,raimeiSet:setIdx,
+          teppeki:{tactic:ch.tactic,before:before,left:ch.left}});
+         return;
+        }
+        m.remain-=delta;m.taken+=delta;x.dmgTroops+=delta;
+        if(sd._takenQuota)sd._takenQuota[mi]=Math.max(0,sd._takenQuota[mi]-delta);
+        x.effects.push({kind:'loss',side:sd.foeLabel,name:m.name,delta:delta,
+         remain:m.remain,subLabel:null,raimeiSet:setIdx,
+         teppekiFail:(x._teppekiFail&&x._teppekiFail.name===m.name)
+          ?x._teppekiFail:null});
+       });
+      });
+      if(actor)actor.kills+=x.dmgTroops;
+      if((own[0]&&own[0].remain<=0)||(enemy[0]&&enemy[0].remain<=0))routedMid=true;
+      return;
+     }
      var targets=(x._dmgTargets||[0]).slice();
      var left=x._dmgTotal,guard=0;
      /* 単体行（通常攻撃含む）は対象1名のみ。対象が既に潰走していたら
@@ -1776,7 +1913,9 @@
        潰走後は回復も行わず、兵力0の武将は回復対象にしない（復活させない）。 */
     function applyHealLine(x){
      var sd=x.side==='自軍'?sides[0]:sides[1];
-     if(routedMid){if(sd._healLines.indexOf(x)>=0)x.afterEnd=true;return;}
+     if(routedMid){
+      if(sd._healLines.indexOf(x)>=0&&x._healTotal>0)x.afterEnd=true;
+      return;}
      if(sd._healLines.indexOf(x)<0)return;
      var actor=memberOf(sd.mine,x);
      if(actor&&actor.remain<=0){if(!x.dmgTroops){x.dead=true;x.inactive=true;}return;}
@@ -2351,9 +2490,21 @@
          ドナー行の削り過ぎを同時に解消する（2026-12-27 J指摘）。 */
       var jobScale=jobDesiredSum>0
        ?Math.max(t===0?0.9:0.65,Math.min(1,carveBudget/jobDesiredSum)):0;
-      /* ドナー容量が予算に届かない分も上乗せで賄い、後半の反撃だけ
-         極小化しないよう枠は目標総量そのものにする */
-      carveBoost=jobDesiredSum;
+      /* 反撃上乗せ枠にターン総量比上限（2027-01-01監査
+         rep_taken_total_diff是正）: 上乗せは当ターン代表過程被ダメ
+         総量の60%+500まで。枠を超える分は下限スケールを割っても
+         反撃行を比例圧縮し、ログ総量が代表過程の2.5倍級へ
+         膨らむ経路を塞ぐ。ドナー容量不足分は枠内で上乗せする。 */
+      var repTurnTotal=(defLabel==='自軍'?rt.takenEnemy:rt.takenOwn)
+       .reduce(function(a,v){return a+v;},0);
+      var dealtSum=defLines.reduce(function(a,x){
+       return a+(x.effects||[]).reduce(function(b,e){
+        return b+((e.kind==='loss'&&e.side===atkLabel)?(e.delta||0):0);},0);},0);
+      var boostCap=Math.max(0,Math.min(Math.round(repTurnTotal*0.6)+500,
+       Math.round(repTurnTotal*1.9)-dealtSum));
+      carveBoost=Math.min(jobDesiredSum,boostCap);
+      if(jobDesiredSum>0)
+       jobScale=Math.min(jobScale,(carveBudget+boostCap)/jobDesiredSum);
       /* 制約付き配分（反撃）: 上乗せ分は借入台帳へ積み、後続ターンの
          配分から返済して戦闘総量を保存する（反撃水準は下げない）。 */
       /* 反撃下限の大きいジョブから切り分け、後続ジョブが予算不足で
@@ -2378,7 +2529,8 @@
         actorNormal?actorNormal._dmgTotal/(actorNormal.rengeki?1.94:1):0,normalAvg)
         *(job.pct||cdef.pct)/100*0.56)*aliveTargets.length;
        var totalCarved=carve(Math.max(
-        Math.round(job.desired*jobScale),counterFloor));
+        Math.round(job.desired*jobScale),
+        Math.round(counterFloor*Math.min(1,jobScale/(t===0?0.9:0.65)))));
        if(totalCarved<1)return;
        var perTarget=allocInt(totalCarved,aliveTargets.map(function(){return 1;}));
        /* 反撃は攻撃者の行動内（通常→突撃→予備/反撃）へ置く。
@@ -2664,10 +2816,12 @@
          （2026-12-27 共有リンク解析: 潰走後に大将・副将が行動していた） */
       if(state['自軍'][0].remain<=0||state['相手軍'][0].remain<=0){
        x.afterEnd=true;return;}
-      /* 兵力0の武将は行動しない（潰走後の通常攻撃残行の是正） */
+      /* 兵力0の武将は行動しない（潰走後の通常攻撃残行の是正）。
+         blockedByがあっても兵力0ブロックは出さない（2027-01-01監査
+         judgment_row_missing是正: 制御判定行だけ残り能動・突撃の
+         判定行が無いブロックになっていた）。 */
       var actorM=member(x.side,x.name,x.slotIdx);
       if(actorM&&actorM.remain<=0&&!x.stateEffect&&!x.eventText
-       &&!x.blockedBy
        &&!isMercenaryAt(x.side,x.name,rt2)){
        x.dead=true;x.inactive=true;x.effects=[];}
       var snapKey=x.side+'|'+x.name;
@@ -3257,7 +3411,9 @@
        +'<span class="bl-eff-delta '+targetCls+'">「<span class="bl-eff-name">鉄壁(0)</span>」効果が消失</span></div>':'');
     if(e.kind==='loss'){
      var actorCls=(x.dmgSide||x.side)==='自軍'?'bl-own':'bl-enemy';
-     if(x.what==='電光雷轟'&&!x._raimeiShown){x._raimeiShown=true;
+     if(x.what==='電光雷轟'&&!(x._raimeiShownSets||{})[e.raimeiSet||0]){
+      x._raimeiShownSets=x._raimeiShownSets||{};
+      x._raimeiShownSets[e.raimeiSet||0]=true;
       return '<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls
        +'">すでに「麻痺」状態</span></div>'
        +'<div class="bl-log-eff">'+who+'<span class="bl-eff-delta '+targetCls+'">'
@@ -4511,6 +4667,104 @@
   pendingState=pendingState.filter(function(p){
    return !(/効果が消失$/.test(p.text||'')
     &&contKeys[p.turn+'|'+p.side+'|'+p.name+'|'+(p.item||'')]);});
+  /* 制御付与の表示順最終照合（2027-01-01監査control_violation是正）:
+     同ターン複数対象付与の一部がpendingStateに残らない経路
+     （重複行の集約・浄化の項目単位削除等）で、付与行だけ表示され
+     対象がそのまま行動する表示が残っていた。付与効果行そのものを
+     正本として対象ごとに登録し直し、表示順（実効速度）で付与後に
+     行動する対象へ制御を効かせる。洞察無効化・浄化済みは除く。 */
+  (function finalControlCheck(){
+   var grants=[];
+   [[ownTurns,'自軍'],[enemyTurns,'相手軍']].forEach(function(cfg){
+    cfg[0].forEach(function(lines,t){
+     lines.forEach(function(x){
+      if(x.inactive||x.blockedBy||x.afterEnd)return;
+      (x.effects||[]).forEach(function(e){
+       if(e.kind!=='debuff'||e.negatedByInsight)return;
+       var m=String(e.text||'').match(/^(混乱|封撃|威圧|無策)付与/);
+       if(!m)return;
+       var durM=String(e.text||'').match(/(\d+)ターン/);
+       grants.push({state:m[1],side:e.side,name:e.name,grantTurn:t,
+        dur:durM?parseInt(durM[1],10):1,grantLine:x});
+      });
+     });
+    });
+   });
+   if(!grants.length)return;
+   /* 浄化済み判定: 対象への浄化行に状態名が含まれる場合 */
+   function purified(g,turn,targetLine){
+    var turns=g.side==='自軍'?ownTurns:enemyTurns;
+    for(var tt=g.grantTurn;tt<=turn;tt++){
+     var hit=(turns[tt]||[]).some(function(x){
+      if(!(x.effects||[]).some(function(e){
+       return e.side===g.side&&e.name===g.name
+        &&/浄化/.test(e.text||'')&&e.text.indexOf(g.state)>=0;}))return false;
+      /* 付与より前の浄化で後付与を消さない（鬼美濃浄化後にまつが
+         再付与した封撃が翌ターン効かなかった是正） */
+      if(tt===g.grantTurn&&!actsBeforeLine(g.grantLine,x))return false;
+      if(tt===turn&&targetLine&&x!==targetLine
+       &&!actsBeforeLine(x,targetLine))return false;
+      return true;});
+     if(hit)return true;
+    }
+    return false;
+   }
+   grants.forEach(function(g){
+    var turns=g.side==='自軍'?ownTurns:enemyTurns;
+    for(var tt=g.grantTurn;tt<8;tt++){
+     var sameTurn=tt===g.grantTurn;
+     /* 持続: 同ターンに効いた分は1回分として数える */
+     var consumed=sameTurn?0:null;
+     (turns[tt]||[]).forEach(function(x){
+      if(x.name!==g.name||x.stateEffect||x.extraLine)return;
+      if(sameTurn&&!actsBeforeLine(g.grantLine,x))return;
+      if(!sameTurn){
+       var firstLine=(turns[g.grantTurn]||[]).filter(function(y){
+        return y.name===g.name&&!y.stateEffect&&!y.extraLine;})[0];
+       var usedSame=firstLine&&actsBeforeLine(g.grantLine,firstLine)?1:0;
+       if(tt>g.grantTurn+g.dur-usedSame)return;
+      }
+      if(purified(g,tt,x))return;
+      var type=tacType(x.cls);
+      if(g.state==='混乱'){
+       if(x.what==='通常攻撃'&&!x.blockedBy)x.diverted=true;
+      }else if(g.state==='封撃'){
+       if(x.what==='通常攻撃'&&!x.blockedBy){
+        x.inactive=true;x.blockedBy='封撃';
+        x.blockedSrc={state:'封撃',tactic:g.grantLine.what,
+         grantor:g.grantLine.name,grantSide:g.grantLine.side};}
+      }else if(g.state==='無策'){
+       if(/能動/.test(type)&&!x.blockedBy){
+        x.inactive=true;x.blockedBy='無策';
+        x.blockedSrc={state:'無策',tactic:g.grantLine.what,
+         grantor:g.grantLine.name,grantSide:g.grantLine.side};}
+      }else if(g.state==='威圧'){
+       if((/能動|突撃/.test(type)||x.what==='通常攻撃')&&!x.blockedBy){
+        x.inactive=true;x.blockedBy='威圧';
+        x.blockedSrc={state:'威圧',tactic:g.grantLine.what,
+         grantor:g.grantLine.name,grantSide:g.grantLine.side};}
+      }
+     });
+     if(tt>=g.grantTurn+g.dur)break;
+    }
+   });
+  })();
+  /* 電光雷轟ダブル雷鳴の配分表示（2027-01-01）: 麻痺中敵が2名以上
+     いるターンの電光雷轟行へ雷鳴2セット表示を付ける。麻痺状態は
+     pendingState（付与ターン分noStateRow＋継続分）から対象ごとに数える。 */
+  [[ownTurns,'自軍','相手軍'],[enemyTurns,'相手軍','自軍']].forEach(function(cfg){
+   cfg[0].forEach(function(lines,t){
+    lines.forEach(function(x){
+     if(x.what!=='電光雷轟'||x.inactive||x.blockedBy)return;
+     var names={};
+     pendingState.forEach(function(p){
+      if(p.state==='麻痺'&&p.side===cfg[2]&&p.turn===t
+       &&p.grantLine!==x
+       &&!(p.grantLine&&p.grantLine.blockedBy))names[p.name]=true;});
+     if(Object.keys(names).length>=2)x._raimeiSets=2;
+    });
+   });
+  });
   /* 次ターン効果行を対象武将のターンへ注入。同一武将・同一ターンの
      継続効果は1行へ集約し、羅列で読みづらくならないようにする。 */
   var stateGroups={},stateOrder=[];

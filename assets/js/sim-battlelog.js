@@ -5053,8 +5053,13 @@
     +'<div class="bl-remain-row bl-remain-own"><span class="bl-army-chip bl-chip-own">自軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(ownRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-taken"><i style="width:'+(100*ownRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*ownRemain/teamStart).toFixed(0)+'%</span></div>'
     +(data.enemy?'<div class="bl-remain-row bl-remain-enemy"><span class="bl-army-chip bl-chip-enemy">相手軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(enemyRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-enemy-bar"><i style="width:'+(100*enemyRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*enemyRemain/teamStart).toFixed(0)+'%</span></div>':'')
     +'<div class="bl-note">Lv50・開始兵力1人10,000想定'+(d.trials?'・'+fmt(d.trials)+'回試行':'')+'。同兵力想定の相対比較です。実戦の勝率ではありません。詳細は判定詳細へ。</div>'
-    +(d.meta?'<div class="bl-note">計算モデル '+d.meta.engine+' '+d.meta.calcVersion+'・'+fmt(d.meta.trials)+'回試行・乱数は'+d.meta.seedBasis+'。未計算・省略: '+d.meta.unmodeled.join('／')+'</div>':'')
-    +(d.tacticStats&&d.tacticStats.length?'<div class="bl-note">代表1戦の戦法別集計（上位）: '+d.tacticStats.slice(0,6).map(function(x){return x.tactic+' 発動'+x.fires+'回・兵損'+fmt(x.damage)+'・回復'+fmt(x.heal);}).join('／')+'</div>':'')
+    +(d.meta?'<div class="bl-note">計算モデル '+esc(d.meta.engine)+' '+esc(d.meta.calcVersion)+'・'+fmt(d.meta.trials)+'回試行・乱数は'+esc(d.meta.seedBasis)+'。</div>':'')
+    +(d.coverage?'<details class="bl-coverage"><summary>この編成で計算に含まれていない・一部省略している効果（'+d.coverage.omitted.length+'件）</summary>'
+      +(d.coverage.omitted.length?'<ul>'+d.coverage.omitted.map(function(r){return '<li>'+(r.side==='own'?'自軍':'相手軍')+' '+esc(r.holder)+'「'+esc(r.name)+'」'+(r.kind==='trait'?'（特性）':'')+'：'+(r.status==='unmodeled'?'未計算':'一部省略')+'</li>';}).join('')+'</ul>':'<div class="bl-note">ありません</div>')
+      +'<div class="bl-note">装備特技・主義は個数換算、兵力差・士気・地形・施設の個別差は含みません。</div></details>':'')
+    +(d.tacticStats&&d.tacticStats.length?'<details class="bl-coverage"><summary>代表1戦の戦法別集計（装備中の全戦法'+d.tacticStats.length+'件）</summary><div class="bl-ts-scroll"><table class="bl-ts"><thead><tr><th>軍</th><th>武将</th><th>戦法</th><th>発動</th><th>兵損</th><th>回復</th></tr></thead><tbody>'
+      +d.tacticStats.map(function(x){var v=function(n){return n==null?'—':fmt(n);};return '<tr><td>'+(x.side==='own'?'自軍':'相手軍')+'</td><td>'+esc(x.holder)+'</td><td>'+esc(x.tactic)+'</td><td>'+v(x.fires)+'</td><td>'+v(x.damage)+'</td><td>'+v(x.heal)+'</td></tr>';}).join('')
+      +'</tbody></table></div><div class="bl-note">「—」は計算に含まれていない戦法です。</div></details>':'')
     +'<div class="bl-note">実戦戦報と違う点があれば、編成と結果を添えてお知らせください。照合して計算へ反映します。</div></div>';
   }else{
    banner.innerHTML='<div class="bl-banner"><div class="bl-total">総合評価 '+Number(out.total).toFixed(2)+'</div>'

@@ -3536,7 +3536,7 @@
     mahiFailHtml='<div class="bl-log-row"><span class="bl-prep-label">準備期間</span>'
      +'<span class="bl-log-act bl-act-off">確率により不発</span></div>'
      +'<div class="bl-log-eff"><span class="bl-eff-who '+mfCls+'">['+esc(name)+']</span>'
-     +'<span class="bl-eff-delta '+(mfCls==='bl-own'?'bl-enemy':'bl-own')+'">['
+     +'<span class="bl-eff-delta '+(mfCls==='bl-own'?'bl-enemy':'bl-own')+'">は['
      +esc(x._mahiFail.grantor)+']の「'+esc(x._mahiFail.tactic)
      +'」の「麻痺」効果が確率により不発</span></div>';}
    return mahiFailHtml+'<div class="bl-log-row"'+(x.actorName?' data-actor="'+esc(x.actorName)+'" data-actor-side="'+esc(x.dmgSide||x.side||'')+'"':'')+'>'+(x.prepEffect?'<span class="bl-prep-label">準備期間</span>':'')

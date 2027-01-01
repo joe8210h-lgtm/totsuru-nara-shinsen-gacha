@@ -575,10 +575,14 @@ function simCloseSuggest(i){
  box.hidden=true;box.innerHTML='';input.setAttribute('aria-expanded','false');
  simSearchState[i].current=[];simSearchState[i].active=-1;
 }
-function simSyncBushoInputs(){
+function simSyncBushoInputs(force){
  slotEls().forEach(function(el,i){
   var input=el.querySelector('.sim-busho-input'),clear=el.querySelector('.sim-busho-clear');
-  if(!input||document.activeElement===input)return;
+  /* 明示読み込み（テンプレ・保存・共有・自動保存）ではフォーカス中でも
+     武将名を必ず同期する。入力中の保護は通常renderだけに限る
+     （2027-01-01: 武将欄フォーカス中にテンプレを読むと戦法だけ
+     セットされ武将が空欄のままになる不具合の是正） */
+  if(!input||(!force&&document.activeElement===input))return;
   var name=el.querySelector('.sim-busho').value;
   input.value=simBushoDisplay(name);
   simSearchState[i].lastSelected=input.value;
@@ -770,12 +774,12 @@ function simUpdateTacReq(i,n){
  t.req.textContent=req+'専用'+(mismatch?'（現在：'+hei+'・発動しません）':'');
  t.req.classList.toggle('is-mismatch',mismatch);
 }
-function simSyncTacInputs(){
+function simSyncTacInputs(force){
  slotEls().forEach(function(el,i){
   [1,2].forEach(function(n){
    var t=simTacEls(i,n);if(!t)return;
    simUpdateTacReq(i,n);
-   if(document.activeElement===t.input)return;
+   if(!force&&document.activeElement===t.input)return;
    t.input.value=t.sel.value||'';
    simTacState[i][n-1].lastSelected=t.input.value;
    t.clear.hidden=!t.input.value;
@@ -1058,6 +1062,8 @@ el.querySelector('.sim-hi3').value=heiItem(s.hi&&s.hi[2]);
 var aptEl=el.querySelector('.sim-apt');if(aptEl)aptEl.value=s.apt||'';
 });
 applySeason();
+/* 明示読み込みは表示欄まで強制同期してから描画する（フォーカス中でも武将・戦法が空欄に残らない） */
+simSyncBushoInputs(true);simSyncTacInputs(true);
 render();
 }
 

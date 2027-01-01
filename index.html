@@ -146,6 +146,9 @@ document.documentElement.setAttribute('data-view',v);})();
 .sim-update-story{display:none}
 html[data-view="simulator"] .sim-update-story{display:block;box-sizing:border-box;max-width:860px;margin:12px auto 14px;padding:18px 26px;border:1px solid rgba(217,164,65,.55);border-radius:12px;background:linear-gradient(180deg,rgba(16,36,72,.96),rgba(7,20,46,.98));color:#eaf1ff}
 .sim-update-story h2{margin:0 0 6px;font-size:19px;color:#f3d98b}
+.sim-update-story .sus-body{white-space:pre-line}
+.sim-update-story .sus-progress .sus-body{font-size:15px;line-height:1.8;color:#dff5e8}
+@media(max-width:760px){.sim-update-story .sus-progress .sus-body{font-size:12px}}
 .sim-update-story .sus-lead{margin:0 0 10px;font-size:15px;line-height:1.8;color:#c9d6ee}
 .sim-update-story ol{margin:0;padding:0;list-style:none}
 .sim-update-story li{display:flex;gap:14px;padding:9px 0;border-top:1px solid rgba(150,180,230,.18);font-size:15px;line-height:1.8}
@@ -156,6 +159,8 @@ html[data-view="simulator"] .sim-update-story{display:block;box-sizing:border-bo
 .sim-update-story .sus-progress{margin-top:8px;padding:8px 10px;border:1px solid rgba(120,200,160,.35);border-radius:8px;background:rgba(20,60,50,.35)}
 .sim-update-story .sus-progress h3{margin:0 0 4px;font-size:15px;color:#b8ffd2 !important}
 .sim-update-story .sus-progress li{display:block;padding:4px 0;border-top:none;font-size:15px;line-height:1.8;color:#dff5e8}
+.sim-update-story .sus-count{margin:10px 0 0;font-size:15px;line-height:1.8;color:#f3d98b;font-weight:700}
+@media(max-width:760px){.sim-update-story .sus-count{font-size:12px}}
 .sim-update-story .sus-toggle{display:block;width:100%;margin-top:10px;padding:9px 12px;border:1px solid rgba(217,164,65,.6);border-radius:8px;background:rgba(217,164,65,.14);color:#f3d98b;font-size:15px;font-weight:800;cursor:pointer;text-align:center}
 .sim-update-story .sus-toggle:hover{background:rgba(217,164,65,.24)}
 .sim-update-story .sus-history{margin-top:6px}
@@ -163,23 +168,46 @@ html[data-view="simulator"] .sim-update-story{display:block;box-sizing:border-bo
 </style>
 <section class="sim-update-story" aria-labelledby="sim-update-story-title">
 <h2 id="sim-update-story-title">更新内容 ― 実ゲームに寄せるための試行錯誤</h2>
-<ul class="sus-latest"><li><time datetime="2027-01-01">1月1日</time><span><b>全編成の総当たりで検証を反復。</b>編成まとめの全部隊同士を対戦させ、ログの文型・順序・対象を点検しては直す、を繰り返しています。まだ検証中の部分は、確定したものと分けて扱います。</span></li></ul>
-<div class="sus-progress"><h3>進行中</h3><ul>
-<li>・実戦の戦報を集めて、シミュレーターの勝率・残兵が実戦とどれだけ合っているか検証中です。集まり次第、結果を計算式へ反映します。</li>
-<li>・属性値で効果量が伸びる戦法は、実ゲームの表示値が確認できたものから順に計算へ反映中です。</li>
-<li>・装備特技と主義の入力拡充を準備中です。</li>
-</ul></div>
+<ul class="sus-latest"><li><time datetime="2027-01-01">1月1日</time><span class="sus-body">今日も編成まとめの全部隊を互いにぶつけ合う総当たりを検証しています。
+
+ログの文型・順序 ・対象など、ひとつでも実ゲームと食い違えば原因を追って直す、
+正直かなり地味な作業ですがここをサボるとシミュ全体が信用できなくなるので続けています。
+
+確かめ切れていない部分は確定したものとは分けて扱い、複数の仮説を立てて検証を繰り返す作業です。</span></li></ul>
+<div class="sus-progress"><h3>進行中</h3><div class="sus-body">・実戦の戦報を収集し、勝率や残兵が実戦とどれだけ合っているかを検証しています。
+　検証モデルを複数走らせて規定数値になり次第計算式へ反映していきます。
+・属性値で効果量が伸びる戦法は実ゲームの計算式になるよう構成中。推定基準値はできたので
+　実ゲームのデータと比較して判別中です。
+・装備特技と主義の入力拡充も準備を進めています。</div></div>
+<p class="sus-count sus-body">現在までに解析してきた実戦の戦報は累計3,802件。
+今回収集が終わって判定に入った300件を足すと蓄積は4,102件になります。</p>
 <button type="button" class="sus-toggle" aria-expanded="false" aria-controls="sus-history">これまでの試行錯誤を見る ▼</button>
 <div class="sus-history" id="sus-history" hidden>
-<p class="sus-lead">ここ2日、仮説を立てては実ゲームの表示や戦報と照らし、合わないものは捨て、合うものだけを採用してきました。その歩みをまとめます。</p>
+<p class="sus-lead sus-body">この2日は仮説を立てては実ゲームの表示や戦報と照らし合わせる繰り返しでした。
+合わないものは捨てる、合うものだけを残す、結局はこの積み重ねしかありません。</p>
 <ol>
-<li><time datetime="2026-12-31">12月31日</time><span><b>属性値で伸びる効果量を検証。</b>「表記のまま」では実測と合わない場面があり、属性値に応じて効果が伸びる形を複数の実測サンプルと比べ、最も合う形を採用しました。</span></li>
-<li><time datetime="2026-12-31">12月31日</time><span><b>電光雷轟の二重発動を再現。</b>対象ごとに判定されるため雷鳴が2回続くことがある、という実ゲームの挙動を確認し、判定の漏れがないよう直しました。</span></li>
-<li><time datetime="2026-12-31">12月31日</time><span><b>制御の表示を実ゲーム形式へ統一。</b>麻痺・無策などの「何が原因で動けないか」が分かる2行表示に揃え、同じ効果を持つ戦法すべてへ広げました。</span></li>
-<li><time datetime="2027-01-01">1月1日</time><span><b>軍学の能力を接続。</b>斉射・守禦・破軍が、実ゲームと同じタイミングで働くようになりました。</span></li>
-<li><time datetime="2027-01-01">1月1日</time><span><b>勝率と戦闘ログを同じ判定過程から生成。</b>これまでは別々に作っていたため数値とログが食い違うことがありました。1,000回試行の分布も代表ログも、同じ戦いの判定から出す形へ切り替えました。</span></li>
-<li><time datetime="2027-01-01">1月1日</time><span><b>封撃・剣圧の表示を統一。</b>通常攻撃が止まる場面の出方を実ゲームのログに合わせ、同じ効果の戦法へ応用しました。</span></li>
+<li><time datetime="2026-12-31">12月31日</time><span class="sus-body">属性値で伸びる効果量を検証しました。
+表記のままや固定値ではどうしても実測と合わない場面が出てきます。
+そこで属性値に応じて効果が伸びる形を複数の実測サンプルと比べました。
+いちばん合う形を採用しています。</span></li>
+<li><time datetime="2026-12-31">12月31日</time><span class="sus-body">電光雷轟の二重発動も再現できるようにしました。
+対象ごとに判定されるため雷鳴が2回続く事があり、戦法テキストに反した実ゲームで起きている挙動
+のひとつです。他の戦法全般の判定に漏れがないよう直しています。</span></li>
+<li><time datetime="2026-12-31">12月31日</time><span class="sus-body">制御の表示は実ゲームの形式へ揃えました。
+麻痺や無策などの制御で動けないとき「何が原因か」が分かる2行表示です。
+同じ効果を持つ戦法すべてへ広げています。</span></li>
+<li><time datetime="2027-01-01">1月1日</time><span class="sus-body">軍学の能力を接続しました。
+斉射 守禦 破軍など、実ゲームと同じタイミングで働くようになっています。</span></li>
+<li><time datetime="2027-01-01">1月1日</time><span class="sus-body">勝率と戦闘ログは同じ判定過程から出す形へ切り替えました。
+以前は別々に作っていたため二重構造化してしまい数値とログが食い違うことがありました。
+1,000回試行の分布も代表ログも。
+同じ戦いの判定から生まれる形です。</span></li>
+<li><time datetime="2027-01-01">1月1日</time><span class="sus-body">封撃と剣圧の表示も統一しました。
+通常攻撃が止まる場面の出方を実ゲームのログに合わせています。
+同じ効果の戦法へも応用済みです。</span></li>
 </ol>
+<p class="sus-lead sus-body">まだまだ直したいところは山ほどありますが少しずつ実ゲームに近づけていきます。
+使ってみて気になる点があれば教えてもらえると助かります！(´・ω・｀)ノ</p>
 </div>
 </section>
 <script>(function(){var b=document.querySelector('.sim-update-story .sus-toggle'),h=document.getElementById('sus-history');if(!b||!h)return;b.addEventListener('click',function(){var open=h.hidden;h.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');b.textContent=open?'閉じる ▲':'これまでの試行錯誤を見る ▼';});})();</script>
@@ -621,7 +649,7 @@ window.__shinsenSenpoData=function(){if(!window.__shinsenSenpoPromise){window.__
 <script id="sim-lazy-loader-20261218">
 /* シミュレーター一式は表示時（#simulator・共有URL）に並行読み込み（実行順は保証）。トップ初期表示を軽くする */
 (function(){
-var files=['assets/js/busho-data.js?v=202612222330','assets/js/simulator-core.js?v=b4ba02a8','assets/js/sim-perwarlord.js?v=7c54dd98','assets/js/sim-battlelog.js?v=f8562046','assets/js/sim-next.js?v=202612291200','assets/js/sim-enhance.js?v=2','assets/js/growth.js?v=8','assets/js/upgrade.js?v=202612201910'];
+var files=['assets/js/busho-data.js?v=202612222330','assets/js/simulator-core.js?v=70ef494a','assets/js/sim-perwarlord.js?v=7c54dd98','assets/js/sim-battlelog.js?v=f8562046','assets/js/sim-next.js?v=202612291200','assets/js/sim-enhance.js?v=2','assets/js/growth.js?v=8','assets/js/upgrade.js?v=202612201910'];
 var started=false;
 function load(){
  if(started)return;started=true;

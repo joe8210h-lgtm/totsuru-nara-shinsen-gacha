@@ -124,3 +124,15 @@ tr.bl-res-enemy .bl-res-nameline .bl-enemy{color:#fca5a5;-webkit-text-fill-color
 .bl-ts th,.bl-ts td{padding:4px 8px;border-bottom:1px solid rgba(212,175,55,.2);text-align:right}
 .bl-ts th:nth-child(-n+3),.bl-ts td:nth-child(-n+3){text-align:left}
 @media(max-width:640px){.bl-coverage{font-size:12px;padding:8px 10px}.bl-ts{min-width:380px;font-size:12px}}
+
+/* 最適解カード統一（2027-01-02）: 更新内容欄と同じカード構成 */
+.bl-heal-eff{box-sizing:border-box;max-width:640px;margin:10px auto 0;padding:12px 14px;border:1px solid rgba(120,200,160,.4);border-radius:12px;background:rgba(20,60,50,.38);text-align:left}
+.bl-heal-eff-title{display:inline-block;margin:0 0 8px;padding:3px 12px;border:1px solid rgba(120,220,170,.6);border-radius:999px;background:rgba(40,140,100,.28);color:#b8ffd2;font-size:12.5px;font-weight:800}
+.bl-heal-eff-row{display:block;font-size:13.5px;line-height:1.8;color:#eef3ff}
+.bl-heal-eff-row b{color:#fff}
+.bl-heal-eff-note{display:block;margin-top:4px;padding-left:1em;font-size:12px;line-height:1.7;color:#cfe8da}
+.bl-report-cta{box-sizing:border-box;max-width:640px;margin:10px auto 0;padding:12px 14px;border:1px solid rgba(150,180,230,.28);border-radius:12px;background:rgba(255,255,255,.06);text-align:left}
+.bl-report-cta strong{display:block;color:#fff;font-weight:800;font-size:14px;line-height:1.7}
+.bl-report-cta span{display:block;padding-left:1em;font-size:12.5px;line-height:1.7;color:#c9d6ee}
+.bl-report-cta a{display:inline-block;margin:8px 0 0 1em;padding:6px 16px;border:1px solid rgba(217,164,65,.65);border-radius:999px;background:rgba(217,164,65,.16);color:#f3d98b;font-size:13px;font-weight:800;text-decoration:none}
+@media(max-width:640px){.bl-heal-eff,.bl-report-cta{padding:10px 12px}.bl-heal-eff-row{font-size:12.5px}}

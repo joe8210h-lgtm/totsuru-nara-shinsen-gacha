@@ -5053,14 +5053,17 @@
     +'<div class="bl-remain-row bl-remain-own"><span class="bl-army-chip bl-chip-own">自軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(ownRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-taken"><i style="width:'+(100*ownRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*ownRemain/teamStart).toFixed(0)+'%</span></div>'
     +(data.enemy?'<div class="bl-remain-row bl-remain-enemy"><span class="bl-army-chip bl-chip-enemy">相手軍</span><span class="bl-remain-num">残兵（平均） <b>'+fmt(enemyRemain)+'</b>／'+fmt(teamStart)+'</span><div class="bl-bar bl-enemy-bar"><i style="width:'+(100*enemyRemain/teamStart).toFixed(1)+'%"></i></div><span class="bl-remain-pct">'+(100*enemyRemain/teamStart).toFixed(0)+'%</span></div>':'')
     +'<div class="bl-note">Lv50・開始兵力1人10,000想定'+(d.trials?'・'+fmt(d.trials)+'回試行':'')+'。同兵力想定の相対比較です。実戦の勝率ではありません。詳細は判定詳細へ。</div>'
-    +(d.meta?'<div class="bl-note">計算モデル '+esc(d.meta.engine)+' '+esc(d.meta.calcVersion)+'・'+fmt(d.meta.trials)+'回試行・乱数は'+esc(d.meta.seedBasis)+'。</div>':'')
+    +(d.meta?'<div class="bl-note">計算モデル '+esc(d.meta.engine)+' '+esc(d.meta.calcVersion)+'・'+fmt(d.meta.trials)+'回試行・乱数は'+esc(d.meta.seedBasis)+'で、戦法だけを替えた比較では同じ乱数列を使います。</div>':'')
     +(d.coverage?'<details class="bl-coverage"><summary>この編成で計算に含まれていない・一部省略している効果（'+d.coverage.omitted.length+'件）</summary>'
       +(d.coverage.omitted.length?'<ul>'+d.coverage.omitted.map(function(r){return '<li>'+(r.side==='own'?'自軍':'相手軍')+' '+esc(r.holder)+'「'+esc(r.name)+'」'+(r.kind==='trait'?'（特性）':'')+'：'+(r.status==='unmodeled'?'未計算':'一部省略')+'</li>';}).join('')+'</ul>':'<div class="bl-note">ありません</div>')
       +'<div class="bl-note">装備特技・主義は個数換算、兵力差・士気・地形・施設の個別差は含みません。</div></details>':'')
-    +(d.tacticStats&&d.tacticStats.length?'<details class="bl-coverage"><summary>代表1戦の戦法別集計（装備中の全戦法'+d.tacticStats.length+'件）</summary><div class="bl-ts-scroll"><table class="bl-ts"><thead><tr><th>軍</th><th>武将</th><th>戦法</th><th>発動</th><th>兵損</th><th>回復</th></tr></thead><tbody>'
+    +(d.healEfficiency?'<div class="bl-heal-eff"><span class="bl-heal-eff-title">回復効率（全試行平均）</span>'
+      +[['自軍',d.healEfficiency.own],['相手軍',d.healEfficiency.enemy]].map(function(x){var h=x[1]||{};return '<span class="bl-heal-eff-row"><b>'+x[0]+'</b> 理論回復 '+fmt(h.theoretical||0)+'／実効回復 '+fmt(h.effective||0)+'／効率 '+(h.efficiency==null?'—':Number(h.efficiency).toFixed(2))+'</span>';}).join('')
+      +'<span class="bl-heal-eff-note">理論回復は負傷兵数で頭打ちになる前の回復量、実効回復は実際に兵力が戻った量です。</span></div>':'')
+    +(d.tacticStats&&d.tacticStats.length?'<details class="bl-coverage"><summary>戦法別集計（'+esc(d.tacticStatsBasis||'全試行平均')+'・装備中の全戦法'+d.tacticStats.length+'件）</summary><div class="bl-ts-scroll"><table class="bl-ts"><thead><tr><th>軍</th><th>武将</th><th>戦法</th><th>発動</th><th>兵損</th><th>回復</th></tr></thead><tbody>'
       +d.tacticStats.map(function(x){var v=function(n){return n==null?'—':fmt(n);};return '<tr><td>'+(x.side==='own'?'自軍':'相手軍')+'</td><td>'+esc(x.holder)+'</td><td>'+esc(x.tactic)+'</td><td>'+v(x.fires)+'</td><td>'+v(x.damage)+'</td><td>'+v(x.heal)+'</td></tr>';}).join('')
       +'</tbody></table></div><div class="bl-note">「—」は計算に含まれていない戦法です。</div></details>':'')
-    +'<div class="bl-note">実戦戦報と違う点があれば、編成と結果を添えてお知らせください。照合して計算へ反映します。</div></div>';
+    +'<div class="bl-report-cta"><strong>・実戦戦報の提供・照合</strong><span>実戦戦報と違う点があれば、編成と結果を添えて戦報窓口からお知らせください。照合して計算へ反映します。</span><a href="battle-report.html">戦報窓口へ</a></div></div>';
   }else{
    banner.innerHTML='<div class="bl-banner"><div class="bl-total">総合評価 '+Number(out.total).toFixed(2)+'</div>'
     +'<div class="bl-totev">総期待値 '+fmt(totEv)+'pt</div>'

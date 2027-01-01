@@ -144,66 +144,88 @@ document.documentElement.setAttribute('data-view',v);})();
 <p class="fresh-line"><span class="fresh-date">最終更新 2027-01-01</span><span class="fresh-sep">｜</span><span class="fresh-seg">四国定功対応・新武将収録済み</span></p>
 </header><style id="sim-update-story-style">
 .sim-update-story{display:none}
-html[data-view="simulator"] .sim-update-story{display:block;box-sizing:border-box;max-width:860px;margin:12px auto 14px;padding:18px 26px;border:1px solid rgba(217,164,65,.55);border-radius:12px;background:linear-gradient(180deg,rgba(16,36,72,.96),rgba(7,20,46,.98));color:#eaf1ff}
-.sim-update-story h2{margin:0 0 6px;font-size:19px;color:#f3d98b}
-.sim-update-story .sus-body{white-space:pre-line}
-.sim-update-story .sus-progress .sus-body{font-size:15px;line-height:1.8;color:#dff5e8}
-@media(max-width:760px){.sim-update-story .sus-progress .sus-body{font-size:12px}}
-.sim-update-story .sus-lead{margin:0 0 10px;font-size:15px;line-height:1.8;color:#c9d6ee}
-.sim-update-story ol{margin:0;padding:0;list-style:none}
-.sim-update-story li{display:flex;gap:14px;padding:9px 0;border-top:1px solid rgba(150,180,230,.18);font-size:15px;line-height:1.8}
-.sim-update-story time{flex:0 0 92px;color:#f3d98b;font-weight:800;white-space:nowrap}
-.sim-update-story b{color:#fff}
-@media(max-width:760px){html[data-view="simulator"] .sim-update-story{margin:8px 8px 10px;padding:10px 12px}.sim-update-story li{gap:7px;font-size:12px}.sim-update-story time{flex-basis:62px}}
-.sim-update-story ul{margin:0;padding:0;list-style:none}
-.sim-update-story .sus-progress{margin-top:8px;padding:8px 10px;border:1px solid rgba(120,200,160,.35);border-radius:8px;background:rgba(20,60,50,.35)}
-.sim-update-story .sus-progress h3{margin:0 0 4px;font-size:15px;color:#b8ffd2 !important}
-.sim-update-story .sus-progress li{display:block;padding:4px 0;border-top:none;font-size:15px;line-height:1.8;color:#dff5e8}
-.sim-update-story .sus-count{margin:10px 0 0;font-size:15px;line-height:1.8;color:#f3d98b;font-weight:700}
-@media(max-width:760px){.sim-update-story .sus-count{font-size:12px}}
-.sim-update-story .sus-toggle{display:block;width:100%;margin-top:10px;padding:9px 12px;border:1px solid rgba(217,164,65,.6);border-radius:8px;background:rgba(217,164,65,.14);color:#f3d98b;font-size:15px;font-weight:800;cursor:pointer;text-align:center}
+html[data-view="simulator"] .sim-update-story{display:block;box-sizing:border-box;max-width:860px;margin:12px auto 14px;padding:18px 22px;border:1px solid rgba(217,164,65,.55);border-radius:14px;background:linear-gradient(180deg,rgba(16,36,72,.96),rgba(7,20,46,.98));color:#eaf1ff}
+.sim-update-story h2{margin:0 0 14px;padding-left:12px;border-left:4px solid #d9a441;font-size:19px;line-height:1.45;color:#f3d98b}
+.sim-update-story .sus-card{box-sizing:border-box;margin:0 0 12px;padding:14px 16px;border:1px solid rgba(150,180,230,.28);border-radius:12px;background:rgba(255,255,255,.06)}
+.sim-update-story .sus-badge{display:inline-block;margin:0 0 10px;padding:3px 12px;border:1px solid rgba(217,164,65,.65);border-radius:999px;background:rgba(217,164,65,.16);color:#f3d98b;font-size:13px;font-weight:800;line-height:1.6}
+.sim-update-story .sus-card p{margin:0 0 10px;font-size:15px;line-height:1.85;color:#eef3ff}
+.sim-update-story .sus-card p:last-child{margin-bottom:0}
+.sim-update-story .sus-progress{border-color:rgba(120,200,160,.4);background:rgba(20,60,50,.38)}
+.sim-update-story .sus-progress .sus-badge{border-color:rgba(120,220,170,.6);background:rgba(40,140,100,.28);color:#b8ffd2}
+.sim-update-story .sus-progress ul{margin:0;padding:0;list-style:none}
+.sim-update-story .sus-progress li{display:block;margin:0 0 10px;padding:0;border:none;font-size:15px;line-height:1.7}
+.sim-update-story .sus-progress li:last-child{margin-bottom:0}
+.sim-update-story .sus-progress strong{display:block;color:#fff;font-weight:800}
+.sim-update-story .sus-progress .sus-desc{display:block;padding-left:1em;font-size:13.5px;color:#cfe8da}
+.sim-update-story .sus-outlook h3{margin:0 0 8px;font-size:15px;color:#fff !important}
+.sim-update-story .sus-count{margin:2px 2px 0;font-size:13.5px;line-height:1.8;color:#f3d98b;font-weight:700;white-space:pre-line}
+.sim-update-story .sus-toggle{display:block;width:100%;margin-top:12px;padding:9px 12px;border:1px solid rgba(217,164,65,.6);border-radius:8px;background:rgba(217,164,65,.14);color:#f3d98b;font-size:15px;font-weight:800;cursor:pointer;text-align:center}
 .sim-update-story .sus-toggle:hover{background:rgba(217,164,65,.24)}
-.sim-update-story .sus-history{margin-top:6px}
-@media(max-width:760px){.sim-update-story h2{font-size:14.5px}.sim-update-story .sus-progress li{font-size:12px}.sim-update-story .sus-toggle{font-size:12.5px;padding:10px 8px}}
+.sim-update-story .sus-history{margin-top:12px}
+.sim-update-story .sus-lead{margin:0 0 12px;font-size:15px;line-height:1.85;color:#c9d6ee;white-space:pre-line}
+.sim-update-story .sus-history ol{margin:0;padding:0;list-style:none}
+.sim-update-story .sus-history li{display:block;margin:0 0 12px;padding:14px 16px;border:1px solid rgba(150,180,230,.28);border-radius:12px;background:rgba(255,255,255,.06);font-size:15px;line-height:1.85}
+.sim-update-story .sus-history .sus-body{display:block;white-space:pre-line}
+@media(max-width:760px){
+html[data-view="simulator"] .sim-update-story{margin:8px 8px 10px;padding:14px 12px}
+.sim-update-story h2{font-size:16px;margin-bottom:12px}
+.sim-update-story .sus-card{padding:12px 14px;margin-bottom:10px}
+.sim-update-story .sus-badge{font-size:12px}
+.sim-update-story .sus-card p{font-size:13.5px;line-height:1.8}
+.sim-update-story .sus-progress li{font-size:13.5px}
+.sim-update-story .sus-progress .sus-desc{font-size:12.5px}
+.sim-update-story .sus-outlook h3{font-size:14px}
+.sim-update-story .sus-count{font-size:12px}
+.sim-update-story .sus-toggle{font-size:12.5px;padding:10px 8px}
+.sim-update-story .sus-lead{font-size:13.5px}
+.sim-update-story .sus-history li{padding:12px 14px;font-size:13.5px}
+}
 </style>
 <section class="sim-update-story" aria-labelledby="sim-update-story-title">
 <h2 id="sim-update-story-title">更新内容 ― 実ゲームに寄せるための試行錯誤</h2>
-<ul class="sus-latest"><li><time datetime="2027-01-01">1月1日</time><span class="sus-body">今日も編成まとめの全部隊を互いにぶつけ合う総当たりを検証しています。
-
-ログの文型・順序 ・対象など、ひとつでも実ゲームと食い違えば原因を追って直す、
-正直かなり地味な作業ですがここをサボるとシミュ全体が信用できなくなるので続けています。
-
-確かめ切れていない部分は確定したものとは分けて扱い、複数の仮説を立てて検証を繰り返す作業です。</span></li></ul>
-<div class="sus-progress"><h3>進行中</h3><div class="sus-body">・実戦の戦報を収集し、勝率や残兵が実戦とどれだけ合っているかを検証しています。
-　検証モデルを複数走らせて規定数値になり次第計算式へ反映していきます。
-・属性値で効果量が伸びる戦法は実ゲームの計算式になるよう構成中。推定基準値はできたので
-　実ゲームのデータと比較して判別中です。
-・装備特技と主義の入力拡充も準備を進めています。</div><div class="sus-body" style="margin-top:8px">まだまだ直したいところは山ほどありますが少しずつ実ゲームに近づけていきます。
-使ってみて気になる点があれば教えてもらえると助かります！(´・ω・｀)ノ</div></div>
-<p class="sus-count sus-body">現在までに解析してきた実戦の戦報は累計3,802件。
+<article class="sus-card sus-latest-card">
+<time class="sus-badge" datetime="2027-01-01">📅 1月1日</time>
+<p>今日も編成まとめの全部隊を互いにぶつけ合う総当たり検証を実施しています。</p>
+<p>ログの文型・順序・対象など、ひとつでも実ゲームと食い違えば原因を追って直し、地味な作業ですが、ここをサボるとシミュ全体が信用できなくなるため継続しています。</p>
+<p>確かめ切れていない部分は確定したものとは明確に分けて扱い、複数の仮説を立てて検証を繰り返す作業です。</p>
+</article>
+<div class="sus-card sus-progress">
+<span class="sus-badge">✓ 進行中</span>
+<ul>
+<li><strong>・実戦の戦報を収集し、勝率や残兵の実戦整合性を検証</strong><span class="sus-desc">検証モデルを複数走らせ、規定数値になり次第計算式へ反映</span></li>
+<li><strong>・属性値で効果量が伸びる戦法の実ゲーム計算式構成</strong><span class="sus-desc">推定基準値をもとに、実ゲームデータとの比較・判別中</span></li>
+<li><strong>・装備特技・主義の入力拡充</strong><span class="sus-desc">入力機能の追加に向けて準備進行中</span></li>
+</ul>
+</div>
+<div class="sus-card sus-outlook">
+<h3>💬 今後の展望・お知らせ</h3>
+<p>まだまだ直したいところは山ほどありますが、少しずつ実ゲームに近づけていきます。</p>
+<p>使ってみて気になる点があれば教えてもらえると助かります！</p>
+</div>
+<p class="sus-count">現在までに解析してきた実戦の戦報は累計3,802件。
 今回収集が終わって判定に入った300件を足すと蓄積は4,102件になります。</p>
 <button type="button" class="sus-toggle" aria-expanded="false" aria-controls="sus-history">これまでの試行錯誤を見る ▼</button>
 <div class="sus-history" id="sus-history" hidden>
-<p class="sus-lead sus-body">この2日は仮説を立てては実ゲームの表示や戦報と照らし合わせる繰り返しでした。
+<p class="sus-lead">この2日は仮説を立てては実ゲームの表示や戦報と照らし合わせる繰り返しでした。
 合わないものは捨てる、合うものだけを残す、結局はこの積み重ねしかありません。</p>
 <ol>
-<li><time datetime="2026-12-31">12月31日</time><span class="sus-body">属性値で伸びる効果量を検証しました。
+<li><time class="sus-badge" datetime="2026-12-31">📅 12月31日</time><span class="sus-body">属性値で伸びる効果量を検証しました。
 表記のままや固定値ではどうしても実測と合わない場面が出てきます。
 そこで属性値に応じて効果が伸びる形を複数の実測サンプルと比べました。
 いちばん合う形を採用しています。</span></li>
-<li><time datetime="2026-12-31">12月31日</time><span class="sus-body">電光雷轟の二重発動も再現できるようにしました。
+<li><time class="sus-badge" datetime="2026-12-31">📅 12月31日</time><span class="sus-body">電光雷轟の二重発動も再現できるようにしました。
 対象ごとに判定されるため雷鳴が2回続く事があり、戦法テキストに反した実ゲームで起きている挙動
 のひとつです。他の戦法全般の判定に漏れがないよう直しています。</span></li>
-<li><time datetime="2026-12-31">12月31日</time><span class="sus-body">制御の表示は実ゲームの形式へ揃えました。
+<li><time class="sus-badge" datetime="2026-12-31">📅 12月31日</time><span class="sus-body">制御の表示は実ゲームの形式へ揃えました。
 麻痺や無策などの制御で動けないとき「何が原因か」が分かる2行表示です。
 同じ効果を持つ戦法すべてへ広げています。</span></li>
-<li><time datetime="2027-01-01">1月1日</time><span class="sus-body">軍学の能力を接続しました。
+<li><time class="sus-badge" datetime="2027-01-01">📅 1月1日</time><span class="sus-body">軍学の能力を接続しました。
 斉射 守禦 破軍など、実ゲームと同じタイミングで働くようになっています。</span></li>
-<li><time datetime="2027-01-01">1月1日</time><span class="sus-body">勝率と戦闘ログは同じ判定過程から出す形へ切り替えました。
+<li><time class="sus-badge" datetime="2027-01-01">📅 1月1日</time><span class="sus-body">勝率と戦闘ログは同じ判定過程から出す形へ切り替えました。
 以前は別々に作っていたため二重構造化してしまい数値とログが食い違うことがありました。
 1,000回試行の分布も代表ログも。
 同じ戦いの判定から生まれる形です。</span></li>
-<li><time datetime="2027-01-01">1月1日</time><span class="sus-body">封撃と剣圧の表示も統一しました。
+<li><time class="sus-badge" datetime="2027-01-01">📅 1月1日</time><span class="sus-body">封撃と剣圧の表示も統一しました。
 通常攻撃が止まる場面の出方を実ゲームのログに合わせています。
 同じ効果の戦法へも応用済みです。</span></li>
 </ol>

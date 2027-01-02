@@ -459,3 +459,437 @@ html.sim-layout-20270103 body.pro-ui #simulator .sim-koyu .sim-tac-name{color:#8
   .sim-center-col #simulator .sim-own-field select{width:100%}
 }
 .sim-step-card-head .sim-layout-done{margin-left:auto;color:#b3001b;font-weight:800;white-space:nowrap;font-size:clamp(10px,2.4vw,16px)}
+
+/* ===== 2027-01-03 02:10 スマホ修整・サンプル突き合わせ（J指摘） =====
+   根因: 既存ダークテーマ(body.pro-ui)の !important が本レイアウトCSSに勝ち、
+   生成り地に白文字・淡文字、影・グラデーションが残っていた。
+   ここでは詳細度を上げて全件を平面・濃色へ戻す。 */
+/* 影・グラデーション全消し（カード・入力欄・ボタン・ヘッダー・下部ナビ） */
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #panel-busho,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui header.site-header,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui header.site-header *,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui .sim-layout-shell,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui .sim-layout-shell *,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #adv-dock,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #adv-dock *,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #adv-progress{
+  box-shadow:none!important;text-shadow:none!important;background-image:none!important}
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #simulator [hidden]{display:none!important}
+
+/* ヘッダー: 枠・影なし、ナビは平面。現在地は金地に濃文字（サンプル） */
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui header.site-header{
+  background:transparent!important;border:none!important}
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui nav.site-nav a{
+  background:rgba(16,30,58,.92)!important;color:#f7f1e1!important;
+  border:1px solid rgba(201,164,74,.5)!important}
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui nav.site-nav a[href="#simulator"]{
+  background:#c9a44a!important;color:#0a1428!important}
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui .uh-btn{
+  background:#16264a!important;color:#f7f1e1!important;border:1px solid rgba(201,164,74,.5)!important}
+
+/* ヒーロー: 帯なし。見出し左・戦報数は残り幅の中央、1列（サンプル） */
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui .sim-hero{
+  background:transparent!important;border:none!important}
+.sim-hero-title{color:#f7f1e1!important;white-space:nowrap}
+.sim-hero-count{background:transparent!important;border:none!important;color:#e8c96a!important;white-space:nowrap}
+.sim-steps a{background:rgba(16,30,58,.92)!important;color:#f7f1e1!important}
+.sim-steps a span{background:#c9a44a!important;color:#0a1428!important;flex:0 0 auto}
+
+/* 左列メニュー現在地・フッター見出し（サンプルは平面・濃文字） */
+.sim-menu-card a.is-current{background:#c9a44a!important;color:#0a1428!important}
+.sim-left-footer h2,.sim-left-footer h3{color:#e8c96a!important;font-size:15px!important;
+  border:none!important;background:transparent!important;padding:0!important;margin:0 0 8px!important}
+.sim-left-footer,.sim-left-footer p,.sim-left-footer li{color:#d7deee!important}
+.sim-right-col .sim-update-story h2{color:#e8c96a!important}
+.sim-history-details summary{color:#e8c96a!important}
+.sim-guide-card h2{color:#e8c96a!important}
+
+/* 中央カード内: 文字は原則濃色（戦闘ログ内部は実ゲーム配色を維持） */
+html.sim-layout-20270103 body.pro-ui #simulator *:not(:where(#sim-battlelog)):not(:where(#sim-battlelog) *){
+  color:#1c2436!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-step-card-head h3{color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-step-num{color:#e8c96a!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-save-note,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-save-note-val,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-bulk-note,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-trials-lead,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-trials-note,
+html.sim-layout-20270103 body.pro-ui #simulator .mu-note,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-heigaku-note,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-boushin-note{color:#4a3f22!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-assumption{color:#8a2a1e!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-matchup>h3{color:#0a1428!important;
+  white-space:normal!important;overflow-wrap:anywhere;line-height:1.5}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-name{color:#8a5a00!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-meta,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-hei-eff,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-hei-note,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-busho-display-meta{color:#4a5064!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-chip{
+  background:#efe3c2!important;color:#4a3f22!important;border:1px solid #d8c690!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-badge.leader{
+  background:#c9a44a!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-step-badge{
+  background:#c9a44a!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator input::placeholder{color:#7a8199!important;opacity:1}
+
+/* 色地ボタン・バッジは白/濃文字を明示（自軍青・相手赤維持） */
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-label{
+  background:#3a6fd8!important;color:#fff!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-slot .sim-role{
+  background:#8a6420!important;color:#fff7e0!important;border-radius:7px!important;
+  padding:3px 12px!important;letter-spacing:.08em!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-slot:not(:first-child) .sim-role{
+  background:#2c4f8f!important;color:#fff!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-role{
+  background:#a52a1c!important;color:#fff!important;border-radius:7px!important;
+  padding:3px 12px!important;font-weight:800;display:inline-block}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-clear{
+  background:#1d3a75!important;color:#fff!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-enemy-clear{
+  background:#c0392b!important;color:#fff!important;border:none!important;border-radius:8px;
+  padding:8px 16px;font-weight:800}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-mode button{
+  background:#fffdf6!important;color:#0a1428!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-mode button.on{
+  background:#c9a44a!important;color:#0a1428!important;border-color:#c9a44a!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-trials-seg button{
+  background:#fffdf6!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-trials-seg button.on{
+  background:#0a1428!important;color:#e8c96a!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-calc-btn{
+  background:#c9a44a!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-save{
+  background:#fffdf6!important;color:#0a1428!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103 body.pro-ui #simulator button{
+  background:#fffdf6!important;color:#0a1428!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-clear,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-enemy-clear{border:none!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-mode button.on{border-color:#c9a44a!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-trials-seg button.on{border-color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-calc-btn{border:none!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-busho-clear,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-clear,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-hei-clear{
+  background:#efe3c2!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-next-btn{
+  background:#fffdf6!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-result-share a,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-support-line,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-support-line a{color:#4a3f22!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-support-line{
+  background:#fdf8ec!important;border:1px solid #d8c690!important}
+
+/* 総COST: 橙の平面ピル、全項目表示（サンプル） */
+html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost{
+  background:#d97706!important;color:#fff!important;border-radius:999px!important;
+  display:inline-flex!important;align-items:center;justify-content:center;gap:4px;
+  width:100%!important;height:38px;padding:2px 6px;box-sizing:border-box;
+  white-space:normal!important;line-height:1.15;text-align:center}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost *,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost .lab,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-total-cost-value,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-total-cost-count,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-cost-remain{color:#fff!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-cost-remain{
+  background:rgba(255,255,255,.22)!important;border-radius:999px;padding:0 6px}
+
+/* 入力欄・セレクトは生成り平面、凸数も明色（サンプル） */
+html.sim-layout-20270103 body.pro-ui #simulator input[type="text"],
+html.sim-layout-20270103 body.pro-ui #simulator select,
+html.sim-layout-20270103 body.pro-ui #simulator textarea{
+  background:#fffdf6!important;color:#1c2436!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-thumb{
+  background:#eef3ff!important;border:1px solid #9db8e8!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-thumb-empty{color:#5a6b8f!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-slot,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot{
+  background:#fffdf6!important;border-radius:10px!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-koyu,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-info{
+  background:#f3ecd7!important;min-height:0!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-vs-bar{
+  background:#efe3c2!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-vs-bar *{color:#0a1428!important}
+
+/* 武将カード頭: 役割＋名前欄＋画像。名前欄を潰さない */
+html.sim-layout-20270103 body.pro-ui #simulator .sim-head{
+  display:grid!important;grid-template-columns:auto minmax(0,1fr) 54px;gap:8px;align-items:start}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-busho-main{min-width:0}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-cell>label,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-koyu-label,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-heigaku>label,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-heirow label{
+  color:#1c2436!important;font-weight:800}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-search,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-busho-search,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-hei-search{
+  display:flex!important;width:100%;box-sizing:border-box}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-input,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-busho-input,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-hei-input{
+  flex:1 1 auto;min-width:0;width:auto!important}
+
+/* 相手編成: サンプルどおり縦積み・全幅、兵学は検索欄のみ */
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot{
+  display:block!important;padding:10px!important;margin-bottom:10px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-wrap{display:block!important;margin-top:8px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-busho-wrap{display:inline-block!important;
+  width:calc(100% - 92px);vertical-align:top;margin-top:8px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-totsu{
+  display:inline-block!important;width:84px;height:40px;margin:8px 0 0 6px;vertical-align:top}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot input[type="text"]{
+  width:100%!important;height:40px;padding:6px 10px;font-size:15px;box-sizing:border-box}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-sub{display:block!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-hei-field{display:block!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-hei-field select{display:none!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-row{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-head{color:#8a2a1e!important;font-weight:800}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-enemy-detail{color:#1c2436!important}
+
+/* 上部ツール群は詰めて1ブロックに（保存した編成の丸重なり解消） */
+html.sim-layout-20270103 body.pro-ui #simulator .sim-toolbar{
+  display:flex!important;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-toolbar .mz-row{
+  display:flex!important;flex-wrap:wrap;gap:6px;flex:1 1 auto}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-toolbar button{
+  height:36px!important;padding:5px 12px!important;font-size:13.5px!important;width:auto!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-saved-load{
+  display:flex!important;align-items:center;gap:6px;flex:1 1 220px;min-width:0}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-saved-load select{
+  flex:1 1 auto;min-width:0;height:36px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-saved-card{
+  flex:1 1 100%;background:#fffdf6!important;border:1px solid #d8c690;border-radius:8px;padding:4px 10px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-saved-card summary{
+  color:#1c2436!important;font-size:14px;padding:4px 0}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-saved-card summary *{color:#1c2436!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-saved-card summary::before,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-saved-card summary::after{
+  content:none!important;display:none!important}
+
+/* 自軍設定行を1〜2行に詰める */
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-settings{
+  display:flex!important;flex-wrap:wrap;align-items:center;gap:5px 8px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-field{
+  display:inline-flex;align-items:center;gap:4px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-field select{
+  height:36px;font-size:14px;padding:4px 6px;max-width:150px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-row2{
+  display:flex!important;flex-wrap:nowrap!important;align-items:stretch;gap:8px;width:100%;margin-top:7px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-template{
+  display:flex;align-items:center;gap:6px;flex:5 1 0!important;min-width:0!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-template label{
+  flex:0 0 auto;font-size:13px;font-weight:800;white-space:nowrap}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-template select{
+  flex:1 1 auto;min-width:0;height:38px;font-size:14px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-row2 #sim-clear{
+  flex:2.5 1 0!important;min-width:0!important;height:38px;padding:6px 4px!important;
+  border-radius:999px!important;font-weight:800}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-row2 .sim-cost-actions{
+  flex:2.5 1 0!important;min-width:0!important;display:flex;align-items:stretch}
+
+/* 結果まわり（生成り・濃色・平面） */
+html.sim-layout-20270103 body.pro-ui #simulator #sim-result,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-matchup-result,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-perwarlord,
+html.sim-layout-20270103 body.pro-ui #simulator #anti-meta-panel,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-next,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-ev-detail{
+  background:#fffdf6!important;color:#1c2436!important;border:1px solid #d8c690}
+html.sim-layout-20270103 body.pro-ui #simulator .bl-tabs button{
+  background:#fffdf6!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator .bl-tabs button.on{
+  background:#2c4f8f!important;color:#fff!important}
+
+/* 下部ナビ平面化 */
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #adv-dock{
+  background:rgba(10,26,52,.98)!important}
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #adv-dock a.on{
+  background:#b3231b!important;color:#fff!important}
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #adv-progress{
+  background:#c9a44a!important}
+
+/* ===== スマホ（860px以下）: J指摘02:10・02:13 ===== */
+@media(max-width:860px){
+  /* ヘッダー更新履歴ボタン削除、あれこれは全幅中央・文字最適化 */
+  html.sim-layout-20270103[data-view="simulator"] body.pro-ui header.site-header nav.site-nav{
+    display:flex!important;gap:6px}
+  html.sim-layout-20270103[data-view="simulator"] body.pro-ui header.site-header nav.site-nav a{
+    display:none!important}
+  html.sim-layout-20270103[data-view="simulator"] body.pro-ui header.site-header nav.site-nav a.sim-nav-arekore{
+    display:block!important;flex:1 1 0;text-align:center;
+    font-size:15.5px!important;padding:10px 4px!important;letter-spacing:.04em}
+  html.sim-layout-20270103[data-view="simulator"] .site-logo img{height:60px}
+  /* 見出し＋戦報数を1列に */
+  .sim-hero{grid-template-columns:auto minmax(0,1fr);gap:4px 8px;padding:6px 2px 2px}
+  .sim-hero-title{font-size:clamp(15px,4.8vw,19px)}
+  .sim-hero-count{font-size:clamp(11.5px,3.7vw,15px);padding:2px 4px;justify-self:center}
+  /* 手順①〜④はスマホのみ削除 */
+  .sim-steps{display:none!important}
+  /* 保存・共有はサンプルどおり2列 */
+  .sim-save-share{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px 10px}
+  .sim-save-head label,.sim-share-tools>label{font-size:12.5px;line-height:1.4}
+  .sim-save-note{font-size:11.5px}
+  .sim-step-card-body{padding:12px 12px}
+  /* 自軍設定は2列、自軍ラベルは単独行 */
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-settings{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-label{
+    grid-column:1/-1;justify-self:start}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-field{
+    display:flex;flex-direction:column;align-items:stretch;gap:2px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-field select{
+    width:100%;max-width:none}
+  /* テンプレ編成欄 1列5:2.5:2.5、ラベルは上に置き選択欄を広く */
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-template{
+    flex-direction:column;align-items:stretch;gap:2px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-template label{font-size:12px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-template select{height:38px;font-size:13px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-row2 #sim-clear{
+    align-self:flex-end;height:38px;font-size:14px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-row2 .sim-cost-actions{
+    align-self:flex-end}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost{
+    font-size:11px;height:38px}
+  /* 武将カード頭: 役割単独行、名前＋画像 */
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-head{
+    grid-template-columns:minmax(0,1fr) 54px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-role{
+    grid-column:1/-1;justify-self:start}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-slot{padding:10px!important}
+  /* TOPへ戻る: 下部ナビに重ねない */
+  .sim-to-top{display:block!important;position:fixed;right:12px;
+    bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:80;
+    background:#c9a44a!important;color:#0a1428!important;border:1px solid #a8842f;
+    border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;cursor:pointer}
+  /* 右列見出し・更新履歴の文字位置 */
+  .sim-right-col .sim-update-story h2{font-size:16.5px;text-align:left}
+  .sim-history-details summary{font-size:16px;text-align:left;padding:6px 0}
+}
+@media(max-width:400px){
+  .sim-hero-title{font-size:15px}
+  .sim-hero-count{font-size:11.5px;letter-spacing:-.02em}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost{font-size:10px;gap:2px;padding:2px 3px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-own-row2{gap:5px}
+}
+
+/* 詳細度補強: id付き既存テーマに勝つ平面化 */
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #simulator,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #simulator *,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #simulator *::before,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #simulator *::after,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui header.site-header nav.site-nav a,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui .sim-menu-card a,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui .sim-left-col *,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui .sim-right-col *{
+  box-shadow:none!important;text-shadow:none!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-tacrow .sim-tac-cell>label,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot>label,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-heigaku label{
+  color:#1c2436!important}
+html.sim-layout-20270103 body.pro-ui #simulator a{color:#8a5a00!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-koyu,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-tac-info{
+  min-height:0!important;height:auto!important}
+html.sim-layout-20270103 body.pro-ui #simulator select.sim-totsu,
+html.sim-layout-20270103 body.pro-ui #simulator select.sim-enemy-totsu{
+  background:#fffdf6!important;color:#1c2436!important}
+
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #panel-busho header.site-header,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-head .sim-role,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-mini select.sim-totsu,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-matchup .sim-enemy-mode button.on{
+  box-shadow:none!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-mini select.sim-totsu{
+  background-color:#fffdf6!important;color:#1c2436!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-matchup .sim-enemy-mode button.on{
+  background-color:#c9a44a!important;color:#0a1428!important}
+
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #panel-busho header.site-header.uh-host,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-busho-input:not(:placeholder-shown),
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-tac-input:not(:placeholder-shown),
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-thumb.has-img,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-koyu:has(.sim-tac-name),
+html.sim-layout-20270103 body.pro-ui #simulator #sim-enemy-mode-template.on,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-enemy-mode-free.on{
+  box-shadow:none!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-enemy-mode-template.on,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-enemy-mode-free.on{
+  background-color:#c9a44a!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-tac-chip,
+html.sim-layout-20270103 body.pro-ui #simulator #sim-grid .sim-slot .sim-tac-chip.sim-tac-src{
+  background:#efe3c2!important;color:#4a3f22!important;border:1px solid #d8c690!important}
+
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #panel-busho#panel-busho header.site-header.site-header{
+  box-shadow:none!important;background-image:none!important;background:transparent!important;border:none!important}
+
+/* 目視で残った細部 */
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui nav.site-nav a.is-current,
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui nav.site-nav a[aria-current="page"]{
+  background:#c9a44a!important;color:#0a1428!important}
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui header.site-header .site-brand{
+  border:none!important;background:transparent!important}
+.sim-right-col .sim-update-story{padding:12px 12px}
+@media(max-width:1500px){.sim-right-col .sim-update-story h2{font-size:13px;letter-spacing:-.04em}}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost{
+  white-space:nowrap!important;font-size:12.5px;gap:6px;padding:2px 10px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-own-field select{max-width:118px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-head{
+  grid-template-columns:auto minmax(0,1fr) 46px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-thumb{width:46px;height:62px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-role{padding:3px 9px!important;font-size:13.5px}
+html.sim-layout-20270103 body.pro-ui .sim-left-footer .mz-box,
+html.sim-layout-20270103 body.pro-ui .sim-left-footer .legal,
+html.sim-layout-20270103 body.pro-ui .sim-left-footer .support-box{
+  background:transparent!important;border:none!important;padding:0!important;margin:0 0 12px!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-saved-card summary *{
+  border:none!important;background:transparent!important;border-radius:0!important;
+  padding:0!important;width:auto!important;height:auto!important}
+/* 相手カード頭を1行に（役割・武将名・凸数） */
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot{
+  display:grid!important;grid-template-columns:auto minmax(0,1fr) 76px;gap:8px;align-items:start}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{margin-top:6px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-busho-wrap{
+  display:block!important;width:auto;margin-top:0}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-totsu{
+  display:block!important;width:76px;height:40px;margin:0}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-wrap,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-sub{
+  grid-column:1/-1;margin-top:0}
+@media(max-width:860px){
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-head{
+    grid-template-columns:minmax(0,1fr) 54px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-thumb{width:54px;height:72px}
+  .sim-save-input-row button,.sim-share-row button{
+    padding:6px 8px!important;font-size:13px!important}
+  .sim-share-row button{font-size:12.5px!important}
+  .sim-save-input-row input,.sim-share-row input{font-size:13px;padding:6px 6px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost{
+    white-space:normal!important;font-size:11px;gap:3px;padding:2px 4px}
+}
+@media(max-width:400px){
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost{font-size:10px}
+}
+
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #panel-busho header.site-header nav.mz-nav.site-nav a[href="#simulator"],
+html.sim-layout-20270103[data-view="simulator"] body.pro-ui #panel-busho header.site-header nav.mz-nav.site-nav a.is-current{
+  background:#c9a44a!important;color:#0a1428!important}
+html.sim-layout-20270103 body.pro-ui #simulator input.sim-busho-input-overlayed,
+html.sim-layout-20270103 body.pro-ui #simulator input.sim-tac-input-overlayed{
+  color:transparent!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-busho-display-name{color:#1c2436!important;font-weight:800}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost{
+  font-size:11.5px;gap:4px;padding:2px 6px;overflow:visible!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-head{grid-template-columns:auto minmax(0,1fr) 42px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-thumb{width:42px;height:56px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-busho-clear,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-clear,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-hei-clear{flex-basis:24px!important;width:24px!important}
+@media(max-width:860px){
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-head{grid-template-columns:minmax(0,1fr) 54px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-thumb{width:54px;height:72px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost{
+    flex-wrap:wrap!important;height:auto!important;min-height:38px;
+    font-size:10.5px;line-height:1.25;padding:3px 4px}
+}

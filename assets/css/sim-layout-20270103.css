@@ -2229,3 +2229,14 @@ html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-guide-card *{
   text-shadow:none!important}
 html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story a,
 html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-guide-card a{color:#1d4fa1!important}
+
+/* 2027-01-03 04:47 あれこれのヘッダーは青のまま（文章カードは生成り地） */
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story h2{
+  background:#10203a!important;color:#e8c96a!important;
+  margin:-14px -16px 12px!important;padding:10px 16px!important;
+  border-left:4px solid #d9a441!important;
+  border-radius:11px 11px 0 0!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-progress li,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-progress strong,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-outlook h3{color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-progress .sus-desc{color:#3d4c6e!important}

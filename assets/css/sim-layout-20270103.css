@@ -2079,3 +2079,19 @@ html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-report-cta{
 html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-h{color:#12264d!important;border-left-color:#c9a44a!important}
 html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-total{color:#12264d!important}
 html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-totev{color:#1d4fa1!important}
+
+/* 2027-01-03 04:32 凸数は大将・副将カードの右側（最右列）、高さ40px・幅52pxで自軍/相手統一 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+  grid-template-columns:auto minmax(0,1fr) 44px 52px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb{
+  grid-column:3!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-totsu-field{
+  grid-column:4!important;width:52px!important}
+@media(max-width:1400px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+    grid-template-columns:minmax(0,1fr) 44px 52px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb{
+    grid-column:2!important;grid-row:2!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-totsu-field{
+    grid-column:3!important;grid-row:2!important}
+}

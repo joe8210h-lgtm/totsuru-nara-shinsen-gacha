@@ -135,8 +135,6 @@
       return c;
     }
     var step1 = stepCard('step1', '1', '編成を選ぶ');
-    var doneNote = el('span', 'sim-layout-done', '01:35　レイアウト変更完了しました！く(｀･ω･´)');
-    $('.sim-step-card-head', step1).appendChild(doneNote);
     var step23 = el('div', 'sim-step23-row');
     var step2 = stepCard('step2', '2', '条件を決める');
     var step3 = stepCard('step3', '3', '計算する');

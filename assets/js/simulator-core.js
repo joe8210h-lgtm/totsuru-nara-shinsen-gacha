@@ -1085,7 +1085,7 @@ function unlockedTraits(b,totsu){
 
 /* ===== 評価はサーバーAPIで計算（係数・重み・探索ロジックはクライアントに置かない） ===== */
 
-var EXPECTED_CALC_VERSION='v601';
+var EXPECTED_CALC_VERSION='v602';
 var CALC_UPDATED_LABEL='計算式 2027-01-01更新・最大1,000回試行（更新内容はページ上部）';
 var API_BASE=(location.hostname==='ik1-410-37451.vs.sakura.ne.jp')?'':'https://ik1-410-37451.vs.sakura.ne.jp';
 /* ===== 編成の匿名集計（個人を特定しない。保存名・自由入力は送らない） =====

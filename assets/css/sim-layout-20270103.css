@@ -1315,3 +1315,211 @@ html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-layout{
   display:block!important}
 html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-right{
   width:100%!important;max-width:100%!important}
+
+/* ===== 2027-01-03 03:46 自軍青・相手赤の色分け（J指摘・サンプル準拠） =====
+   根因: 自軍枠・相手枠とも生成り地で、入力欄・ラベル・戦法欄が両軍とも
+   金枠／濃色文字に統一されていたため、枠線以外で判別できなかった。
+   サンプル（自軍 #12264d 系／相手 #a93226 系）に合わせ、容器地・カード地・
+   設定欄・入力欄・ラベル・バッジ・戦法欄・候補欄まで両軍で分ける。
+   大将バッジの金・総COSTの橙はサンプルどおり両軍共通。影なし平面維持。 */
+/* 容器: 自軍は淡青地＋青枠、相手は淡赤地＋赤枠 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own{
+  background:#eef4ff!important;border:2px solid #2f6fd0!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup{
+  background:#fff0ec!important;border:2px solid #c0392b!important}
+/* 自軍ラベル・設定欄（サンプル: 淡青チップ＋青文字、欄は白地・青灰枠） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-own-label{
+  background:rgba(37,99,235,.14)!important;color:#1d4fa1!important;
+  border:1px solid rgba(37,99,235,.55)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-own-field label,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-own-template label{
+  color:#1d4fa1!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own select,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own input[type="text"]{
+  background:#fffdf8!important;color:#12264d!important;border-color:#7ea6dd!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own input::placeholder{
+  color:#7a8699!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own #sim-clear{
+  background:#1d3a6e!important;color:#fff!important;border:none!important}
+/* 相手見出し・設定欄（サンプル: 赤茶文字、欄は白赤地・赤枠） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup>h3{
+  color:#8c2b20!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-assumption,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-bulk-note{
+  color:#a93226!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup label{
+  color:#7a1f1f!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup select,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup input[type="text"],
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup input[type="search"]{
+  background:#fffaf6!important;color:#5b1a1a!important;border-color:#c48a84!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup input::placeholder{
+  color:#a07a72!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup #sim-enemy-clear{
+  background:#a93226!important;color:#fff!important;border:none!important}
+/* 相手編成の切替ボタン: 選択中は赤地、未選択は淡赤地 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-mode button{
+  background:#fffaf6!important;color:#7a1f1f!important;border:1px solid #c48a84!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-mode button.on,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup #sim-enemy-mode-template.on,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup #sim-enemy-mode-free.on{
+  background:#a93226!important;color:#fff!important;border-color:#a93226!important}
+/* 相手テンプレ候補 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-cand{
+  background:#fffaf6!important;color:#5b1a1a!important;border:1px solid rgba(169,50,38,.45)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-cand b{
+  color:#7a1f1f!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-cand small{
+  color:#8a5a52!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-cand.on{
+  background:rgba(192,57,43,.14)!important;border-color:#a93226!important}
+/* 武将カード地・枠 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-slot{
+  background:#fbfdff!important;border:1px solid rgba(47,111,208,.55)!important;color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-slot{
+  background:#fffaf4!important;border:1px solid rgba(169,50,38,.5)!important;color:#5b1a1a!important}
+/* 役割バッジ: 大将は両軍金、副将は自軍紺・相手赤茶（サンプル） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-slot .sim-role{
+  background:#1d3a6e!important;color:#fff!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-slot[data-slot="0"] .sim-role{
+  background:#7a5c14!important;color:#ffe6a3!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-role{
+  background:#8c2b20!important;color:#fff!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup #sim-enemy-free .sim-enemy-slot:nth-child(2) .sim-enemy-role{
+  background:#7a5c14!important;color:#ffe6a3!important}
+/* カード内ラベル・情報行 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-slot label{
+  color:#40506e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-koyu-label,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-tac-cell>label,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-heigaku>label{
+  color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-meta,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-hei-note,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-hei-eff,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-busho-display-meta{
+  color:#54627e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-slot label,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-head{
+  color:#7a1f1f!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-meta,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-hei-note,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-hei-eff,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .mu-note{
+  color:#8a5a52!important}
+/* 検索欄（武将・戦法・兵学）の枠と×ボタン */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-busho-search,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-tac-search,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-hei-search{
+  background:#fffdf8!important;border:1px solid #7ea6dd!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-busho-search,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-tac-search,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-hei-search{
+  background:#fffaf6!important;border:1px solid #c48a84!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-busho-clear,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-tac-clear,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-hei-clear{
+  background:rgba(18,38,77,.1)!important;color:#1d4fa1!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-busho-clear,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-tac-clear,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-hei-clear{
+  background:rgba(169,50,38,.12)!important;color:#7a1f1f!important}
+/* 武将画像枠 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-thumb{
+  background:#eef3ff!important;border:1px solid #2f6fd0!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-thumb-empty{
+  color:#54627e!important}
+/* 固有戦法・戦法効果欄 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-koyu{
+  background:#f6ecd4!important;color:#12264d!important;border:1px solid rgba(47,111,208,.45)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-tac-info{
+  background:#eef2f8!important;color:#12264d!important;border:1px solid rgba(47,111,208,.4)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-koyu{
+  background:#f8e9d8!important;color:#5b1a1a!important;border:1px solid rgba(169,50,38,.45)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-tac-info{
+  background:#f8eeee!important;color:#5b1a1a!important;border:1px solid rgba(169,50,38,.4)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-tac-effect{
+  color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-tac-effect{
+  color:#5b1a1a!important}
+/* 戦法チップ・バッジ */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-tac-chip,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-badge{
+  background:rgba(37,99,235,.12)!important;color:#1d4fa1!important;
+  border:1px solid rgba(37,99,235,.5)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-tac-chip,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-badge{
+  background:rgba(192,57,43,.12)!important;color:#a93226!important;
+  border:1px solid rgba(169,50,38,.5)!important}
+/* 検索候補欄 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .busho-suggest,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-hei-suggest,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-hei-panel{
+  background:#fdf8ec!important;color:#12264d!important;border:1px solid rgba(47,111,208,.5)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .busho-suggest,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-hei-suggest,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-hei-panel{
+  background:#fdf3ec!important;color:#5b1a1a!important;border:1px solid rgba(169,50,38,.5)!important}
+/* 相手の補助欄（探索・比較など）も赤系に */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup details.sim-aux-details,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-extra{
+  background:#fffaf4!important;border:1px solid rgba(169,50,38,.4)!important;color:#5b1a1a!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup details.sim-aux-details summary,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-extra>summary{
+  color:#7a1f1f!important}
+
+/* 03:47 追加指摘: 大将・副将バッジ／カードの歪み解消。
+   根因は旧テーマの .sim-role{clip-path:polygon(0 0,100% 6%,96% 100%,3% 94%)}
+   が残り、バッジの四角が崩れていたこと。変形を全て外して四角に戻す。 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-role,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-role{
+  clip-path:none!important;transform:none!important;border-radius:7px!important;
+  display:inline-flex!important;align-items:center;justify-content:center;
+  box-shadow:none!important;text-shadow:none!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-role::before,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-role::after,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-role::before,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-role::after{
+  content:none!important;display:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-slot,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-slot{
+  clip-path:none!important;transform:none!important;border-radius:10px!important;
+  box-shadow:none!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-army-own .sim-slot{
+  border:1px solid rgba(47,111,208,.55)!important;border-top:1px solid rgba(47,111,208,.55)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup .sim-enemy-slot{
+  border:1px solid rgba(169,50,38,.5)!important;border-top:1px solid rgba(169,50,38,.5)!important}
+
+/* 03:50 追加指示: ③④・戦闘ログもサンプルトレース（生成り地・平面・勝青/分灰/敗赤） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-pane{
+  background:#f7f1e1!important;border:1px solid rgba(18,38,77,.28)!important;color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-tabs button{
+  background:#fdf8ec!important;color:#54627e!important;border:1px solid rgba(18,38,77,.3)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-tabs button.on{
+  background:#c9a44a!important;color:#241a05!important;border-color:#a97f2c!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-log-tabs button{
+  background:#fdf8ec!important;color:#54627e!important;border:1px solid rgba(18,38,77,.3)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-log-tabs button.on{
+  background:#c9a44a!important;color:#241a05!important;border-color:#a97f2c!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-card-win{
+  background:#2456a6!important;border-color:#6ea8ff!important;color:#fff!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-card-draw{
+  background:#6b7280!important;border-color:#c9cfdd!important;color:#fff!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-card-lose{
+  background:#a93226!important;border-color:#ff8a7a!important;color:#fff!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-legend{color:#54627e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-legend .bl-own{color:#1d4fa1!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #step4 .bl-legend .bl-enemy{color:#a93226!important}
+/* 見切れ修正: 320pxは保存・共有を1列に、カード頭は子要素を縮められるように */
+@media(max-width:400px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-save-share{
+    grid-template-columns:minmax(0,1fr)!important}
+}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head>*{min-width:0!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-busho-wrap,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-busho-main{min-width:0!important;max-width:100%}
+
+@media(min-width:1401px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+    grid-template-columns:auto minmax(0,1fr) 48px!important}
+}

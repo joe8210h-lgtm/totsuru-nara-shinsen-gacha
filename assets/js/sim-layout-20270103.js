@@ -442,6 +442,32 @@
       setTimeout(function () { window.scrollTo(0, 0); }, 60);
     }
     /* あれこれアンカーで右列へ寄せる */
+    /* 横並び3枚のカードで行の高さを揃える（固有戦法・戦法1/2効果欄） */
+    (function equalizeRows() {
+      var pending = false;
+      function run() {
+        pending = false;
+        ['#sim-grid', '#sim-enemy-grid'].forEach(function (g) {
+          var grid = $(g, sim); if (!grid) return;
+          var slots = Array.prototype.slice.call(grid.querySelectorAll(':scope > .sim-slot'));
+          if (slots.length < 2) return;
+          var tops = slots.map(function (s) { return Math.round(s.getBoundingClientRect().top); });
+          var sideBySide = Math.max.apply(null, tops) - Math.min.apply(null, tops) < 4;
+          var groups = [['.sim-koyu', 0], ['.sim-tac-info', 0], ['.sim-tac-info', 1]];
+          groups.forEach(function (grp) {
+            var els = slots.map(function (s) { return s.querySelectorAll(grp[0])[grp[1]]; }).filter(Boolean);
+            els.forEach(function (e) { e.style.removeProperty('height'); });
+            if (!sideBySide || els.length < 2) return;
+            var max = Math.max.apply(null, els.map(function (e) { return e.getBoundingClientRect().height; }));
+            els.forEach(function (e) { e.style.setProperty('height', Math.ceil(max) + 'px', 'important'); });
+          });
+        });
+      }
+      function schedule() { if (!pending) { pending = true; setTimeout(run, 200); } }
+      run(); setTimeout(run, 600); setTimeout(run, 1800);
+      window.addEventListener('resize', schedule);
+      new MutationObserver(schedule).observe(sim, { childList: true, subtree: true, characterData: true });
+    })();
     if (location.hash === '#arekore' || location.hash === '#history') {
       var t = $(location.hash);
       if (t) setTimeout(function () { t.scrollIntoView(); }, 60);

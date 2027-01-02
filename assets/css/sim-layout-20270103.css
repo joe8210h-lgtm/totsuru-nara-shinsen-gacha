@@ -2328,3 +2328,52 @@ html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story .sus-toggl
 html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story .sus-history li{
   background:#fffdf6!important;color:#12264d!important;
   border:1px solid rgba(122,92,20,.4)!important}
+
+/* 2027-01-03 04:54-04:55 グラつき再対策・横並び高さ・注記色・文字を太く */
+/* 戦法欄を通過するたびにhoverツールチップが出入りして揺れて見えるため止める（効果はカード内に表示済み） */
+#sim-tip{display:none!important;pointer-events:none!important}
+/* 通過時のhoverでボタン等が上下に動くのを止める */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator *:hover,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator *:active{
+  transform:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator *{
+  transition:none!important;animation:none!important}
+/* 透かしは画面固定の1枚にして、スクロール時の再描画で揺らさない */
+html.sim-layout-20270103[data-view="simulator"] body::before{
+  position:fixed!important;inset:0!important;height:auto!important;
+  transform:translateZ(0)!important;will-change:transform!important}
+/* 横並びの項目は高さ44pxで揃える（戦法・兵学の検索欄と×も含む） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-tac-input,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-tac-clear,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-hei-input,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-hei-clear,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-busho-input,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator select{
+  height:44px!important;min-height:44px!important;box-sizing:border-box!important}
+/* 表示の分離・ターンログ見出しなど、生成り地に黄色・金文字はやめて濃紺にする */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-h,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-note,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-legend{
+  color:#12264d!important;text-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-note{
+  background:#fffdf6!important;background-image:none!important;
+  border:1px solid rgba(122,92,20,.4)!important;font-weight:600!important}
+/* 全体的に文字の太さを上げる */
+html.sim-layout-20270103 body.pro-ui #panel-busho,
+html.sim-layout-20270103 body.pro-ui #panel-busho p,
+html.sim-layout-20270103 body.pro-ui #panel-busho li,
+html.sim-layout-20270103 body.pro-ui #panel-busho td,
+html.sim-layout-20270103 body.pro-ui #panel-busho label,
+html.sim-layout-20270103 body.pro-ui #panel-busho button,
+html.sim-layout-20270103 body.pro-ui #panel-busho input,
+html.sim-layout-20270103 body.pro-ui #panel-busho select,
+html.sim-layout-20270103 body.pro-ui .sim-right-col p,
+html.sim-layout-20270103 body.pro-ui .sim-right-col li{
+  font-weight:600!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho h1,
+html.sim-layout-20270103 body.pro-ui #panel-busho h2,
+html.sim-layout-20270103 body.pro-ui #panel-busho h3,
+html.sim-layout-20270103 body.pro-ui #panel-busho th,
+html.sim-layout-20270103 body.pro-ui #panel-busho strong,
+html.sim-layout-20270103 body.pro-ui #panel-busho b{
+  font-weight:800!important}

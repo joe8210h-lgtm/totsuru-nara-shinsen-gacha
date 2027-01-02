@@ -1299,3 +1299,19 @@ html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-own-row2>*{min
 @media (max-width:400px){
   html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-own-row2{grid-template-columns:minmax(0,4.6fr) minmax(0,2.2fr) minmax(0,3.2fr)!important}
 }
+
+/* ===== 2027-01-03 03:41 サンプル差分修整（J動画指摘） =====
+   既存ツールバー（共有URLコピー・共有する・結果へ・保存した編成選択・
+   保存編成を共有・保存した編成一覧）はサンプルに無いため表示しない。
+   DOMは残しJS参照・保存データ経路は不変。
+   一括入力欄の相手サマリー・vs欄もサンプルに無いため表示せず、
+   相手編成選択を全幅1列にして重なりをなくす。 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-toolbar{display:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-left,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-own-summary,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-summary,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-vs-bar{display:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-layout{
+  display:block!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-right{
+  width:100%!important;max-width:100%!important}

@@ -171,33 +171,141 @@
       + '<div class="sim-save-input-row"></div><div class="sim-save-btn-row"></div>';
     var shareTools = el('div', 'sim-share-tools');
     shareTools.innerHTML = '<label for="sim-share-url">共有URL（開くと編成が復元されます）</label>'
-      + '<div class="sim-share-row"></div>';
+      + '<div class="sim-share-row"></div><div class="sim-share-btn-row"></div>';
     saveShare.appendChild(saveTools); saveShare.appendChild(shareTools);
     b1.appendChild(saveShare);
     var saveName = $('#sim-save-name', sim);
     var loadBtn = $('#sim-load', sim);
-    var deleteBtn = savesDetails && $('#sim-delete', savesDetails);
     var saveBtn = $('#sim-save', sim);
     var shareUrl = savesDetails && $('#sim-share-url', savesDetails);
     var shareCopy = savesDetails && $('#sim-share-url-copy', savesDetails);
+    var shareNative = $('#sim-share-native', sim);
     var saveInputRow = $('.sim-save-input-row', saveTools);
-    if (saveName) saveInputRow.appendChild(saveName);
-    if (loadBtn) saveInputRow.appendChild(loadBtn);
-    if (deleteBtn) {
-      deleteBtn.title = deleteBtn.textContent.trim();
-      deleteBtn.textContent = 'クリア';
-      saveInputRow.appendChild(deleteBtn);
+    var saveNameWrap = el('span', 'sim-save-name-wrap');
+    var saveCandidates = el('div', 'sim-save-candidates');
+    saveCandidates.id = 'sim-save-candidates';
+    saveCandidates.setAttribute('role', 'listbox');
+    saveCandidates.setAttribute('aria-label', '保存した編成の候補');
+    saveCandidates.hidden = true;
+    if (saveName) {
+      /* ブラウザ履歴の黒いプルダウンを出さず、保存済み編成だけを候補にする */
+      saveName.setAttribute('autocomplete', 'off');
+      saveName.setAttribute('autocapitalize', 'off');
+      saveName.setAttribute('spellcheck', 'false');
+      saveName.setAttribute('role', 'combobox');
+      saveName.setAttribute('aria-expanded', 'false');
+      saveName.setAttribute('aria-controls', 'sim-save-candidates');
+      saveName.setAttribute('aria-autocomplete', 'list');
+      saveNameWrap.appendChild(saveName);
+      saveNameWrap.appendChild(saveCandidates);
+      saveInputRow.appendChild(saveNameWrap);
     }
+    if (loadBtn) saveInputRow.appendChild(loadBtn);
+    var saveClearBtn = el('button', 'mz-btn sub sim-save-clear', 'クリア');
+    saveClearBtn.type = 'button';
+    saveClearBtn.setAttribute('aria-label', '保存名と保存した編成の選択をクリア');
+    saveInputRow.appendChild(saveClearBtn);
     if (saveBtn) $('.sim-save-btn-row', saveTools).appendChild(saveBtn);
     var shareRowEl = $('.sim-share-row', shareTools);
     if (shareUrl) shareRowEl.appendChild(shareUrl);
     if (shareCopy) shareRowEl.appendChild(shareCopy);
+    if (shareNative) $('.sim-share-btn-row', shareTools).appendChild(shareNative);
+    var savedNames = function () {
+      var sel = $('#sim-saves', sim);
+      if (!sel) return [];
+      return Array.prototype.slice.call(sel.options)
+        .map(function (o) { return o.value; }).filter(Boolean);
+    };
     var syncSaveNote = function () {
       var sel = $('#sim-saves', sim);
       var v = $('.sim-save-note-val', saveTools);
-      if (sel && v) v.textContent = sel.options[sel.selectedIndex]
-        ? sel.options[sel.selectedIndex].textContent : '保存なし';
+      if (!v) return;
+      var selected = sel && sel.value ? sel.value : '';
+      v.textContent = selected || '保存なし';
+      v.title = selected || '保存なし';
     };
+    var closeSaveCandidates = function () {
+      saveCandidates.hidden = true;
+      saveCandidates.innerHTML = '';
+      if (saveName) saveName.setAttribute('aria-expanded', 'false');
+    };
+    var chooseSaved = function (name) {
+      var sel = $('#sim-saves', sim);
+      if (saveName) saveName.value = name;
+      if (sel) sel.value = name;
+      syncSaveNote();
+      closeSaveCandidates();
+    };
+    var renderSaveCandidates = function () {
+      if (!saveName) return;
+      var names = savedNames();
+      var q = saveName.value.trim();
+      var hits = names.filter(function (name) {
+        return !q || name.indexOf(q) !== -1;
+      });
+      if (!hits.length) { closeSaveCandidates(); return; }
+      saveCandidates.innerHTML = '';
+      hits.forEach(function (name) {
+        var btn = el('button', 'sim-save-candidate', '');
+        btn.type = 'button';
+        btn.setAttribute('role', 'option');
+        btn.textContent = name;
+        btn.title = name;
+        btn.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+        btn.addEventListener('click', function () {
+          chooseSaved(name);
+          saveName.focus();
+        });
+        saveCandidates.appendChild(btn);
+      });
+      saveCandidates.hidden = false;
+      saveName.setAttribute('aria-expanded', 'true');
+    };
+    if (saveName) {
+      saveName.addEventListener('focus', renderSaveCandidates);
+      saveName.addEventListener('input', function () {
+        var sel = $('#sim-saves', sim);
+        var exact = savedNames().indexOf(saveName.value.trim()) >= 0
+          ? saveName.value.trim() : '';
+        if (sel) sel.value = exact;
+        syncSaveNote();
+        renderSaveCandidates();
+      });
+      saveName.addEventListener('blur', function () {
+        setTimeout(closeSaveCandidates, 120);
+      });
+      saveName.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') closeSaveCandidates();
+        if (ev.key === 'ArrowDown' && saveCandidates.hidden) {
+          ev.preventDefault(); renderSaveCandidates();
+        }
+      });
+    }
+    if (loadBtn) {
+      /* 保存名を直接入力した場合も、その保存編成を読めるようにする */
+      loadBtn.addEventListener('click', function () {
+        var sel = $('#sim-saves', sim);
+        var exact = saveName && savedNames().indexOf(saveName.value.trim()) >= 0
+          ? saveName.value.trim() : '';
+        if (sel && exact) sel.value = exact;
+        syncSaveNote();
+        closeSaveCandidates();
+      }, true);
+      loadBtn.addEventListener('click', function () {
+        setTimeout(syncSaveNote, 0);
+      });
+    }
+    saveClearBtn.addEventListener('click', function () {
+      var sel = $('#sim-saves', sim);
+      if (saveName) saveName.value = '';
+      if (sel) sel.value = '';
+      syncSaveNote();
+      closeSaveCandidates();
+      if (saveName) saveName.focus();
+    });
+    if (saveBtn) saveBtn.addEventListener('click', function () {
+      setTimeout(function () { syncSaveNote(); closeSaveCandidates(); }, 0);
+    });
     syncSaveNote(); setInterval(syncSaveNote, 1000);
     /* 移動後に残る旧ラベル（保存名・共有URL）を除去 */
     sim.querySelectorAll('.sim-toolbar label, .sim-saves-details .sim-top label')
@@ -244,23 +352,9 @@
       b1.appendChild(ownBox);
     } else if (grid) b1.appendChild(grid);
 
-    /* ①相手: 一括入力欄を自軍と相手の間に置く */
+    /* ①相手: 一括入力欄を自軍と相手の間に置く（見出し・注記・カードはcore側でサンプル構造） */
     if (matchup) {
       b1.appendChild(matchup);
-      var h3 = matchup.querySelector('h3');
-      if (h3) h3.innerHTML = '編成まとめの部隊を一括入力・保存した部隊の読み込み'
-        + ' <span class="sim-enemy-assumption">推奨凸・Lv50想定</span>';
-      var freeEl = $('#sim-enemy-free', matchup);
-      var syncFreeClass = function () {
-        matchup.classList.toggle('is-free-mode', !!(freeEl && !freeEl.hidden));
-      };
-      if (freeEl) new MutationObserver(syncFreeClass)
-        .observe(freeEl, { attributes: true, attributeFilter: ['hidden'] });
-      syncFreeClass();
-      var note = el('p', 'sim-bulk-note',
-        '選ぶと相手編成へ一括入力（凸数・Lv50想定（テンプレごと））');
-      var searchBlock = $('#sim-enemy-search-block', matchup);
-      if (searchBlock) searchBlock.after(note);
     }
 
     /* ②条件: 試行回数ブロックを移し説明文を付ける */

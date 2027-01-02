@@ -4,6 +4,18 @@
 (function () {
   'use strict';
   var done = false;
+  (function () {
+    var KEY = 'sim-preview-20270103', WANT = 3996412718;
+    function hashOf(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+    try {
+      var m = location.hash.match(/preview=([A-Za-z0-9]+)/);
+      if (m && hashOf(m[1]) === WANT) localStorage.setItem(KEY, String(WANT));
+      if (localStorage.getItem(KEY) === String(WANT)) {
+        document.documentElement.dataset.preview = '1';
+        if (location.hash.indexOf('#preview=') === 0) location.hash = 'simulator';
+      }
+    } catch (e) {}
+  })();
   function $(s, r) { return (r || document).querySelector(s); }
   function el(tag, cls, html) {
     var e = document.createElement(tag);

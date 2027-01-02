@@ -2,17 +2,17 @@
    - 版数付き資産（?v=付きJS/CSS/画像/フォント）: キャッシュ優先。
      内容が変われば ?v= が変わり別URLになるため古い実体は返らない。
      JS/CSSはSW版数連動キャッシュ(CACHE)に入れ、SW更新時に旧版を全削除する。
-   - HTML: ネットワーク優先（700ms以内に返れば最新、遅ければキャッシュ）。
+   - HTML: ネットワーク優先（2000ms以内に返れば最新、遅ければキャッシュ。裏の更新はwaitUntilで完了まで保持）。
    - 共有リンク(?s=)遷移・計算API(/api/)・版数なしデータJSON: ネットワーク優先。
      過去リンクを踏んだ時点で最新計算になる前提を守る。
    - 版数なし画像/フォント: キャッシュ優先＋裏で再検証（stale-while-revalidate）。 */
-const CACHE = 'totsuru-v912';
+const CACHE = 'totsuru-v913';
 const STATIC = 'totsuru-static-v2';
 const SHELL = [
   './manifest.webmanifest', './icon.svg', './analytics.js?v=202612291200', './assets/js/update-history.js?v=202612311730',
   './assets/js/simulator-core.js?v=c5e2505a', './assets/js/sim-next.js?v=202612291200',
   './assets/weak-points.css?v=202612182000',
-  './assets/css/core.css?v=202612182000', './assets/css/sim-layout-20270103.css?v=202701030340', './assets/js/sim-layout-20270103.js?v=202701030155', './assets/css/design-system.css?v=202612300230', './assets/css/detail.css?v=202612182000',
+  './assets/css/core.css?v=202612182000', './assets/css/sim-layout-20270103.css?v=202701030342', './assets/js/sim-layout-20270103.js?v=202701030342', './assets/css/design-system.css?v=202612300230', './assets/css/detail.css?v=202612182000',
   /* タイトル画像は各ページの実URL(?v=680)と一致させる。版数なしURLで先読みすると
      キャッシュキーがずれ、実表示では毎回ネットワーク取得になっていた */
   './data/senpo.json', './assets/site-name.webp?v=680', './assets/top-sumi-e-busho.webp?v=202612182000', './assets/hojo-crest.webp', './assets/header-crest.webp',
@@ -36,7 +36,7 @@ async function networkFirst(e, req) {
   try {
     const pre = e.preloadResponse ? await e.preloadResponse.catch(() => null) : null;
     const res = pre || await fetch(req, { cache: 'no-cache' });
-    if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    if (res && res.ok) { const copy = res.clone(); try { const c = await caches.open(CACHE); await c.put(req, copy); } catch (_) {} }
     return res;
   } catch (_) {
     return (await caches.match(req)) || (await caches.match('./')) || Response.error();
@@ -65,10 +65,11 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(networkFirst(e, req));
   } else if (isHTML) {
     const network = networkFirst(e, req);
+    e.waitUntil(network.catch(() => {}));
     e.respondWith((async () => {
       const cached = await caches.match(req);
       if (!cached) return network;
-      const timeout = new Promise((r) => setTimeout(() => r(null), 700));
+      const timeout = new Promise((r) => setTimeout(() => r(null), 2000));
       const fast = await Promise.race([network.catch(() => null), timeout]);
       return fast || cached;
     })());

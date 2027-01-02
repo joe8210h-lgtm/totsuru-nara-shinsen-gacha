@@ -893,3 +893,117 @@ html.sim-layout-20270103 body.pro-ui #simulator .sim-hei-clear{flex-basis:24px!i
     flex-wrap:wrap!important;height:auto!important;min-height:38px;
     font-size:10.5px;line-height:1.25;padding:3px 4px}
 }
+
+/* ===== 2027-01-03 残件修整（v911）: 相手カード重なり・保存共有欄・320px見切れ ===== */
+/* 相手スロット: grid自動配置で役割/戦法1が重なっていたため通常フローへ */
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot{
+  display:block!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{
+  display:inline-block!important;margin:0 0 8px!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-busho-wrap{
+  display:inline-block!important;width:calc(100% - 92px)!important;vertical-align:top;margin:0!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-totsu{
+  display:inline-block!important;width:84px!important;height:40px;margin:0 0 0 6px!important;vertical-align:top}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac1-wrap,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac2-wrap{
+  display:inline-block!important;width:calc(50% - 4px)!important;vertical-align:top;margin:8px 0 0!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac2-wrap{margin-left:8px!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-sub{
+  display:block!important;width:100%!important;margin-top:4px!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot .sim-enemy-hei-wrap,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot .sim-enemy-hei-field{
+  display:block!important;width:100%!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot input[type="text"]{
+  width:100%!important;box-sizing:border-box}
+@media(max-width:860px){
+  /* 保存・共有: 入力欄を潰さない（サンプル2列維持、ボタン詰め） */
+  .sim-save-share{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;gap:6px 8px}
+  .sim-save-input-row,.sim-share-row{display:flex!important;gap:4px;align-items:stretch}
+  .sim-save-input-row input,.sim-share-row input{flex:1 1 auto;min-width:0!important}
+  .sim-save-input-row button{flex:0 0 auto;padding:6px 7px!important;font-size:12.5px!important}
+  .sim-share-row button{flex:0 0 auto;padding:6px 6px!important;font-size:12px!important}
+  .sim-save-head label,.sim-share-tools>label{font-size:12px}
+  .sim-save-note{font-size:11px;white-space:nowrap}
+  /* 自軍戦法1/2はサンプルどおり横並び */
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-tacrow{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-cell{min-width:0}
+  /* 総COSTは丸でなく角丸ピル */
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-total-cost{border-radius:12px!important}
+  /* ツールバー折り返し */
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-toolbar .mz-row{flex-wrap:wrap!important}
+}
+@media(max-width:400px){
+  .sim-hero{grid-template-columns:auto minmax(0,1fr);gap:2px 6px}
+  .sim-hero-title{font-size:14.5px!important;letter-spacing:-.02em}
+  .sim-hero-count{font-size:10.5px!important;letter-spacing:-.03em;padding:2px 0;justify-self:end}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-toolbar button{
+    font-size:12px!important;padding:5px 8px!important}
+  .sim-save-input-row button{padding:6px 5px!important;font-size:12px!important}
+  .sim-share-row button{font-size:11px!important;padding:6px 4px!important}
+}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot{
+  display:flex!important;flex-wrap:wrap;gap:8px;align-items:flex-start}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{flex:0 0 auto;margin:4px 0 0!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-busho-wrap{flex:1 1 auto;width:auto!important;min-width:0}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-totsu{flex:0 0 84px;margin:0!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac1-wrap,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac2-wrap{
+  flex:1 1 calc(50% - 4px);width:auto!important;margin:0!important;min-width:0}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-sub{flex:1 1 100%;margin:0!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{
+  flex:1 1 100%;margin:0!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{
+  align-self:flex-start}
+
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{width:fit-content}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{flex:0 0 100%}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-busho-wrap{flex:0 0 calc(100% - 92px)}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac1-wrap,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac2-wrap{flex:0 0 calc(50% - 4px)}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{
+  flex:0 0 auto;width:auto;padding:3px 14px!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{
+  grid-column:1/-1;justify-self:start}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-busho-wrap{grid-column:1/4}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-totsu{grid-column:4/5;width:100%!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac1-wrap{grid-column:1/3}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac2-wrap{grid-column:3/5}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-sub{grid-column:1/-1}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{grid-row:1}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-busho-wrap,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-totsu{grid-row:2}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac1-wrap,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac2-wrap{grid-row:3}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-sub{grid-row:4}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-role{grid-row:1!important;grid-column:1/-1!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-busho-wrap{grid-row:2!important;grid-column:1/4!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-totsu{grid-row:2!important;grid-column:4/5!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac1-wrap{grid-row:3!important;grid-column:1/3!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-tac2-wrap{grid-row:3!important;grid-column:3/5!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-enemy-slot>.sim-enemy-sub{grid-row:4!important;grid-column:1/-1!important}
+@media(max-width:860px){
+  .sim-step-card-body{padding:12px 10px!important}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-save-share{
+    grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)!important;gap:6px!important}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-save-input-row button,
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-share-row button{
+    padding:6px 6px!important;font-size:12px!important;height:38px!important}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-save-input-row input,
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-share-row input{
+    height:38px!important;padding:6px 5px!important;font-size:12.5px!important}
+}
+@media(max-width:400px){
+  .sim-hero-title{font-size:13.5px!important}
+  .sim-hero-count{font-size:9.5px!important;letter-spacing:-.04em}
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-save-input-row button,
+  html.sim-layout-20270103 body.pro-ui #simulator .sim-share-row button{
+    padding:5px 4px!important;font-size:11px!important}
+}
+@media(max-width:400px){
+  .sim-hero{padding:6px 0 2px!important;gap:2px 4px!important}
+  .sim-hero-title{font-size:13px!important}
+  .sim-hero-count{font-size:9px!important}
+}

@@ -6,13 +6,13 @@
    - 共有リンク(?s=)遷移・計算API(/api/)・版数なしデータJSON: ネットワーク優先。
      過去リンクを踏んだ時点で最新計算になる前提を守る。
    - 版数なし画像/フォント: キャッシュ優先＋裏で再検証（stale-while-revalidate）。 */
-const CACHE = 'totsuru-v910';
+const CACHE = 'totsuru-v911';
 const STATIC = 'totsuru-static-v2';
 const SHELL = [
   './manifest.webmanifest', './icon.svg', './analytics.js?v=202612291200', './assets/js/update-history.js?v=202612311730',
   './assets/js/simulator-core.js?v=c5e2505a', './assets/js/sim-next.js?v=202612291200',
   './assets/weak-points.css?v=202612182000',
-  './assets/css/core.css?v=202612182000', './assets/css/sim-layout-20270103.css?v=202701030230', './assets/js/sim-layout-20270103.js?v=202701030155', './assets/css/design-system.css?v=202612300230', './assets/css/detail.css?v=202612182000',
+  './assets/css/core.css?v=202612182000', './assets/css/sim-layout-20270103.css?v=202701030320', './assets/js/sim-layout-20270103.js?v=202701030155', './assets/css/design-system.css?v=202612300230', './assets/css/detail.css?v=202612182000',
   /* タイトル画像は各ページの実URL(?v=680)と一致させる。版数なしURLで先読みすると
      キャッシュキーがずれ、実表示では毎回ネットワーク取得になっていた */
   './data/senpo.json', './assets/site-name.webp?v=680', './assets/top-sumi-e-busho.webp?v=202612182000', './assets/hojo-crest.webp', './assets/header-crest.webp',

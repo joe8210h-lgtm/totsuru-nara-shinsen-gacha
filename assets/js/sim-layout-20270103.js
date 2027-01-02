@@ -23,6 +23,8 @@
     return root;
   }
   function build() {
+    if (document.querySelector('.sim-stop-notice')
+      && !document.documentElement.classList.contains('sim-preview')) return;
     if (done || !ready()) return;
     done = true;
     document.documentElement.classList.add('sim-layout-20270103');

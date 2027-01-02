@@ -1750,3 +1750,332 @@ html.sim-layout-20270103 body.pro-ui #panel-busho .sim-step-card-head h3{
   margin:0!important;font-size:17px!important;line-height:1.2!important;font-weight:800!important}
 html.sim-layout-20270103 body.pro-ui #panel-busho .sim-step-card-head .sim-step-num{
   width:24px!important;height:24px!important;flex:0 0 24px!important;font-size:14px!important;font-weight:800!important}
+
+
+/* 2027-01-03 04:15 凸数は対象（武将名欄）の横、欄と同じ高さ40px・同幅62pxで自軍/相手統一 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+  grid-template-columns:auto minmax(0,1fr) 52px 44px!important;gap:6px!important;align-items:start!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-totsu-field{
+  display:block!important;min-width:0!important;width:52px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-totsu-label{
+  position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;
+  clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head select.sim-totsu,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head select.sim-enemy-totsu{
+  display:block!important;width:52px!important;min-width:52px!important;max-width:52px!important;
+  height:40px!important;min-height:40px!important;box-sizing:border-box!important;
+  margin:0!important;padding:0 2px!important;font-size:14px!important;font-weight:700!important;
+  border-radius:7px!important;text-align:center}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-busho-search{
+  height:40px!important;min-height:40px!important;box-sizing:border-box!important}
+@media(max-width:1400px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+    grid-template-columns:minmax(0,1fr) 52px 44px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-role{
+    grid-column:1/-1!important;grid-row:1!important;justify-self:start!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-busho-main{
+    grid-column:1!important;grid-row:2!important;min-width:0!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-totsu-field{
+    grid-column:2!important;grid-row:2!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb{
+    grid-column:3!important;grid-row:2!important}
+}
+@media(max-width:400px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+    grid-template-columns:minmax(0,1fr) 56px 44px!important;gap:6px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-totsu-field{width:56px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head select.sim-totsu,
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head select.sim-enemy-totsu{
+    width:56px!important;min-width:56px!important;max-width:56px!important;font-size:14px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb{
+    width:44px!important;height:59px!important}
+}
+
+/* 2027-01-03 04:17 URL欄なし、共有する／コピーを横並び・同サイズ */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-share-url{display:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-share-row{
+  display:flex!important;gap:6px!important;margin-top:5px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-share-row button{
+  flex:1 1 0!important;min-width:0!important;height:40px!important;min-height:40px!important;
+  padding:6px 8px!important;font-size:15px!important;box-sizing:border-box!important;white-space:nowrap}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-share-btn-row{display:none!important}
+
+/* 2027-01-03 04:17 スクロール揺れ対策: 固定透かしをアドレスバー伸縮で再計算させない */
+html.sim-layout-20270103[data-view="simulator"] body::before{
+  inset:0 0 auto 0!important;height:100vh;height:100lvh;
+  transform:translateZ(0);will-change:transform}
+html.sim-layout-20270103[data-view="simulator"]{overflow-x:clip!important;overscroll-behavior-x:none}
+html.sim-layout-20270103[data-view="simulator"] body{overscroll-behavior-x:none}
+@media(max-width:720px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .busho-suggest{
+    max-height:min(38vh,340px)!important}
+}
+
+/* 凸数を横へ移した後の相手名欄・画像幅の最終調整 */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-enemy-busho-wrap{
+  display:block!important;width:100%!important;margin:0!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-grid .sim-slot .sim-head .sim-thumb,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-enemy-grid .sim-slot .sim-head .sim-thumb{
+  width:44px!important;height:59px!important}
+@media(max-width:400px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+    grid-template-columns:minmax(0,1fr) 52px 44px!important;gap:6px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-totsu-field{width:52px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head select.sim-totsu,
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head select.sim-enemy-totsu{
+    width:52px!important;min-width:52px!important;max-width:52px!important}
+}
+
+/* 2027-01-03 04:20 相手武将名欄を自軍と同サイズに（旧CSSの!important 3列指定が相手側だけ残っていた） */
+@media(max-width:1080px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-enemy-grid{
+    grid-template-columns:minmax(0,1fr)!important}
+}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup{
+  padding:8px 10px 12px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-enemy-grid .sim-enemy-slot{
+  padding:10px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-role{
+  padding:3px 9px!important;font-size:13.5px!important;line-height:1.35!important;
+  box-sizing:border-box!important;white-space:nowrap!important}
+
+/* 2027-01-03 04:21 結果欄の色をサンプルへトレース（生成り地・濃紺文字・平面） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-battlelog{
+  --log-own:#2a7fdb;--log-enemy:#c23b2e;--log-enemy-deep:#a93226;--log-own-deep:#1d4fa1;
+  --log-text:#222;--log-muted:#444;--log-loss:#d92b20;--log-heal:#159947;
+  --log-fire:#d92b20;--log-ctrl:#5a4a2a;--log-buff:#5a4a2a;color:#12264d}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-tabs button{
+  background:#fdf8ec!important;border-color:rgba(18,38,77,.3)!important;color:#54627e!important;
+  box-shadow:none!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-tabs button.on{
+  background:#c9a44a!important;border-color:#a97f2c!important;color:#241a05!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-pane{
+  background:#f7f1e1!important;border-color:rgba(18,38,77,.28)!important;color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-banner{
+  background:#fdf8ec!important;background-image:none!important;
+  border-color:rgba(18,38,77,.28)!important;color:#12264d!important;text-align:left!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-scope-head{color:#7a5c14!important;text-align:center}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-battlelog .bl-wdl-cards .bl-card-win{
+  background:#2456a6!important;background-image:none!important;border-color:#6ea8ff!important;color:#fff!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-battlelog .bl-wdl-cards .bl-card-draw{
+  background:#6b7280!important;background-image:none!important;border-color:#c9cfdd!important;color:#fff!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-battlelog .bl-wdl-cards .bl-card-lose{
+  background:#a93226!important;background-image:none!important;border-color:#ff8a7a!important;color:#fff!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-wdl-label,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-wdl-card b{color:#fff!important;text-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-wdl-bar,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-bar{background:rgba(18,38,77,.12)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-wdl-bar i.bl-win{background:#2456a6!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-wdl-bar i.bl-draw{background:#6b7280!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-wdl-bar i.bl-lose{background:#a93226!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-draw-reason{color:#33415c!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-remain-row{color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-remain-num b{color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-chip-own{background:#1d4fa1!important;color:#dceeff!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-chip-enemy{background:#a93226!important;color:#ffe9e2!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-remain-own .bl-bar i{background:#2456a6!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-remain-enemy .bl-bar i{background:#a93226!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-remain-own .bl-remain-pct{color:#1d4fa1!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-remain-enemy .bl-remain-pct{color:#a93226!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-note{color:#3d4a63!important;font-size:14px!important;line-height:1.65!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-heal-eff{
+  background:#fffdf6!important;border-color:rgba(22,101,52,.4)!important;color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-heal-eff-title{
+  background:rgba(22,163,74,.12)!important;border-color:rgba(22,101,52,.5)!important;color:#166534!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-heal-eff-row{color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-heal-eff-row b{color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-heal-eff-note{color:#33415c!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-coverage,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-report-cta{
+  background:#fffdf6!important;border-color:rgba(18,38,77,.28)!important;color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-coverage summary{color:#7a5c14!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-ts th{color:#7a5c14!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-ts th,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-ts td{
+  border-bottom-color:rgba(18,38,77,.22)!important;color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-report-cta strong{color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-report-cta span{color:#33415c!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-report-cta a{
+  background:rgba(201,164,74,.18)!important;border-color:rgba(169,127,44,.65)!important;color:#7a5c14!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-legend{color:#3d4a63!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-legend .bl-own{color:#2a7fdb!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-legend .bl-enemy{color:#c23b2e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-heal-num{color:#159947!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-loss-num{color:#d92b20!important}
+
+/* 合戦結果（代表1戦）表もサンプル配色（生成り・濃紺・見出し統一） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-result{
+  background:#fdf8ec!important;background-image:none!important;
+  border-color:rgba(18,38,77,.28)!important;color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-result-title{color:#12264d!important;border-left-color:#c9a44a!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-result-scope{color:#3d4a63!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-verdict-win{background:#2456a6!important;background-image:none!important;border-color:#6ea8ff!important;text-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-verdict-draw{background:#6b7280!important;background-image:none!important;border-color:#c9cfdd!important;text-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-verdict-lose{background:#a93226!important;background-image:none!important;border-color:#ff8a7a!important;text-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-result-decide{color:#7a5c14!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-own{color:#1d4fa1!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-enemy{color:#a93226!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-side-h span{color:#3d4a63!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-scroll{
+  border-color:rgba(18,38,77,.28)!important;box-shadow:none!important;background:#fffdf6!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table{color:#12264d!important;background:#fffdf6!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table th{
+  background:#f3ecd4!important;color:#5a4a2a!important;border-bottom-color:rgba(169,127,44,.45)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td{
+  background:#fffdf6!important;color:#12264d!important;border-bottom-color:rgba(18,38,77,.18)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table tbody tr:nth-child(even) td{background:#fdf8ec!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator tr.bl-res-own .bl-res-nameline,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator tr.bl-res-own .bl-res-nameline .bl-own{
+  color:#2a7fdb!important;-webkit-text-fill-color:#2a7fdb!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator tr.bl-res-enemy .bl-res-nameline,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator tr.bl-res-enemy .bl-res-nameline .bl-enemy{
+  color:#c23b2e!important;-webkit-text-fill-color:#c23b2e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-tacs{color:#3d4a63!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-leader{background:#c9a44a!important;background-image:none!important;color:#241a05!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-dealt{color:#a93226!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-taken{color:#c23b2e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-heal{color:#159947!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-act{color:#5a4a2a!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-remain{color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-zero{color:#6b7280!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table tfoot td{color:#12264d!important;border-top-color:rgba(169,127,44,.55)!important}
+@media(max-width:760px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table tr{
+    background:#fffdf6!important;border-color:rgba(18,38,77,.28)!important;box-shadow:none!important}
+}
+
+/* 2027-01-03 04:22 戦闘ログをサンプル同様・実ゲーム形式（灰地・淡青/淡赤カード・黒文字） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-tabs button{
+  background:#f7f2df!important;background-image:none!important;border-color:#c9b98d!important;
+  border-top-color:#c9b98d!important;color:#5a4a2a!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-battlelog .bl-log-tabs button.on{
+  background:#2f5da8!important;background-image:none!important;border-color:#244a86!important;
+  color:#fff!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-panes{grid-template-columns:minmax(0,1fr)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-pane,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-panes.bl-multi .bl-log-pane{
+  background:#e9ebeb!important;border:1px solid #aeb6bb!important;border-radius:8px!important;
+  color:#222!important;padding:12px!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-pane-title,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-panes.bl-multi .bl-pane-title{
+  display:block!important;background:#f3ecd4!important;background-image:none!important;
+  border:1px solid #c9b98d!important;border-radius:6px!important;color:#5a4a2a!important;
+  font-size:15px!important;font-weight:800!important;text-align:left!important;
+  padding:5px 12px!important;margin:0 0 10px!important;letter-spacing:0!important;text-shadow:none!important;box-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-doc{color:#222!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-doc-head{color:#222!important;font-weight:800!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-doc-body{color:#222!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-doc-body b{color:#222!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-doc-muted .bl-doc-body{color:#444!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-doc-tacname.bl-own{color:#2a7fdb!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-doc-tacname.bl-enemy{color:#c23b2e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-block{
+  background:transparent!important;background-image:none!important;border:0!important;
+  border-radius:0!important;padding:0!important;margin:0 0 16px!important;box-shadow:none!important;color:#222!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-head{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  border-radius:4px!important;padding:7px 10px!important;margin:0!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-block.bl-own .bl-log-head{background:#d7e6f5!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-block.bl-enemy .bl-log-head{background:#f6d9d6!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-head img{
+  width:44px!important;height:58px!important;flex:0 0 44px!important;object-fit:cover!important;
+  border-radius:5px!important;border:1px solid #8a8f94!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-card-main{flex:1 1 auto;min-width:0}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-card-top{
+  display:flex;align-items:center;gap:10px;line-height:1.35;min-width:0}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-name{
+  font-weight:700!important;font-size:15px!important;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-block.bl-own .bl-log-name{color:#2a7fdb!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-block.bl-enemy .bl-log-name{color:#c23b2e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-lv{color:#5a4a2a;font-weight:800;font-size:12px;white-space:nowrap}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-hpbar{
+  max-width:280px;height:6px;background:#c9ced2;border-radius:3px;margin-top:6px;overflow:hidden}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-hpbar i{display:block;height:100%;background:#7fb069}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-block.bl-enemy .bl-hpbar i{background:#d96a5a}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-card-stats{display:flex;gap:14px;flex:none;margin-left:auto}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-stat{flex:none;text-align:center;min-width:52px}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-stat span{
+  display:block;color:#6b5a33;font-size:11.5px;font-weight:700;line-height:1.3}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-stat b{
+  display:block;color:#222;font-size:15px;line-height:1.3}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-stat b.bl-num-fire{color:#c23b2e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-stat b.bl-num-heal{color:#159947!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-action-line{
+  display:flex;align-items:baseline;gap:14px;padding:9px 2px 8px;
+  border-bottom:1px solid #d8d5c8;color:#222;line-height:1.45}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-action-line .bl-own{color:#2a7fdb!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-action-line .bl-enemy{color:#c23b2e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-speed{
+  margin-left:auto;color:#8a6d2f;font-weight:700;white-space:nowrap}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-row,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-eff{
+  color:#222!important;margin:4px 0 4px 118px!important;line-height:1.55!important;font-size:14.5px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-row:has(.bl-prep-label),
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-row:has(.bl-chip){
+  margin-left:0!important;display:flex!important;align-items:flex-start!important;gap:10px!important;flex-wrap:wrap!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-prep-label,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-chip{
+  flex:0 0 104px!important;width:104px!important;box-sizing:border-box!important;text-align:center!important;
+  background:#f3ecd4!important;background-image:none!important;border:1px solid #c9b98d!important;
+  border-radius:999px!important;color:#5a4a2a!important;font-weight:800!important;
+  font-size:12.5px!important;line-height:1.3!important;padding:3px 4px!important;white-space:normal!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-chip i{display:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-own{color:#2a7fdb!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-enemy{color:#c23b2e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-eff-name{color:#5a4a2a!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-state-eff.bl-own{color:#2a7fdb!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-state-eff.bl-enemy{color:#c23b2e!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-turn-end{
+  margin:12px 0 0;padding:5px 12px;background:#f3ecd4;border:1px solid #c9b98d;
+  border-radius:6px;color:#5a4a2a;font-weight:800;line-height:1.4}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-order{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#dfe3e6;
+  border-radius:6px;padding:9px 10px;margin-top:8px}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-order-item{position:relative;display:inline-block}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-order-item img{
+  width:40px;height:53px;object-fit:cover;border-radius:5px;display:block}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-order-own img{border:2px solid #2a7fdb}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-order-enemy img{border:2px solid #c23b2e}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-order-item b{
+  position:absolute;right:-4px;bottom:-4px;background:#fff;border:1px solid #8a8f94;
+  border-radius:50%;width:16px;height:16px;line-height:15px;text-align:center;font-size:11px;color:#222}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-order-arrow{color:#c23b2e;font-weight:900;font-size:20px}
+@media(max-width:640px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-pane{padding:10px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-head{gap:6px!important;padding:6px 7px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-head img{
+    width:34px!important;height:45px!important;flex-basis:34px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-card-stats{gap:6px}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-stat{min-width:36px}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-stat span{font-size:10.5px}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-stat b{font-size:13px}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-name{font-size:13px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-prep-label,
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-chip{flex-basis:76px!important;width:76px!important;font-size:11.5px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-row,
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-eff{margin-left:86px!important;font-size:13.5px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-row:has(.bl-prep-label),
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-log-row:has(.bl-chip){margin-left:0!important}
+}
+/* 相手は外枠＋内枠の二重余白で自軍より狭かったため、内枠の左右余白を外して同幅に */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-enemy-free{
+  padding-left:0!important;padding-right:0!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup{
+  padding-left:9px!important;padding-right:9px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-enemy-grid .sim-enemy-slot{
+  padding:8px!important}
+@media(max-width:860px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-matchup{
+    padding-left:8px!important;padding-right:8px!important}
+}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-wdl-cards,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-wdl-bar,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-draw-reason,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-remain-row,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-heal-eff,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-coverage,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-report-cta{
+  margin-left:0!important;margin-right:auto!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-h{color:#12264d!important;border-left-color:#c9a44a!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-total{color:#12264d!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-totev{color:#1d4fa1!important}

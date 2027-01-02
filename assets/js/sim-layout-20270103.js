@@ -170,7 +170,7 @@
       + '<p class="sim-save-note">保存した編成：<span class="sim-save-note-val">保存なし</span></p></div>'
       + '<div class="sim-save-input-row"></div><div class="sim-save-btn-row"></div>';
     var shareTools = el('div', 'sim-share-tools');
-    shareTools.innerHTML = '<label for="sim-share-url">共有URL（開くと編成が復元されます）</label>'
+    shareTools.innerHTML = '<label for="sim-share-url">共有URL</label>'
       + '<div class="sim-share-row"></div><div class="sim-share-btn-row"></div>';
     saveShare.appendChild(saveTools); saveShare.appendChild(shareTools);
     b1.appendChild(saveShare);
@@ -207,9 +207,10 @@
     saveInputRow.appendChild(saveClearBtn);
     if (saveBtn) $('.sim-save-btn-row', saveTools).appendChild(saveBtn);
     var shareRowEl = $('.sim-share-row', shareTools);
-    if (shareUrl) shareRowEl.appendChild(shareUrl);
-    if (shareCopy) shareRowEl.appendChild(shareCopy);
-    if (shareNative) $('.sim-share-btn-row', shareTools).appendChild(shareNative);
+    /* URL欄は表示しない（値はコピー処理用にDOMへ保持）。共有する／コピーを横並び */
+    if (shareUrl) shareUrl.hidden = true;
+    if (shareNative) shareRowEl.appendChild(shareNative);
+    if (shareCopy) { shareCopy.textContent = 'コピー'; shareRowEl.appendChild(shareCopy); }
     var savedNames = function () {
       var sel = $('#sim-saves', sim);
       if (!sel) return [];

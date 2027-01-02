@@ -3553,12 +3553,21 @@
         +(x.diverted?'<span class="bl-log-act '+actCls+'">'+act+'</span>':'')
       :'<span class="bl-log-act '+actCls+'">'+act+'</span>')+'</div>'+rateHtml+ctrlHtml+eff;
   }).join('');
+  var hpPct=snap?Math.max(0,Math.min(100,snap.remain/100)):0;
   return '<div class="bl-log-block bl-'+side+'"><div class="bl-log-head">'+img
+   +'<div class="bl-card-main"><div class="bl-card-top">'
    +(isLeaderBlock?'<span class="bl-res-leader">大将</span>':'')
-   +'<span class="bl-log-name">['+esc(name)+']</span>'
-   +'<span class="bl-side bl-'+side+'">'+(side==='own'?'自軍':'相手軍')+'</span>'
-   +(snap?'<span class="bl-log-stats">Lv50　兵力 <b>'+fmt(snap.remain)+'</b>　撃破数 <b class="bl-num-fire">'+fmt(turnDealt)+'</b>　救援 <b class="bl-num-heal">'+fmt(turnHeal)+'</b>'+(speed?'　行動開始 速度 <b>'+fmt(speed)+'</b>':'')+'</span>':'')
-   +'</div>'+rows+'</div>';
+   +'<span class="bl-log-name">['+esc(name)+']</span><span class="bl-lv">Lv50</span></div>'
+   +(snap?'<div class="bl-hpbar"><i style="width:'+hpPct+'%"></i></div>':'')
+   +'</div>'
+   +(snap?'<div class="bl-card-stats">'
+     +'<div class="bl-stat"><span>兵力</span><b>'+fmt(snap.remain)+'</b></div>'
+     +'<div class="bl-stat"><span>撃破数</span><b class="bl-num-fire">'+fmt(turnDealt)+'</b></div>'
+     +'<div class="bl-stat"><span>救援</span><b class="bl-num-heal">'+fmt(turnHeal)+'</b></div></div>':'')
+   +'</div>'
+   +'<div class="bl-action-line"><span class="bl-'+side+'">['+esc(name)+']</span>'
+   +'<span>行動開始</span><span class="bl-speed">速度 '+(speed?fmt(speed):'—')+'</span></div>'
+   +rows+'</div>';
  }
  function turnPane(lines,enemyLines,hasEnemy,remain,turnIndex,events,eventMeta){
   var all=lines.concat(enemyLines).filter(function(x){return !x.afterEnd;});
@@ -3676,9 +3685,17 @@
   order.forEach(function(g){g.lines.sort(function(a,b){
    return linePhase(a)-linePhase(b)||(a.seq||0)-(b.seq||0);});});
   void tf;void ef;void hasEnemy;
+  var orderHtml=order.length?'<div class="bl-turn-end">ターン'+(turnIndex+1)+'終了</div>'
+   +'<div class="bl-order">'+order.map(function(g,i){
+     var src=imgOf(g.name);
+     return (i?'<span class="bl-order-arrow">›</span>':'')
+      +'<span class="bl-order-item bl-order-'+g.side+'">'
+      +(src?'<img src="'+esc(src)+'" data-b64="'+esc(src)+'.b64" alt="'+esc(g.name)+'" loading="lazy" decoding="async">':'')
+      +'<b>'+(i+1)+'</b></span>';}).join('')+'</div>':'';
   return ''
    +(order.length?order.map(function(g){return warlordBlock(g.name,g.side,g.lines,turnIndex);}).join('')
      :'<div class="bl-note">このターンの発動はありません。</div>')
+   +orderHtml
    +(remain&&remain.ended?'<div class="bl-note bl-end-note">大将潰走のため、この時点で戦闘終了。</div>':'');
  }
  function startPane(data,ownTurns,enemyTurns){
@@ -3839,8 +3856,7 @@
   var panes=Array.prototype.slice.call(log.querySelectorAll('[data-log-pane]'));
   var tabs=Array.prototype.slice.call(log.querySelectorAll('[data-log-tab]'));
   if(!panes.length)return;
-  var w=window.innerWidth||0;
-  var cols=w>=1200?3:(w>=900?2:1);
+  var cols=1; /* サンプル同様、合戦開始/ターンは1列で縦に読む */
   cols=Math.min(cols,panes.length);
   var idx=panes.findIndex(function(p){return p.getAttribute('data-log-pane')===logTab;});
   if(idx<0)idx=0;
@@ -5016,6 +5032,63 @@
   return map;
  }
  var lastSig='';
+
+ /* 代表1戦ログ（サーバー生成）をサンプル同様・実ゲーム形式へ組み替える:
+    武将カード帯（画像・名前・Lv・兵力バー・兵力/撃破数/救援）→
+    行動開始・速度→準備期間/通常攻撃ラベル→ターン終了・行動順。
+    速度は代表ログ側に実効速度データが無いため基礎速度で代用せず「—」。 */
+ function decorateAnchorLog(log){
+  log.querySelectorAll('.bl-log-pane').forEach(function(pane){
+   var pid=pane.getAttribute('data-log-pane')||'';
+   if(pid==='start')return;
+   var blocks=Array.prototype.slice.call(pane.querySelectorAll('.bl-log-block'));
+   blocks.forEach(function(block){
+    var head=block.querySelector('.bl-log-head');
+    if(!head||head.querySelector('.bl-card-main'))return;
+    var nameEl=head.querySelector('.bl-log-name');
+    var name=nameEl?nameEl.textContent.replace(/^\[|\]$/g,''):'';
+    var side=block.classList.contains('bl-enemy')?'enemy':'own';
+    var m=(head.textContent||'').match(/兵力\s*([\d,]+)[\s\S]*撃破数\s*([\d,]+)[\s\S]*救援\s*([\d,]+)/);
+    var troops=m?m[1]:'—',dealt=m?m[2]:'—',heal=m?m[3]:'—';
+    var remain=m?parseInt(m[1].replace(/,/g,''),10):0;
+    var hpPct=Math.max(0,Math.min(100,remain/100));
+    var leader=head.querySelector('.bl-res-leader');
+    var src=imgOf(name);
+    head.innerHTML=(src?'<img src="'+esc(src)+'" data-b64="'+esc(src)+'.b64" alt="'+esc(name)+'" loading="lazy" decoding="async">':'')
+     +'<div class="bl-card-main"><div class="bl-card-top">'
+     +(leader?'<span class="bl-res-leader">大将</span>':'')
+     +'<span class="bl-log-name">['+esc(name)+']</span><span class="bl-lv">Lv50</span></div>'
+     +'<div class="bl-hpbar"><i style="width:'+hpPct+'%"></i></div></div>'
+     +'<div class="bl-card-stats">'
+     +'<div class="bl-stat"><span>兵力</span><b>'+esc(troops)+'</b></div>'
+     +'<div class="bl-stat"><span>撃破数</span><b class="bl-num-fire">'+esc(dealt)+'</b></div>'
+     +'<div class="bl-stat"><span>救援</span><b class="bl-num-heal">'+esc(heal)+'</b></div></div>';
+    var act=document.createElement('div');
+    act.className='bl-action-line';
+    act.innerHTML='<span class="bl-'+side+'">['+esc(name)+']</span>'
+     +'<span>行動開始</span><span class="bl-speed">速度 —</span>';
+    head.after(act);
+   });
+   if(blocks.length&&!pane.querySelector('.bl-turn-end')){
+    var turnNo=pid.replace(/^t/,'');
+    var end=document.createElement('div');
+    end.className='bl-turn-end';end.textContent='ターン'+turnNo+'終了';
+    pane.appendChild(end);
+    var order=document.createElement('div');
+    order.className='bl-order';
+    order.innerHTML=blocks.map(function(block,i){
+     var nameEl=block.querySelector('.bl-log-name');
+     var name=nameEl?nameEl.textContent.replace(/^\[|\]$/g,''):'';
+     var side=block.classList.contains('bl-enemy')?'enemy':'own';
+     var src=imgOf(name);
+     return (i?'<span class="bl-order-arrow">›</span>':'')
+      +'<span class="bl-order-item bl-order-'+side+'">'
+      +(src?'<img src="'+esc(src)+'" data-b64="'+esc(src)+'.b64" alt="'+esc(name)+'" loading="lazy" decoding="async">':'')
+      +'<b>'+(i+1)+'</b></span>';}).join('');
+    pane.appendChild(order);
+   }
+  });
+ }
  function render(){
   organize();
   var out=window.__simLastResult,data=window.__simBattleData;
@@ -5139,6 +5212,7 @@
      '<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-heal-num">回復量は緑</span></div>'
      +tabHtml+'<div class="bl-log-panes">')
     +'<div class="bl-note">Lv50・開始兵力1人10,000（部隊30,000）想定の代表1戦のログです。勝率・残兵は全試行の平均です。</div>';
+   decorateAnchorLog(log);
   }else{
    log.innerHTML=resultHtml(data,troops,ownTurns,enemyTurns)+'<h3 class="bl-h">ターンログ（代表1戦）</h3><div class="bl-note">代表1戦のシミュレーションです。実戦ログの再現ではありません。</div>'
     +'<div class="bl-legend"><span class="bl-own">■自軍（武将・戦法・効果・兵損）</span><span class="bl-enemy">■相手軍（武将・戦法・効果・兵損）</span><span class="bl-heal-num">回復量は緑</span></div>'+logHtml(data,ownTurns,enemyTurns,troops)

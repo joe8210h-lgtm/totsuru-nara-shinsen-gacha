@@ -247,9 +247,7 @@ function heiField(cls,label){
 grid.innerHTML=ROLES.map(function(role,i){
 return '<div class="sim-slot" data-slot="'+i+'"><div class="sim-head"><div class="sim-role">'+role+'</div><div class="sim-busho-main">'
 
- +'<label for="sim-busho-input-'+i+'">武将</label><div class="sim-busho-wrap"><div class="sim-busho-search"><input class="sim-busho-input" id="sim-busho-input-'+i+'" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sim-busho-suggest-'+i+'" aria-autocomplete="list" placeholder="武将名・読み・戦法・勢力"><button type="button" class="sim-busho-clear" aria-label="武将検索をクリア" hidden>×</button></div><div class="busho-suggest sim-busho-suggest" id="sim-busho-suggest-'+i+'" role="listbox" aria-label="武将検索候補" hidden></div></div><select class="sim-busho" hidden aria-hidden="true" tabindex="-1"><option value="">未選択</option>'+bushoOpts+'</select></div><figure class="sim-thumb" aria-hidden="true"><img class="sim-thumb-img" alt="" width="54" height="72" loading="lazy" decoding="async"><span class="sim-thumb-empty">武将</span></figure></div>'
-+'<div class="sim-subrow"><div class="sim-mini"><label>凸数</label><select class="sim-totsu">'+opts(['0','1','2','3','4','5'],'0','')+'</select></div>'
-+'</div>'
+ +'<label for="sim-busho-input-'+i+'">武将</label><div class="sim-busho-wrap"><div class="sim-busho-search"><input class="sim-busho-input" id="sim-busho-input-'+i+'" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sim-busho-suggest-'+i+'" aria-autocomplete="list" placeholder="武将名・読み・戦法・勢力"><button type="button" class="sim-busho-clear" aria-label="武将検索をクリア" hidden>×</button></div><div class="busho-suggest sim-busho-suggest" id="sim-busho-suggest-'+i+'" role="listbox" aria-label="武将検索候補" hidden></div></div><select class="sim-busho" hidden aria-hidden="true" tabindex="-1"><option value="">未選択</option>'+bushoOpts+'</select></div><div class="sim-totsu-field"><label class="sim-totsu-label" for="sim-totsu-'+i+'">凸数</label><select class="sim-totsu" id="sim-totsu-'+i+'" aria-label="自軍'+role+'の凸数">'+opts([{value:'0',label:'0凸'},{value:'1',label:'1凸'},{value:'2',label:'2凸'},{value:'3',label:'3凸'},{value:'4',label:'4凸'},{value:'5',label:'5凸'}],'0','')+'</select></div><figure class="sim-thumb" aria-hidden="true"><img class="sim-thumb-img" alt="" width="54" height="72" loading="lazy" decoding="async"><span class="sim-thumb-empty">武将</span></figure></div>'
 +'<label class="sim-koyu-label">固有戦法</label><div class="sim-koyu"></div>'
 +'<div class="sim-tacrow"><div class="sim-tac-cell">'+tacField(i,1)+'</div><div class="sim-tac-cell">'+tacField(i,2)+'</div></div>'
 +'<div class="sim-heigaku"><label>兵学メイン（奇）</label>'+heiField('sim-hei','兵学メイン（奇）')+'<div class="sim-hei-note"></div>'
@@ -527,11 +525,8 @@ function applyEnemyShare(data,fallbackSeason){
         +'<input class="sim-busho-input sim-enemy-busho" id="sim-enemy-busho-input-'+i+'" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sim-enemy-busho-suggest-'+i+'" aria-autocomplete="list" placeholder="武将名・読み・戦法・勢力" aria-label="相手'+role+'の武将">'
         +'<button type="button" class="sim-busho-clear sim-enemy-busho-clear" aria-label="相手'+role+'の武将検索をクリア" hidden>×</button></div>'
         +'<div class="busho-suggest sim-busho-suggest sim-enemy-suggest" id="sim-enemy-busho-suggest-'+i+'" role="listbox" aria-label="相手'+role+'の武将検索候補" hidden></div></div></div>'
+        +'<div class="sim-totsu-field"><label class="sim-totsu-label" for="sim-enemy-totsu-'+i+'">凸数</label><select class="sim-totsu sim-enemy-totsu" id="sim-enemy-totsu-'+i+'" aria-label="相手'+role+'の凸数">'+[0,1,2,3,4,5].map(function(n){return '<option value="'+n+'">'+n+'凸</option>';}).join('')+'</select></div>'
         +'<figure class="sim-thumb" aria-hidden="true"><img class="sim-thumb-img" alt="" width="54" height="72" loading="lazy" decoding="async"><span class="sim-thumb-empty">武将</span></figure></div>'
-        +'<div class="sim-subrow"><div class="sim-mini"><label for="sim-enemy-totsu-'+i+'">凸数</label>'
-        +'<select class="sim-totsu sim-enemy-totsu" id="sim-enemy-totsu-'+i+'" aria-label="相手'+role+'の凸数">'
-        +[0,1,2,3,4,5].map(function(n){return '<option value="'+n+'">'+n+'</option>';}).join('')
-        +'</select></div></div>'
         +'<label class="sim-koyu-label">固有戦法</label><div class="sim-koyu"></div>'
         +'<div class="sim-tacrow">'+enemyTacField(role,i,1)+enemyTacField(role,i,2)+'</div>'
         +'<div class="sim-heigaku"><label>兵学メイン（奇）</label>'
@@ -669,8 +664,7 @@ function heiRenderSuggest(field){
  if(!input||!box||input.disabled)return;
  if(clear)clear.hidden=!input.value;
  var q=simNorm(input.value).trim();
- /* 確定済みの名前そのままでは全候補を出す（選び直し用） */
- if(sel.value&&input.value===heiLabelOf(sel.value))q='';
+ if(!q){heiCloseSuggest(field);return;}
  var entries=heiEntriesOf(field),scored=[];
  entries.forEach(function(e,idx){
   if(!q){scored.push({e:e,score:5,idx:idx});return;}
@@ -732,7 +726,7 @@ function heiBindSearch(field){
  input.addEventListener('focus',function(){
   heiCloseAll(field);
   if(input.value&&input.value===field._heiLast)input.select();
-  heiRenderSuggest(field);
+  else if(input.value.trim())heiRenderSuggest(field);
  });
  input.addEventListener('blur',function(){
   var typed=input.value.trim();
@@ -863,7 +857,7 @@ Object.keys(simFactionMap).forEach(function(k){var e=simFactionMap[k];e.sub=e.n+
 simEntries.forEach(function(e){e.keys=[simNorm(e.label)].concat(e.reads.map(simNorm));});
 var simTypeRank={'武将':0,'勢力':1,'戦法':2};
 /* スマホ: ソフトキーボードの高さをCSS変数へ渡し、検索候補をキーボード直上に固定する */
-(function(){if(!window.visualViewport)return;function upd(){var vv=window.visualViewport;var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--sim-kb',kb+'px');}window.visualViewport.addEventListener('resize',upd);window.visualViewport.addEventListener('scroll',upd);upd();})();
+(function(){if(!window.visualViewport)return;function upd(){var vv=window.visualViewport;var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--sim-kb',kb+'px');}window.visualViewport.addEventListener('resize',upd);upd();})();
 function simScoreOf(e,q){
  var best=99,bestRead='';
  e.keys.forEach(function(k,i){

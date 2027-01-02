@@ -2240,3 +2240,65 @@ html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-progress li,
 html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-progress strong,
 html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-outlook h3{color:#12264d!important}
 html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-progress .sus-desc{color:#3d4c6e!important}
+
+/* 2027-01-03 04:48-04:51 横の高さ揃え・グラつき・カード頭配置・結果表の格子 */
+/* グラつき: スクロールバーの出入りで横幅が跳ねて文字が折り返し直すのを止める */
+html.sim-layout-20270103[data-view="simulator"]{
+  overflow-y:scroll!important;scrollbar-gutter:stable!important}
+html.sim-layout-20270103[data-view="simulator"] body{overflow-x:clip!important}
+#koyu-tip{pointer-events:none!important;max-width:min(340px,calc(100vw - 24px))!important}
+/* 横並びの項目は高さ44px・上端そろえ */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-save-share{align-items:start!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-save-head,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-share-tools>label{
+  height:24px!important;display:flex!important;align-items:center!important;margin:0!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-save-input-row,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-share-row{
+  align-items:stretch!important;margin-top:5px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-save-input-row input,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-save-input-row button,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-share-row button,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-save-btn-row button{
+  height:44px!important;min-height:44px!important;box-sizing:border-box!important;
+  padding-top:0!important;padding-bottom:0!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-own-settings,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-settings{align-items:center!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-own-settings select,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-settings select,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-own-row2 select,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-own-row2 #sim-clear,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-own-row2 .sim-total-cost,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-row2 select,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-row2 button,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-row2 .sim-total-cost{
+  height:44px!important;min-height:44px!important;box-sizing:border-box!important;
+  padding-top:0!important;padding-bottom:0!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-own-row2,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-enemy-row2{align-items:flex-end!important}
+/* カード頭: 1行目「大将　凸」、2行目「武将名　画像」（自軍・相手とも） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+  grid-template-columns:minmax(0,1fr) 52px!important;gap:4px 6px!important;align-items:stretch!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-role{
+  grid-column:1!important;grid-row:1!important;justify-self:start!important;
+  height:40px!important;min-height:40px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-totsu-field{
+  grid-column:2!important;grid-row:1!important;width:52px!important;height:40px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-busho-main,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-busho-wrap,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-enemy-busho-wrap{
+  grid-column:1!important;grid-row:2!important;min-width:0!important;width:100%!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb{
+  grid-column:2!important;grid-row:2!important;width:52px!important;height:40px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb img,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb-img{
+  width:52px!important;height:40px!important;object-fit:cover!important;object-position:top!important}
+/* 結果表は格子（罫線）で項目を見やすく */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table{
+  border-collapse:collapse!important;border:1.5px solid rgba(122,92,20,.65)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table th,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td{
+  border:1px solid rgba(122,92,20,.45)!important;padding:7px 8px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table thead th{
+  background:#efe3c2!important;border-bottom:2px solid rgba(122,92,20,.7)!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table tfoot td{
+  background:#efe3c2!important;border-top:2px solid rgba(122,92,20,.7)!important}

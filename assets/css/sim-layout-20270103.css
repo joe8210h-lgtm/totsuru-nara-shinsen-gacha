@@ -2095,3 +2095,137 @@ html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-tots
   html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-totsu-field{
     grid-column:3!important;grid-row:2!important}
 }
+
+/* 2027-01-03 04:34-04:41 相手戦法欄・横列高さ・結果表・手順削除・スクロール揺れ */
+/* 手順①〜④カードは全幅で削除 */
+html.sim-layout-20270103 body.pro-ui #panel-busho .sim-steps{display:none!important}
+/* 見出し帯は縦半分、文字は見切れさせない */
+html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero{
+  padding:2px 2px 0!important;gap:2px 10px!important;align-items:center!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero-title{
+  font-size:clamp(17px,2vw,22px)!important;line-height:1.25!important;white-space:nowrap!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero-count{
+  font-size:clamp(13px,1.6vw,18px)!important;line-height:1.25!important;
+  padding:2px 8px!important;white-space:nowrap!important}
+@media(max-width:860px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero-title{font-size:16px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero-count{font-size:12px!important;padding:1px 4px!important}
+}
+@media(max-width:400px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero-title{font-size:14px!important;letter-spacing:-.02em!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero-count{font-size:10.5px!important;letter-spacing:-.03em!important;padding:1px 2px!important}
+}
+/* 横列の高さを40pxに統一（役割・検索欄・武将画像・凸数）、武将名を見切れさせない */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+  grid-template-columns:auto minmax(0,1fr) 30px 52px!important;gap:4px!important;align-items:start!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-role{
+  height:40px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb{
+  grid-column:3!important;width:30px!important;height:40px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb img,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb-img{
+  width:30px!important;height:40px!important;object-fit:cover!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-totsu-field{
+  grid-column:4!important}
+@media(max-width:1400px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head{
+    grid-template-columns:minmax(0,1fr) 30px 52px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-thumb{
+    grid-column:2!important;grid-row:2!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-totsu-field{
+    grid-column:3!important;grid-row:2!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-head .sim-role{
+    height:32px!important}
+}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-busho-search,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-tac-search,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-hei-search{
+  height:40px!important;min-height:40px!important;box-sizing:border-box!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-busho-input,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-tac-input,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-hei-input{
+  height:100%!important;min-height:0!important;box-sizing:border-box!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-busho-clear,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-tac-clear,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-hei-clear{
+  height:100%!important;width:30px!important;flex:0 0 30px!important;box-sizing:border-box!important}
+/* 相手の固有戦法・戦法効果欄の高さを自軍に合わせる */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-slot .sim-koyu{
+  height:auto!important;min-height:122px!important;box-sizing:border-box!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-slot .sim-tac-info{
+  height:auto!important;min-height:96px!important;box-sizing:border-box!important}
+@media(max-width:720px){
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-slot .sim-koyu{min-height:118px!important}
+  html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .sim-slot .sim-tac-info{min-height:104px!important}
+}
+/* 結果表: 数字をひと回り大きく、大将は武将名の上、名前は折り返さない */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-dealt,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-taken,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-heal,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-act,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table td.bl-res-remain{
+  font-size:17px!important;font-weight:800!important;white-space:nowrap!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table th{
+  font-size:14px!important;font-weight:800!important;white-space:nowrap!important;text-align:center!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-nameline{
+  display:block!important;white-space:nowrap!important;font-size:16px!important;font-weight:800!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-nameline .bl-res-leader{
+  display:block!important;width:fit-content!important;margin:0 0 3px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-name{
+  white-space:normal!important;word-break:keep-all!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-tacs{
+  display:block!important;font-size:12.5px!important;line-height:1.5!important}
+/* スクロール揺れ: 固定透かしレイヤーをやめ、スクロール連動の再描画を止める */
+html.sim-layout-20270103[data-view="simulator"] body{position:relative}
+html.sim-layout-20270103[data-view="simulator"] body::before{
+  position:absolute!important;inset:0!important;height:auto!important;
+  transform:none!important;will-change:auto!important}
+html.sim-layout-20270103[data-view="simulator"]{overflow-anchor:none}
+
+/* 2027-01-03 04:42 PCのみ「戦闘シミュのあれこれ」メニュー削除（スマホは残す） */
+@media(min-width:861px){
+  html.sim-layout-20270103 body.pro-ui nav.site-nav a.sim-nav-arekore{display:none!important}
+}
+/* 武将画像も横列40pxに合わせる（詳細度を上げて旧59px指定に勝つ） */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-grid .sim-slot .sim-head .sim-thumb,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator #sim-enemy-grid .sim-slot .sim-head .sim-thumb{
+  width:30px!important;height:40px!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero{
+  height:auto!important;min-height:0!important;grid-template-rows:auto!important;align-content:center!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero-title,
+html.sim-layout-20270103 body.pro-ui #panel-busho .sim-hero-count{margin:0!important}
+
+/* 2027-01-03 04:44 文章カードは生成り地・視認性の高い文字色、段落と折り返し最適化 */
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-history-card,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-guide-card{
+  background:#f7f1e1!important;background-image:none!important;
+  border:1px solid rgba(169,127,44,.5)!important;color:#12264d!important;
+  box-shadow:none!important;padding:14px 16px!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story h2,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-guide-card h2{
+  color:#7a5c14!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-card{
+  background:#fffdf6!important;background-image:none!important;
+  border:1px solid rgba(169,127,44,.4)!important;color:#12264d!important;
+  box-shadow:none!important;padding:12px 14px!important;margin-bottom:12px!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-card p,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story p,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-history-card p,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-guide-card p{
+  color:#12264d!important;font-size:15px!important;line-height:1.85!important;
+  font-weight:500!important;margin:0 0 10px!important;text-align:left!important;
+  word-break:keep-all!important;overflow-wrap:anywhere!important;
+  line-break:strict!important;text-wrap:pretty}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-card p:last-child,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story p:last-child{margin-bottom:0!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sus-badge{
+  background:rgba(201,164,74,.25)!important;color:#7a5c14!important;
+  border:1px solid rgba(169,127,44,.55)!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story *,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-history-card *,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-guide-card *{
+  text-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story a,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-guide-card a{color:#1d4fa1!important}

@@ -3973,8 +3973,8 @@
     +'<colgroup><col class="bl-col-name"><col class="bl-col-num"><col class="bl-col-num">'
     +'<col class="bl-col-num"><col class="bl-col-act"><col class="bl-col-num"></colgroup>'
     +'<thead><tr>'
-    +'<th class="bl-th-name">武将</th><th class="bl-th-dealt">与ダメ</th><th class="bl-th-taken">被ダメ</th>'
-    +'<th class="bl-th-heal">回復</th><th class="bl-th-act">発動</th><th class="bl-th-remain">残兵</th>'
+    +'<th class="bl-th-name">武将</th><th class="bl-th-dealt">与ダメージ</th><th class="bl-th-taken">被ダメージ</th>'
+    +'<th class="bl-th-heal">回復量</th><th class="bl-th-act">戦法発動</th><th class="bl-th-remain">残兵</th>'
     +'</tr></thead><tbody>'+rows(members,turns,sideCls,srcList)+'</tbody>'
     +'<tfoot><tr class="bl-res-total"><td class="bl-res-name"><span class="bl-res-nameline">合計</span></td>'
     +numCell('bl-res-dealt',members.reduce(function(a,m){return a+m.kills;},0))

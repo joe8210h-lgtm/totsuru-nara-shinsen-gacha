@@ -2302,3 +2302,29 @@ html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table thead
   background:#efe3c2!important;border-bottom:2px solid rgba(122,92,20,.7)!important}
 html.sim-layout-20270103 body.pro-ui #panel-busho #simulator .bl-res-table tfoot td{
   background:#efe3c2!important;border-top:2px solid rgba(122,92,20,.7)!important}
+
+/* 2027-01-03 04:52 生成り地に黄色文字はやめる／あれこれ後ろのカードは青グラデーション */
+/* 対メタ詳細など、生成り地の折りたたみ見出しは濃紺の太字にする */
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator details.am-more,
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator details.am-more>summary{
+  color:#12264d!important;background:#fffdf6!important;background-image:none!important;
+  border:1px solid rgba(122,92,20,.45)!important;text-shadow:none!important}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator details.am-more>summary{
+  font-weight:800!important;cursor:pointer}
+html.sim-layout-20270103 body.pro-ui #panel-busho #simulator details.am-more *{
+  color:#12264d!important;text-shadow:none!important}
+/* あれこれ: 後ろ（外側）のカードは青ベースのグラデーション、文章カードは生成り地のまま */
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story{
+  background:linear-gradient(180deg,#1a3560 0%,#10264a 55%,#081a38 100%)!important;
+  border:1px solid rgba(120,160,220,.45)!important;color:#eaf1ff!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story h2{
+  background:linear-gradient(180deg,#1d3a68,#10203a)!important;color:#e8c96a!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story .sus-count,
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story .sus-lead{
+  color:#eaf1ff!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story .sus-toggle{
+  background:rgba(255,255,255,.08)!important;color:#f3d98b!important;
+  border:1px solid rgba(217,164,65,.6)!important}
+html.sim-layout-20270103 body.pro-ui .sim-right-col .sim-update-story .sus-history li{
+  background:#fffdf6!important;color:#12264d!important;
+  border:1px solid rgba(122,92,20,.4)!important}

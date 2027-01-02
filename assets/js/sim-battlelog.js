@@ -3689,14 +3689,6 @@
   function line(head,html,cls){
    return '<p class="bl-doc-line'+(cls?' '+cls:'')+'"><span class="bl-doc-head">'+esc(head)+'</span><span class="bl-doc-body">'+html+'</span></p>';
   }
-  function permanent(list,sideCls){
-   return (list||[]).map(function(p){
-    var ts=(p.tacs||[]).filter(function(t){return isStaticTac(t.cls);})
-     .map(function(t){return '<span class="bl-doc-tacname '+sideCls+'">「'+esc(t.name)+'」</span>';});
-    return ts.length?'<span class="bl-doc-unit"><span class="bl-doc-warlord '+sideCls+'">'+esc(p.name)+'</span>'+ts.join('')+'</span>':'';
-   }).filter(Boolean).join('<span class="bl-doc-sep">／</span>');
-  }
-  var ownPerm=permanent(data.own,'bl-own'),enemyPerm=permanent(data.enemy,'bl-enemy');
   /* 常時効果の付与行（対象・効果量・発動率の基礎/上昇/合算）は
      ターン1行動ブロックでなく合戦開始へ集約する。 */
   function grantLines(turns,sideCls){
@@ -3749,21 +3741,69 @@
   }
   var ownGrants=grantLines(ownTurns,'bl-own');
   var enemyGrants=grantLines(enemyTurns,'bl-enemy');
-  /* 区分順は実ゲーム合戦開始タブ（士気・兵種・軍学・施設・装備・戦法）に合わせる。
-     シミュで含まない補正は推測値を出さず、その旨を明記する。 */
+  /* 合戦開始6区分は実ゲーム形式（2027-01-03 J提供画像、正本
+     battle-reports/20270103-j-image-battle-start-kuroda-mirror.md）。
+     逐次エンジン代表ログ（api/_anchor-render.js）と同じ文型・順序・
+     数値の出し方に統一する。士気は前提100、兵種属性はLv×2%、
+     軍学はエンジンのGUN_PROFILEと同値、施設は同勢力3名の連携分
+     （家門分はクライアントに表が無いため代表ログ側でのみ一致）。 */
+  function lvOf(id,def){
+   var el=(typeof document!=='undefined')&&document.getElementById(id);
+   var v=el?parseInt(el.value,10):NaN;
+   return isNaN(v)?def:v;
+  }
+  function who(list,cls){
+   var n=(list&&list[0]&&list[0].name)||'';
+   return '<span class="bl-doc-warlord '+cls+'">['+esc(n)+']</span>';
+  }
+  var sides=[
+   {list:data.own,cls:'bl-own',heishu:ownHeishu,
+    heishuLv:lvOf('sim-heishu-lv',1),gunLv:lvOf('sim-gun-lv',5)},
+   {list:data.enemy,cls:'bl-enemy',heishu:enemyHeishu,
+    heishuLv:lvOf('sim-enemy-heishu-lv',1),
+    gunLv:lvOf('sim-enemy-gun-lv',5)}].filter(function(x){
+     return x.list&&x.list.length;});
+  var morale=sides.map(function(x){
+   return who(x.list,x.cls)+'隊　士気100.00、与ダメージ100%';
+  }).join('<br>');
+  var troop=sides.map(function(x){
+   return who(x.list,x.cls)+'隊　Lv'+x.heishuLv+'　属性'
+    +(100+2*x.heishuLv).toFixed(2)+'%';
+  }).join('<br>');
+  var GUN={
+   '騎兵':{stats:{'武勇':2.5,'知略':2.5},deal:1.25,guard:1.25},
+   '鉄砲':{stats:{'武勇':2.5,'知略':2.5},deal:1.25,guard:1.25},
+   '弓兵':{stats:{'速度':5},deal:2.5,guard:0},
+   '足軽':{stats:{'統率':5},deal:0,guard:2.5}};
+  var gunRows=[];
+  sides.forEach(function(x){
+   var g=GUN[x.heishu];
+   if(!g||!x.gunLv)return;
+   var f=Math.min(5,x.gunLv)/5;
+   var head=who(x.list,x.cls)+'隊　「軍学修習-'+esc(x.heishu)
+    +'」の強化を獲得、';
+   Object.keys(g.stats).forEach(function(k){
+    gunRows.push(head+'「'+k+'」が'+(g.stats[k]*f)+'上昇');});
+   if(g.deal)gunRows.push(head+'与ダメージ'+(g.deal*f).toFixed(2)+'%上昇');
+   if(g.guard)gunRows.push(head+'被ダメージ'+(g.guard*f).toFixed(2)+'%低下');
+  });
+  var byName=(typeof window!=='undefined'&&window.__simByName)||{};
+  var facilityRows=[];
+  sides.forEach(function(x){
+   var fac=(x.list||[]).map(function(p){
+    return (byName[p.name]||{}).faction;});
+   if(fac.length===3&&fac[0]&&fac[0]===fac[1]&&fac[1]===fac[2])
+    facilityRows.push(who(x.list,x.cls)+'部隊属性5.0%上昇');
+  });
+  var senpo=[ownGrants,enemyGrants].filter(Boolean).join('<br>');
   return '<div class="bl-doc">'
-   +line('前提','<b>Lv50</b>・開始兵力1人<b>10,000</b>（部隊<b>30,000</b>）')
-   +line('士気の影響','含みません（士気・地形の個別差なし）','bl-doc-muted')
-   +line('兵種の影響','<span class="bl-own">自軍</span> <b>'+esc(ownHeishu)+'</b>'+(data.enemy?'　<span class="bl-enemy">相手軍</span> <b>'+esc(enemyHeishu)+'</b>':'')+'')
-   +line('軍学影響','設定値を反映')
-   +line('施設の影響','標準との差分のみ反映')
-   +line('装備影響','含みません（装備・ステ振りの個別差なし）','bl-doc-muted')
-   +line('戦法の影響','<span class="bl-kind-buff-txt">戦闘開始前に同時適用済み</span>')
-   +(ownPerm?line('自軍',ownPerm,'bl-doc-tac'):'')
-   +(ownGrants?line('自軍の常時効果',ownGrants,'bl-doc-tac'):'')
-   +(enemyPerm?line('相手軍',enemyPerm,'bl-doc-tac'):'')
-   +(enemyGrants?line('相手軍の常時効果',enemyGrants,'bl-doc-tac'):'')
-   +((!ownPerm&&!enemyPerm)?line('常時戦法','なし'):'')
+   +line('士気の影響',morale)
+   +line('兵種の影響',troop)
+   +line('軍学影響',gunRows.length?gunRows.join('<br>'):'なし')
+   +line('施設の影響',
+     facilityRows.length?facilityRows.join('<br>'):'なし')
+   +line('装備影響','含みません（装備の個別差なし）','bl-doc-muted')
+   +line('戦法の影響',senpo||'なし','bl-doc-tac')
    +'</div>';
  }
  function logHtml(data,ownTurns,enemyTurns,troops){

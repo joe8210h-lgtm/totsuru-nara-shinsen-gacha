@@ -143,3 +143,12 @@ tr.bl-res-enemy .bl-res-nameline .bl-enemy{color:#fca5a5;-webkit-text-fill-color
 .bl-report-cta span{display:block;padding-left:1em;font-size:12.5px;line-height:1.7;color:#c9d6ee}
 .bl-report-cta a{display:inline-block;margin:8px 0 0 1em;padding:6px 16px;border:1px solid rgba(217,164,65,.65);border-radius:999px;background:rgba(217,164,65,.16);color:#f3d98b;font-size:13px;font-weight:800;text-decoration:none}
 @media(max-width:640px){.bl-heal-eff,.bl-report-cta{padding:10px 12px}.bl-heal-eff-row{font-size:12.5px}}
+
+/* 合戦開始6区分の見出し配置を実ゲームへ（2027-01-03 J提供画像、
+   正本 battle-reports/20270103-j-image-battle-start-kuroda-mirror.md）:
+   「士気の影響」「軍学影響」は見出し単独行で本文は左端から、
+   「兵種の影響」「施設の影響」「装備影響」は見出しと同じ行に1行目。
+   見出しは本文と同サイズ。逐次代表ログ・クライアント表示共通。 */
+.bl-doc-head{font-size:1em}
+.bl-doc>.bl-doc-line:nth-child(1),.bl-doc>.bl-doc-line:nth-child(3){display:block}
+.bl-doc>.bl-doc-line:nth-child(1)>.bl-doc-head,.bl-doc>.bl-doc-line:nth-child(3)>.bl-doc-head{display:block;margin:0 0 2px}

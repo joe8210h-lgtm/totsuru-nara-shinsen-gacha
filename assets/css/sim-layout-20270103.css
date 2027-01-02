@@ -1,0 +1,460 @@
+/* 戦闘シミュ新レイアウト（2027-01-03切り替え）サンプル準拠。
+   html.sim-layout-20270103[data-view="simulator"] のときだけ有効。
+   影・グラデーションなし、中央は生成り白、自軍青・相手赤。 */
+html.sim-layout-20270103[data-view="simulator"] body{
+  background:#0a1428!important;color:#eef1f8;
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,"Yu Gothic Medium","Yu Gothic",YuGothic,sans-serif;
+  font-weight:500;overflow-x:hidden;max-width:1560px!important;margin:0 auto!important}
+html.sim-layout-20270103[data-view="simulator"] body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:url("../../assets/img/top-sumi-e-busho.webp") center top/cover no-repeat;
+  opacity:.16}
+html.sim-layout-20270103[data-view="simulator"] body>main,
+html.sim-layout-20270103[data-view="simulator"] #panel-busho{
+  position:relative;z-index:1;width:100%!important;max-width:1560px!important;margin:0 auto!important;
+  padding:0 clamp(10px,1.6vw,20px) 40px;box-sizing:border-box}
+html.sim-layout-20270103[data-view="simulator"] .sim-layout-shell *,
+html.sim-layout-20270103[data-view="simulator"] header.site-header *{
+  box-shadow:none!important;text-shadow:none!important}
+html.sim-layout-20270103[data-view="simulator"] .sim-layout-original{display:none!important}
+html:not([data-view="simulator"]) .sim-layout-shell{display:none!important}
+
+/* ヘッダー */
+html.sim-layout-20270103[data-view="simulator"] header.site-header{
+  background:transparent!important;border:none!important;padding:10px 0 0!important}
+html.sim-layout-20270103[data-view="simulator"] .site-logo img{
+  height:104px;width:auto;max-width:100%;object-fit:contain}
+html.sim-layout-20270103[data-view="simulator"] nav.site-nav{
+  display:flex;gap:6px;flex-wrap:nowrap;margin-top:8px}
+html.sim-layout-20270103[data-view="simulator"] nav.site-nav a{
+  flex:1 1 0;min-width:0;text-align:center;padding:8px 2px;border-radius:8px;
+  background:rgba(16,30,58,.88);border:1px solid rgba(201,164,74,.45);
+  color:#f7f1e1;font-size:14.5px;font-weight:700;text-decoration:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.sim-layout-20270103[data-view="simulator"] nav.site-nav a.sim-nav-history{display:none}
+html.sim-layout-20270103[data-view="simulator"] nav.site-nav a[href="#simulator"]{
+  background:#c9a44a;color:#0a1428}
+
+/* ヒーロー＋手順 */
+.sim-hero{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:6px 14px;padding:8px 2px 0}
+.sim-hero-title{margin:0;font-size:clamp(20px,2.6vw,30px);font-weight:800;color:#f7f1e1;text-align:left}
+.sim-hero-count{margin:0;text-align:center;font-size:clamp(15px,2vw,24px);font-weight:800;
+  color:#e8c96a;background:rgba(16,30,58,.88);border:1px solid rgba(201,164,74,.5);
+  border-radius:10px;padding:6px 18px;white-space:nowrap}
+.sim-steps{display:flex;flex-wrap:nowrap;gap:clamp(4px,.8vw,8px);margin:8px 0 12px}
+.sim-steps a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:7px 2px;border-radius:8px;background:rgba(16,30,58,.88);
+  border:1px solid rgba(201,164,74,.45);color:#f7f1e1;font-weight:700;font-size:15px;
+  text-decoration:none;white-space:nowrap}
+.sim-steps a span{display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:50%;background:#c9a44a;color:#0a1428;font-size:13px;font-weight:800}
+
+/* 3列 */
+.sim-layout-grid{display:grid;grid-template-columns:300px minmax(0,1fr) 240px;gap:10px;align-items:start}
+@media(max-width:1500px){.sim-layout-grid{grid-template-columns:280px minmax(0,1fr) 208px}}
+@media(max-width:1240px){.sim-layout-grid{grid-template-columns:262px minmax(0,1fr) 196px;gap:9px}}
+@media(max-width:1080px){.sim-layout-grid{grid-template-columns:252px minmax(0,1fr) 152px;gap:8px}}
+.sim-left-col,.sim-right-col{min-width:0;overflow:hidden}
+.sim-center-col{min-width:0}
+
+/* 左列 */
+.sim-menu-card{background:rgba(16,30,58,.92);border:1px solid rgba(201,164,74,.45);
+  border-radius:12px;overflow:hidden;margin-bottom:10px}
+.sim-menu-card h2{margin:0;padding:10px 14px;font-size:16px;color:#e8c96a;
+  border-bottom:1px solid rgba(201,164,74,.35)}
+.sim-menu-card a{display:block;padding:9px 14px;font-size:15px;line-height:1.4;color:#f7f1e1;
+  text-decoration:none;border-bottom:1px solid rgba(201,164,74,.18)}
+.sim-menu-card a:last-child{border-bottom:none}
+.sim-menu-card a.is-current{background:#c9a44a;color:#0a1428;font-weight:800}
+.sim-left-footer{background:rgba(16,30,58,.92);border:1px solid rgba(201,164,74,.45);
+  border-radius:12px;padding:14px 15px;font-size:14px;line-height:1.75;color:#c9d2e4}
+.sim-left-footer p{margin:0 0 12px;font-weight:500}
+.sim-left-footer .site-foot,.sim-left-footer .mz-box.legal,.sim-left-footer .support-box{display:block!important;background:transparent!important;border:none!important;padding:0!important;margin:0 0 12px!important;color:#c9d2e4!important;max-width:none!important}
+.sim-left-footer a{color:#e8c96a}
+.sim-left-footer .legal-links,.sim-left-footer .support-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sim-left-footer .support-card,.sim-left-footer .support-paypay{
+  background:rgba(22,38,74,.85);border:1px solid rgba(201,164,74,.35);border-radius:10px;padding:12px}
+.sim-left-footer button{background:#c9a44a;color:#0a1428;border:none;border-radius:8px;
+  padding:8px 14px;font-weight:800;cursor:pointer}
+@media(max-width:1080px){.sim-left-footer{padding:12px 13px;font-size:13.5px;line-height:1.7}}
+
+/* 右列 */
+.sim-right-col .sim-update-story{background:rgba(16,30,58,.92)!important;
+  border:1px solid rgba(201,164,74,.45);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.sim-right-col .sim-update-story h2{white-space:nowrap;letter-spacing:-.02em;
+  font-size:17px;color:#e8c96a;margin:0 0 10px}
+@media(max-width:1500px){.sim-right-col .sim-update-story h2{font-size:14px}}
+@media(max-width:1080px){.sim-right-col .sim-update-story h2{font-size:11px}}
+.sim-right-col .sus-count{display:none!important}
+.sim-right-col .sus-card{background:rgba(22,38,74,.85)!important;border:1px solid rgba(201,164,74,.3);
+  border-radius:10px;padding:10px 12px;margin-bottom:10px;color:#eef1f8}
+.sim-right-col .sus-card p{font-size:14.5px;line-height:1.7;font-weight:500}
+.sim-history-card,.sim-guide-card{background:rgba(16,30,58,.92);
+  border:1px solid rgba(201,164,74,.45);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.sim-guide-card h2{margin:0 0 8px;font-size:16px;color:#e8c96a}
+.sim-guide-card a{display:block;padding:8px 2px;color:#f7f1e1;text-decoration:none;
+  border-bottom:1px solid rgba(201,164,74,.18);font-size:15px}
+.sim-guide-card a:last-child{border-bottom:none}
+.sim-history-details summary{cursor:pointer;font-size:16px;font-weight:800;color:#e8c96a;padding:4px 0}
+.sim-history-details ul{list-style:none;margin:0;padding:0}
+.sim-history-details li{display:grid;grid-template-columns:6.2em 3.4em minmax(0,1fr);
+  grid-template-areas:"date cat ." "body body body";column-gap:.7em;row-gap:3px;
+  font-size:15px;line-height:1.7;font-weight:500;padding:9px 0;
+  border-bottom:1px dashed rgba(201,164,74,.28);word-break:keep-all}
+.sim-history-details li:last-child{border-bottom:0}
+.sim-history-details time{grid-area:date;white-space:nowrap;font-size:14px;align-self:center}
+.sim-history-details .update-cat,.sim-history-details .hist-cat{grid-area:cat;white-space:nowrap;
+  text-align:center;font-size:13px;padding:1px 0;border:1px solid rgba(201,164,74,.55);
+  border-radius:999px;background:rgba(201,164,74,.16);color:#e8c96a;align-self:center}
+.sim-history-details .update-body,.sim-history-details .hist-body{grid-area:body;min-width:0;font-size:14.5px;line-height:1.75}
+
+/* 中央ステップカード（生成り白・影なし） */
+.sim-center-col #simulator{background:transparent!important;border:none!important;padding:0!important}
+.sim-step-card{background:#f7f1e1;border:1px solid #c9a44a;border-radius:14px;
+  margin-bottom:14px;overflow:hidden;color:#1c2436}
+.sim-step-card-head{display:flex;align-items:center;gap:10px;padding:12px 18px;
+  background:#efe3c2;border-bottom:1px solid #d8c690}
+.sim-step-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border-radius:50%;background:#0a1428;color:#e8c96a;font-weight:800;font-size:16px}
+.sim-step-card-head h3{margin:0;font-size:19px;font-weight:800;color:#0a1428}
+.sim-step-card-body{padding:14px 16px}
+.sim-step23-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.sim-step23-row .sim-step-card{display:flex;flex-direction:column}
+.sim-step23-row .sim-step-card-body{flex:1;display:flex;flex-direction:column;justify-content:center}
+
+/* 既存シミュ部品の生成り化 */
+.sim-center-col #simulator .sim-toolbar,
+.sim-center-col #simulator .sim-top-tools{background:#fdf8ec;border:1px solid #d8c690;
+  border-radius:10px;padding:10px 12px;margin-bottom:10px;color:#1c2436}
+.sim-center-col #simulator label{color:#1c2436;font-weight:700}
+.sim-center-col #simulator input[type="text"],
+.sim-center-col #simulator input:not([type]),
+.sim-center-col #simulator select,
+.sim-center-col #simulator textarea{background:#fffdf6!important;color:#1c2436!important;
+  border:1px solid #b9a468!important;border-radius:7px}
+.sim-center-col #simulator button{background:#fffdf6;color:#0a1428;border:1px solid #b9a468;
+  border-radius:8px;font-weight:700;cursor:pointer}
+.sim-center-col #simulator .sim-army-own{background:#fdf8ec;border:1.5px solid #3a6fd8;
+  border-radius:12px;padding:8px 10px 12px;margin-bottom:12px}
+.sim-center-col #simulator .sim-saves-details{background:transparent!important;border:none!important}
+.sim-center-col #simulator .sim-saves-details>summary{list-style:none;cursor:default}
+.sim-center-col #simulator .sim-saves-details>summary::-webkit-details-marker{display:none}
+.sim-center-col #simulator .sim-own-label{background:#3a6fd8!important;color:#fff!important;
+  border-radius:6px;padding:2px 10px;font-weight:800}
+.sim-center-col #simulator #sim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sim-center-col #simulator .sim-slot{background:#fffdf6!important;border:1px solid #9db8e8!important;
+  border-radius:10px;padding:10px;color:#1c2436;min-width:0}
+.sim-center-col #simulator .sim-slot .sim-role{background:#3a6fd8;color:#fff;border-radius:5px;
+  padding:1px 8px;font-weight:800;display:inline-block}
+.sim-center-col #simulator .sim-thumb{background:#eef3ff;border:1px solid #9db8e8;border-radius:8px}
+.sim-center-col #simulator .sim-koyu,.sim-center-col #simulator .sim-tac-info{
+  background:#f3ecd7!important;color:#1c2436!important;border:1px solid #d8c690;border-radius:7px}
+.sim-center-col #simulator .busho-suggest,.sim-center-col #simulator .sim-tac-suggest,
+.sim-center-col #simulator .sim-enemy-suggest,.sim-center-col #simulator .sim-hei-suggest{
+  background:#fffdf6!important;color:#1c2436!important;
+  border:1px solid #b9a468!important;z-index:60}
+.sim-center-col #simulator .sim-hei-eff{color:#3a3f52;font-size:12.5px;line-height:1.45}
+.sim-center-col #simulator .busho-suggest-item,.sim-center-col #simulator .sim-tac-suggest-item{
+  color:#1c2436!important}
+.sim-center-col #simulator .sim-hei-panel{background:#fffdf6!important;border:1px solid #b9a468!important;z-index:60}
+.sim-center-col #simulator .sim-hei-item{color:#1c2436!important}
+.sim-center-col #simulator .sim-total-cost{color:#0a1428;font-weight:800}
+
+/* 相手（赤） */
+.sim-center-col #simulator .sim-matchup{background:#fdf8ec!important;border:1.5px solid #d84a3a!important;
+  border-radius:12px;padding:10px 12px 12px;color:#1c2436}
+.sim-center-col #simulator .sim-matchup>h3{color:#0a1428;font-size:16.5px;margin:2px 0 10px;text-align:left}
+.sim-center-col #simulator .sim-enemy-assumption{font-size:13px;color:#8a2a1e;font-weight:700}
+.sim-center-col #simulator .sim-enemy-mode button.on{background:#d84a3a!important;color:#fff!important;border-color:#d84a3a!important}
+.sim-center-col #simulator .sim-bulk-note{margin:6px 0 0;font-size:13.5px;color:#5a4a1e;text-align:left}
+.sim-center-col #simulator .sim-enemy-slot{background:#fffdf6!important;border:1px solid #e8a49b!important;
+  border-radius:10px;padding:10px;color:#1c2436;min-width:0}
+.sim-center-col #simulator .sim-enemy-detail-row{background:#fffdf6;border:1px solid #e8a49b;
+  border-radius:10px;color:#1c2436}
+.sim-center-col #simulator .sim-matchup.is-free-mode .sim-enemy-summary{display:none!important}
+.sim-center-col #simulator .sim-own-summary{display:none!important}
+.sim-center-col #simulator .sim-vs-bar{background:#efe3c2!important;color:#0a1428!important;
+  border:1px solid #d8c690;border-radius:8px}
+.sim-center-col #simulator details.sim-aux-details{background:#fdf8ec!important;
+  border:1px solid #d8c690;border-radius:10px;color:#1c2436;margin-top:10px}
+.sim-center-col #simulator details.sim-aux-details summary{color:#0a1428;font-weight:800}
+
+/* ②条件・③計算 */
+.sim-trials-lead,.sim-trials-note{margin:0 0 8px;font-size:14px;line-height:1.65;color:#3a3f52;text-align:left}
+.sim-trials-note{margin:8px 0 0}
+.sim-center-col .sim-trials-seg{display:flex;flex-wrap:nowrap;gap:6px}
+.sim-center-col .sim-trials-seg button{flex:1 1 0;min-width:0;padding:10px 2px;font-size:15px;
+  background:#fffdf6!important;color:#0a1428!important;border:1px solid #b9a468!important;border-radius:8px}
+.sim-center-col .sim-trials-seg button.on{background:#0a1428!important;color:#e8c96a!important;border-color:#0a1428!important}
+.sim-calc-btn{width:100%;height:72px;border:none;border-radius:12px;cursor:pointer;
+  background:#c9a44a;color:#0a1428;font-size:21px;font-weight:800;letter-spacing:.04em}
+.sim-calc-btn:active{transform:translateY(1px)}
+
+/* ④結果・ログ */
+.sim-center-col #sim-battlelog{background:#fdf8ec;border:1px solid #d8c690;border-radius:10px;color:#1c2436}
+.sim-center-col #sim-battlelog .bl-tabs::before{content:none!important}
+.sim-center-col #sim-result,.sim-center-col #sim-matchup-result,
+.sim-center-col #sim-perwarlord,.sim-center-col #anti-meta-panel,
+.sim-center-col #sim-next,.sim-center-col #sim-ev-detail,
+.sim-center-col #upg-sim-panel,.sim-center-col #upg-disclose-panel{
+  background:#fffdf6!important;color:#1c2436!important;border:1px solid #d8c690;border-radius:10px}
+.sim-center-col #sim-result-share,.sim-center-col #sim-support-line{color:#1c2436}
+.sim-center-col #sim-boushin-note{color:#5a4a1e;font-size:13.5px;text-align:left}
+
+/* TOPへ戻る（スマホのみ） */
+.sim-to-top{display:none}
+@media(max-width:860px){
+  .sim-layout-grid{display:flex;flex-direction:column;gap:12px}
+  .sim-center-col{order:1;width:100%}
+  .sim-right-col{order:2;width:100%}
+  .sim-left-col{order:3;width:100%}
+  .sim-menu-card{display:none}
+  html.sim-layout-20270103[data-view="simulator"] nav.site-nav a{display:none}
+  html.sim-layout-20270103[data-view="simulator"] nav.site-nav a.sim-nav-arekore,
+  html.sim-layout-20270103[data-view="simulator"] nav.site-nav a.sim-nav-history{display:block!important;flex:1 1 0}
+  html.sim-layout-20270103[data-view="simulator"] .site-logo img{height:64px}
+  .sim-hero{grid-template-columns:auto minmax(0,1fr);gap:6px 8px}
+  .sim-hero-title{font-size:19px}
+  .sim-hero-count{font-size:13px;padding:5px 6px;justify-self:center;max-width:100%;box-sizing:border-box}
+  .sim-steps{gap:3px;margin:5px 0 8px}
+  .sim-steps a{font-size:12.5px;padding:6px 1px;gap:3px}
+  .sim-steps a span{width:16px;height:16px;font-size:11px}
+  .sim-step23-row{grid-template-columns:minmax(0,1fr)}
+  .sim-calc-btn{height:62px;font-size:19px}
+  .sim-center-col #simulator #sim-grid{grid-template-columns:minmax(0,1fr)}
+  .sim-to-top{display:block;position:fixed;right:12px;bottom:76px;z-index:80;
+    background:#0a1428;color:#e8c96a;border:1px solid #c9a44a;border-radius:999px;
+    padding:10px 16px;font-weight:800;cursor:pointer}
+  .sim-right-col .sim-update-story h2{font-size:17px}
+}
+@media(max-width:1080px) and (min-width:861px){
+  .sim-center-col #simulator #sim-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* ===== 2027-01-03 組み上げ調整（サンプル準拠・見切れ修正） ===== */
+html.sim-layout-20270103[data-view="simulator"] nav.site-nav a{font-size:13.5px!important;padding:8px 1px!important}
+html.sim-layout-20270103[data-view="simulator"] nav.site-nav a.sim-nav-history{display:none!important}
+.sim-step-card-head h3{color:#0a1428!important}
+.sim-save-share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;margin-bottom:10px}
+.sim-save-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.sim-save-head label,.sim-share-tools>label{font-size:14.5px;font-weight:700;color:#1c2436}
+.sim-save-note{margin:0;font-size:13px;color:#5a4a1e}
+.sim-save-input-row,.sim-share-row{display:flex;gap:6px;margin-top:5px}
+.sim-save-input-row input,.sim-share-row input{flex:1 1 auto;min-width:0;width:auto!important;height:40px;padding:6px 10px;font-size:15px;box-sizing:border-box}
+.sim-save-input-row button,.sim-share-row button{flex:0 0 auto;height:40px;padding:6px 16px;font-size:15px;white-space:nowrap}
+.sim-save-btn-row{margin-top:6px}
+.sim-save-btn-row button{width:100%;height:40px;font-size:15px}
+.sim-center-col #simulator .sim-toolbar{display:flex!important;flex-wrap:wrap;align-items:center;gap:7px;background:#fdf8ec!important}
+.sim-center-col #simulator .sim-toolbar .sim-top-sub{display:flex;flex:1 1 260px;min-width:0;gap:6px;align-items:center}
+.sim-center-col #simulator .sim-toolbar .sim-top-sub>div{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.sim-center-col #simulator .sim-toolbar select{min-width:0;flex:1;height:38px;font-size:14.5px}
+.sim-center-col #simulator .sim-toolbar .mz-row{display:flex;gap:6px;flex-wrap:wrap}
+.sim-center-col #simulator .sim-toolbar button{height:38px;padding:6px 14px;font-size:14.5px;white-space:nowrap}
+.sim-center-col #simulator .sim-saved-load{display:flex;align-items:center;gap:6px;flex:1 1 240px;min-width:0}
+.sim-center-col #simulator .sim-saved-load select{flex:1;min-width:0;height:38px}
+.sim-center-col #simulator .sim-heigaku-note{flex:1 1 100%;margin:2px 0 0;font-size:13px;color:#5a4a1e;text-align:left}
+.sim-center-col #simulator .sim-saved-card{flex:1 1 100%;background:#fffdf6;border:1px solid #d8c690;border-radius:8px;padding:6px 10px;color:#1c2436}
+/* 自軍設定行 */
+.sim-center-col #simulator .sim-saves-details>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.sim-center-col #simulator .sim-own-settings{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;flex:1 1 auto;min-width:0}
+.sim-center-col #simulator .sim-own-field{display:inline-flex;align-items:center;gap:4px}
+.sim-center-col #simulator .sim-own-field label{font-size:13.5px}
+.sim-center-col #simulator .sim-own-field select{height:36px;font-size:14.5px;padding:4px 6px}
+.sim-center-col #simulator #sim-clear{background:#1d3a75!important;color:#fff!important;border:none!important;padding:8px 26px;font-weight:800}
+.sim-center-col #simulator .sim-cost-actions{margin-left:auto}
+/* 武将カード（生成り・名前欄を潰さない） */
+.sim-center-col #simulator .sim-slot,.sim-center-col #simulator .sim-enemy-slot{background:#fffdf6!important;color:#1c2436!important}
+.sim-center-col #simulator .sim-slot label,.sim-center-col #simulator .sim-enemy-slot label{color:#1c2436!important;font-size:13.5px}
+.sim-center-col #simulator .sim-head{display:grid!important;grid-template-columns:auto minmax(0,1fr) 54px;align-items:start;gap:7px}
+.sim-center-col #simulator .sim-busho-main{min-width:0}
+.sim-center-col #simulator .sim-busho-wrap,.sim-center-col #simulator .sim-busho-search{min-width:0;width:100%}
+.sim-center-col #simulator .sim-busho-input,.sim-center-col #simulator .sim-tac-input,
+.sim-center-col #simulator .sim-hei-input{width:100%!important;min-width:0;box-sizing:border-box;height:40px;padding:6px 26px 6px 9px;font-size:15px;background:#fffdf6!important;color:#1c2436!important;border:1px solid #b9a468!important;border-radius:7px}
+.sim-center-col #simulator .sim-hei-input{font-size:13px;padding-left:6px}
+.sim-center-col #simulator .sim-thumb{width:54px;height:72px;margin:0}
+.sim-center-col #simulator .sim-totsu{height:36px;font-size:15px;min-width:64px}
+.sim-center-col #simulator .sim-koyu,.sim-center-col #simulator .sim-tac-info{color:#1c2436!important;line-height:1.6;font-size:14px}
+/* 戦法1・2は横長カードで縦積み（J指示 2027-01-03 00:51） */
+.sim-center-col #simulator .sim-tacrow{display:flex!important;flex-direction:column!important;gap:9px}
+.sim-center-col #simulator .sim-tac-cell{width:100%!important;min-width:0}
+.sim-center-col #simulator .sim-tac-info{width:100%;box-sizing:border-box}
+/* 相手側も同じく縦積み・生成り */
+.sim-center-col #simulator .sim-enemy-detail-row .sim-tacrow{flex-direction:column!important}
+.sim-center-col #simulator input[class*="sim-enemy-"]{background:#fffdf6!important;color:#1c2436!important;border:1px solid #b9a468!important;border-radius:7px;min-width:0}
+@media(max-width:860px){
+  html.sim-layout-20270103[data-view="simulator"] nav.site-nav{display:flex!important;gap:6px}
+  html.sim-layout-20270103[data-view="simulator"] nav.site-nav a{display:none!important}
+  html.sim-layout-20270103[data-view="simulator"] nav.site-nav a.sim-nav-arekore,
+  html.sim-layout-20270103[data-view="simulator"] nav.site-nav a.sim-nav-history{display:block!important;flex:1 1 0;font-size:15px!important;padding:9px 2px!important}
+  .sim-hero{grid-template-columns:auto minmax(0,1fr)}
+  .sim-hero-count{white-space:normal;font-size:13.5px;line-height:1.35}
+  .sim-save-share{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px}
+  .sim-save-head label,.sim-share-tools>label{font-size:12.5px;line-height:1.4}
+  .sim-save-note{font-size:11.5px}
+  .sim-save-input-row,.sim-share-row{gap:4px}
+  .sim-save-input-row input,.sim-share-row input{font-size:13px;padding:6px 5px}
+  .sim-save-input-row button,.sim-share-row button{padding:6px 7px;font-size:13.5px}
+  .sim-center-col #simulator .sim-own-field select{font-size:13.5px}
+}
+
+/* 詳細度強化（既存ダークテーマ上書き） */
+html.sim-layout-20270103[data-view="simulator"] .sim-step-card-head h3{color:#0a1428!important;opacity:1!important}
+html.sim-layout-20270103[data-view="simulator"] .sim-save-share button,
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator .sim-toolbar button{
+  width:auto!important;min-width:0!important;height:40px!important;border-radius:8px!important;
+  padding:6px 14px!important;white-space:nowrap!important;background:#fffdf6!important;color:#0a1428!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator label{color:#1c2436!important}
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator select,
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator input[type="text"]{
+  background:#fffdf6!important;color:#1c2436!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator .sim-slot,
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator .sim-enemy-slot{
+  background:#fffdf6!important;color:#1c2436!important}
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator .sim-koyu,
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator .sim-tac-info{
+  background:#f3ecd7!important;color:#1c2436!important}
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator .sim-saved-card,
+html.sim-layout-20270103[data-view="simulator"] .sim-center-col #simulator .sim-saved-card *{
+  background:#fffdf6!important;color:#1c2436!important}
+@media(max-width:860px){
+  html.sim-layout-20270103[data-view="simulator"] header.site-header nav.site-nav{display:flex!important}
+  html.sim-layout-20270103[data-view="simulator"] .sim-save-share button{padding:6px 7px!important;font-size:13.5px!important}
+}
+
+/* ID詳細度で既存!importantに勝つ */
+html.sim-layout-20270103 #simulator .sim-step-card-head h3{color:#0a1428!important}
+html.sim-layout-20270103 #simulator .sim-save-share button.mz-btn,
+html.sim-layout-20270103 #simulator .sim-toolbar button.mz-btn{
+  flex:0 0 auto!important;width:auto!important;height:40px!important;border-radius:8px!important;
+  padding:6px 14px!important;background:#fffdf6!important;color:#0a1428!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103 #simulator .sim-save-btn-row button.mz-btn{width:100%!important}
+html.sim-layout-20270103 #simulator select,
+html.sim-layout-20270103 #simulator input[type="text"]{
+  background:#fffdf6!important;color:#1c2436!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103 #simulator .sim-slot,
+html.sim-layout-20270103 #simulator .sim-enemy-slot{background:#fffdf6!important;color:#1c2436!important}
+html.sim-layout-20270103 #simulator label{color:#1c2436!important}
+html.sim-layout-20270103 #simulator .sim-saved-card,
+html.sim-layout-20270103 #simulator .sim-saved-card summary{background:#fffdf6!important;color:#1c2436!important}
+@media(max-width:860px){
+  html.sim-layout-20270103 #simulator .sim-save-share button.mz-btn{padding:6px 7px!important;font-size:13.5px!important}
+}
+@media(max-width:1080px){.sim-save-share{grid-template-columns:minmax(0,1fr)}}
+html.sim-layout-20270103 #simulator #sim-save{background:#fffdf6!important;color:#0a1428!important}
+html.sim-layout-20270103 #simulator #sim-saves{background:#fffdf6!important;color:#1c2436!important}
+html.sim-layout-20270103 #simulator #sim-saved-list,
+html.sim-layout-20270103 #simulator #sim-saved-list summary{background:#fffdf6!important;color:#1c2436!important}
+@media(max-width:860px){
+  html.sim-layout-20270103 body.pro-ui header.site-header nav.site-nav{display:flex!important;visibility:visible!important}
+  html.sim-layout-20270103 body.pro-ui header.site-header nav.site-nav a{display:none!important}
+  html.sim-layout-20270103 body.pro-ui header.site-header nav.site-nav a.sim-nav-arekore,
+  html.sim-layout-20270103 body.pro-ui header.site-header nav.site-nav a.sim-nav-history{display:block!important;flex:1 1 0!important}
+}
+
+/* 右列「進行中／今後の展望」読みやすさ（J指示 2027-01-03 00:59、文言不変） */
+@media(max-width:1500px){.sim-layout-grid{grid-template-columns:264px minmax(0,1fr) 232px}}
+@media(max-width:1240px){.sim-layout-grid{grid-template-columns:252px minmax(0,1fr) 216px}}
+.sim-right-col .sus-card p{font-size:14.5px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.sim-right-col .sus-progress ul{list-style:none;margin:8px 0 0;padding:0}
+.sim-right-col .sus-progress li{padding:10px 0;border-top:1px dashed rgba(201,164,74,.3)}
+.sim-right-col .sus-progress li:first-child{border-top:none;padding-top:2px}
+.sim-right-col .sus-progress strong{display:block;font-size:15px;line-height:1.55;font-weight:800;color:#f7f1e1;word-break:keep-all;overflow-wrap:anywhere}
+.sim-right-col .sus-progress .sus-desc{display:block;margin-top:4px;font-size:13.5px;line-height:1.65;color:#c9d2e4;word-break:keep-all;overflow-wrap:anywhere}
+.sim-right-col .sus-outlook h3{margin:0 0 8px;font-size:15.5px;font-weight:800;color:#e8c96a;white-space:nowrap}
+.sim-right-col .sus-badge{display:inline-block;margin-bottom:6px}
+
+/* 武将カード内可読性 */
+html.sim-layout-20270103 #simulator .sim-slot .sim-koyu,
+html.sim-layout-20270103 #simulator .sim-slot .sim-tac-info,
+html.sim-layout-20270103 #simulator .sim-enemy-slot .sim-tac-info{
+  background:#f3ecd7!important;color:#1c2436!important}
+html.sim-layout-20270103 #simulator .sim-koyu *,
+html.sim-layout-20270103 #simulator .sim-tac-info *{color:#1c2436!important}
+html.sim-layout-20270103 #simulator .sim-tac-name{color:#8a5a00!important;font-weight:800}
+html.sim-layout-20270103 #simulator input.sim-tac-input,
+html.sim-layout-20270103 #simulator input.sim-busho-input,
+html.sim-layout-20270103 #simulator input.sim-hei-input{
+  background:#fffdf6!important;color:#1c2436!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103 #simulator .sim-busho-main>label{display:none!important}
+html.sim-layout-20270103 #simulator .sim-busho-search{display:flex!important;gap:4px}
+html.sim-layout-20270103 #simulator .sim-busho-input{flex:1 1 auto;min-width:0;font-size:14px!important;padding:6px 4px!important}
+html.sim-layout-20270103 #simulator .sim-busho-clear,
+html.sim-layout-20270103 #simulator .sim-tac-clear,
+html.sim-layout-20270103 #simulator .sim-hei-clear{
+  flex:0 0 28px!important;width:28px!important;height:40px!important;padding:0!important;
+  background:#efe3c2!important;color:#0a1428!important;border:1px solid #b9a468!important;border-radius:7px!important}
+html.sim-layout-20270103 #simulator .sim-tac-cell>label{color:#1c2436!important;font-weight:800}
+html.sim-layout-20270103 #simulator .sim-hei-input{font-size:12px!important;padding-left:4px!important}
+.sim-right-col .sus-progress strong,.sim-right-col .sus-progress .sus-desc,
+.sim-right-col .sus-card p{word-break:normal;line-break:strict}
+
+html.sim-layout-20270103 #simulator .sim-step-card{background:#f7f1e1!important;background-image:none!important}
+html.sim-layout-20270103 #simulator .sim-busho-search,
+html.sim-layout-20270103 #simulator .sim-tac-search,
+html.sim-layout-20270103 #simulator .sim-hei-search{
+  background:#fffdf6!important;background-image:none!important;border:1px solid #b9a468!important;border-radius:7px}
+html.sim-layout-20270103 #simulator .sim-tac-info,
+html.sim-layout-20270103 #simulator .sim-koyu{
+  background:#f3ecd7!important;background-image:none!important}
+html.sim-layout-20270103 #simulator .sim-tac-name{color:#8a5a00!important}
+html.sim-layout-20270103 #simulator .sim-tac-effect{color:#1c2436!important}
+html.sim-layout-20270103 #simulator .sim-tac-info .sim-tac-effect{color:#1c2436!important}
+
+html.sim-layout-20270103 body.pro-ui #simulator input.sim-tac-input,
+html.sim-layout-20270103 body.pro-ui #simulator input.sim-busho-input,
+html.sim-layout-20270103 body.pro-ui #simulator input.sim-hei-input{
+  background:#fffdf6!important;background-image:none!important;color:#1c2436!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-info,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-koyu{
+  background:#f3ecd7!important;background-image:none!important;color:#1c2436!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-name{color:#8a5a00!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-tac-effect{color:#1c2436!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-busho-input{font-size:13.5px!important}
+
+html.sim-layout-20270103 body.pro-ui #simulator .sim-slot .sim-tacrow .sim-tac-cell:first-child .sim-tac-input,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-slot .sim-tacrow .sim-tac-cell:last-child .sim-tac-input,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-slot .sim-tacrow .sim-tac-cell:first-child .sim-tac-info,
+html.sim-layout-20270103 body.pro-ui #simulator .sim-slot .sim-tacrow .sim-tac-cell:last-child .sim-tac-info{
+  background:#fffdf6!important;background-image:none!important;color:#1c2436!important;border:1px solid #b9a468!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-slot .sim-tacrow .sim-tac-cell .sim-tac-info{
+  background:#f3ecd7!important;background-image:none!important}
+html.sim-layout-20270103 body.pro-ui #simulator .sim-koyu .sim-tac-name{color:#8a5a00!important}
+
+/* 自軍下段1列: テンプレ編成／クリア／総COST（スマホでも1列） */
+.sim-center-col #simulator .sim-own-row2{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px;width:100%;margin-top:6px}
+.sim-center-col #simulator .sim-own-template{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
+.sim-center-col #simulator .sim-own-template label{flex:0 0 auto;font-size:13.5px;font-weight:800;color:#1c2436!important}
+.sim-center-col #simulator .sim-own-template select{flex:1 1 auto;min-width:0;height:38px;font-size:14px}
+.sim-center-col #simulator .sim-own-row2 #sim-clear{flex:0 0 auto}
+.sim-center-col #simulator .sim-own-row2 .sim-cost-actions{flex:0 0 auto;margin-left:0;white-space:nowrap}
+@media(max-width:860px){
+  .sim-center-col #simulator .sim-own-row2{gap:5px}
+  .sim-center-col #simulator .sim-own-template label{font-size:12px}
+  .sim-center-col #simulator .sim-own-template select{font-size:12.5px;height:36px}
+  .sim-center-col #simulator .sim-own-row2 #sim-clear{padding:7px 12px!important;font-size:13.5px}
+  .sim-center-col #simulator .sim-own-row2 .sim-total-cost{font-size:12px}
+}
+
+/* 幅比率 5:2.5:2.5（J指示 01:25） */
+.sim-center-col #simulator .sim-own-template{flex:5 1 0!important}
+.sim-center-col #simulator .sim-own-row2 #sim-clear{flex:2.5 1 0!important}
+.sim-center-col #simulator .sim-own-row2 .sim-cost-actions{flex:2.5 1 0!important;text-align:center}
+.sim-center-col #simulator .sim-own-row2 .sim-total-cost{display:inline-flex;justify-content:center;width:100%}
+.sim-center-col #simulator .sim-own-template,
+.sim-center-col #simulator .sim-own-row2 #sim-clear,
+.sim-center-col #simulator .sim-own-row2 .sim-cost-actions{min-width:0!important}
+.sim-center-col #simulator .sim-own-row2 .sim-total-cost{overflow:hidden;white-space:nowrap}
+.sim-center-col #simulator .sim-own-row2{flex:1 1 100%!important}
+.sim-center-col #simulator .sim-own-row2 #sim-clear{width:auto!important;min-width:0!important;padding:8px 4px!important}
+.sim-center-col #simulator .sim-saves-details>summary{flex-wrap:wrap!important}
+.sim-center-col #simulator .sim-own-row2{flex:0 0 100%!important;width:100%!important;order:2}
+.sim-center-col #simulator .sim-own-settings{flex:0 0 100%!important;order:1}
+.sim-center-col #simulator .sim-saves-details>summary{display:block!important}
+.sim-center-col #simulator .sim-own-settings{display:flex!important;flex-wrap:wrap;align-items:center;gap:5px 9px}
+@media(max-width:860px){
+  .sim-center-col #simulator .sim-own-label{border-radius:6px!important;padding:2px 10px!important;width:auto!important;height:auto!important}
+  .sim-center-col #simulator .sim-own-settings{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px}
+  .sim-center-col #simulator .sim-own-field{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+  .sim-center-col #simulator .sim-own-field select{width:100%}
+}

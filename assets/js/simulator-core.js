@@ -149,6 +149,20 @@ function heiLabelOf(val){
  var m=val.match(/^(.*?)(II|I)$/);
  return (m&&Array.isArray(HEI_EFF[m[1]]))?m[1]+' '+m[2]:val;
 }
+/* 兵学検索の読み（検索キー専用。表示は名前・系統・効果） */
+var HEI_READINGS={
+'表裏一体':'ひょうりいったい','舟中敵国':'しゅうちゅうてきこく','当意即妙':'とういそくみょう','冷静沈着':'れいせいちんちゃく','兵勢連鎖':'へいせいれんさ','智勇兼備':'ちゆうけんび',
+'先陣誘導':'せんじんゆうどう','陽動の策':'ようどうのさく','勇猛果敢':'ゆうもうかかん','右往左往':'うおうさおう','返り討ちの計':'かえりうちのけい','気勢崩し':'きせいくずし','生々流転':'せいせいるてん',
+'臨機応変':'りんきおうへん','離間の計':'りかんのけい','七転八起':'しちてんはっき ななころびやおき','詭計百出':'きけいひゃくしゅつ','軍律擾乱':'ぐんりつじょうらん','破陣の勢い':'はじんのいきおい',
+'手当の心得':'てあてのこころえ','鼓舞激励':'こぶげきれい','脱兎の如し':'だっとのごとし','心頭滅却':'しんとうめっきゃく','達人大観':'たつじんたいかん','殿軍救護':'でんぐんきゅうご','搦手の策':'からめてのさく',
+'剛力':'ごうりき','豪勇':'ごうゆう','妙策':'みょうさく','突貫':'とっかん','奇策':'きさく','胆力':'たんりょく','活路':'かつろ','警戒':'けいかい',
+'慧眼':'けいがん','俊才':'しゅんさい','才気':'さいき','乱戦':'らんせん','逆境':'ぎゃっきょう','不敵':'ふてき','兵心':'へいしん','恩顧':'おんこ',
+'神算':'しんさん','鬼気':'きき','大勇':'たいゆう','早駆':'はやがけ','練磨':'れんま','神秘':'しんぴ','多謀':'たぼう','強靭':'きょうじん',
+'果敢':'かかん','兵家':'へいか','機動':'きどう','協同':'きょうどう','地利':'ちり','仁愛':'じんあい','天時':'てんじ','内助':'ないじょ','明鏡':'めいきょう','不惑':'ふわく'};
+function heiBaseName(val){
+ var m=(val||'').match(/^(.*?)(II|I)$/);
+ return (m&&Array.isArray(HEI_EFF[m[1]]))?m[1]:val;
+}
 
 var TEMPLATES=[
 {label:'黒田弓（計略・回復・制御）',totsu:[1,0,0],heishu:'弓兵',members:['黒田官兵衛','豊臣秀吉','ねね'],tactics:[['一行三昧','草木皆兵'],['三河弓兵隊','深慮遠謀'],['罵詈雑言','沈魚落雁']],weak:'騎馬の速攻と計略耐性。対・騎馬は立花／北条系へ切替'},
@@ -222,9 +236,13 @@ return '<option value="'+b.name+'">'+b.name+'（評価'+b.score+'・COST'+b.cost
 function tacField(i,n){var id='sim-tac'+n+'-input-'+i;
 return '<label for="'+id+'">戦法'+n+'</label><div class="sim-tac-wrap tac'+n+'"><div class="sim-busho-search sim-tac-search"><input class="sim-tac-input" id="'+id+'" data-tac="'+n+'" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sim-tac'+n+'-suggest-'+i+'" aria-autocomplete="list" placeholder="戦法名・読み"><span class="sim-tac-req" hidden></span><button type="button" class="sim-tac-clear" data-tac="'+n+'" aria-label="戦法'+n+'をクリア" hidden>×</button></div><div class="busho-suggest sim-tac-suggest" id="sim-tac'+n+'-suggest-'+i+'" role="listbox" aria-label="戦法'+n+'検索候補" hidden></div></div><select class="sim-tac'+n+'" hidden aria-hidden="true" tabindex="-1">'+opts(pool.map(function(nm){var pp=poolMap[nm];return {value:nm,label:nm+(pp.jiken?'（事件'+pp.jiken+'交換：'+pp.cond+'）':pp.owner?'（伝授戦法：'+pp.owner+''+'）':'')};}),'',' ')+'</select>';}
 
-function heiField(cls){
- return '<div class="sim-hei-field" data-hei="'+cls+'"><button type="button" class="sim-hei-btn" aria-haspopup="listbox" aria-expanded="false" disabled><span class="sim-hei-btn-name">未選択</span><span class="sim-hei-btn-eff"></span><span class="sim-hei-btn-arrow" aria-hidden="true">▾</span></button>'
- +'<select class="'+cls+'" hidden aria-hidden="true" tabindex="-1" disabled></select><div class="sim-hei-panel" role="listbox" hidden></div></div>';
+function heiField(cls,label){
+ return '<div class="sim-hei-field" data-hei="'+cls+'"><div class="sim-busho-search sim-hei-search">'
+ +'<input class="sim-hei-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="'+(label==='兵学メイン（奇）'?'兵学名・読み':'兵学・読み')+'" aria-label="'+label+'を検索" disabled>'
+ +'<button type="button" class="sim-hei-clear" aria-label="'+label+'をクリア" hidden>×</button></div>'
+ +'<div class="sim-hei-eff"></div>'
+ +'<select class="'+cls+'" hidden aria-hidden="true" tabindex="-1" disabled></select>'
+ +'<div class="busho-suggest sim-hei-suggest" role="listbox" aria-label="'+label+'検索候補" hidden></div></div>';
 }
 grid.innerHTML=ROLES.map(function(role,i){
 return '<div class="sim-slot" data-slot="'+i+'"><div class="sim-head"><div class="sim-role">'+role+'</div><div class="sim-busho-main">'
@@ -234,9 +252,9 @@ return '<div class="sim-slot" data-slot="'+i+'"><div class="sim-head"><div class
 +'</div>'
 +'<label class="sim-koyu-label">固有戦法</label><div class="sim-koyu"></div>'
 +'<div class="sim-tacrow"><div class="sim-tac-cell">'+tacField(i,1)+'</div><div class="sim-tac-cell">'+tacField(i,2)+'</div></div>'
-+'<div class="sim-heigaku"><label>兵学メイン（奇）</label>'+heiField('sim-hei')+'<div class="sim-hei-note"></div>'
-+'<div class="sim-heirow"><div><label>兵学1（正）</label>'+heiField('sim-hi1')+'</div>'
-+'<div><label>兵学2（正）</label>'+heiField('sim-hi2')+'</div><div><label>兵学3（正）</label>'+heiField('sim-hi3')+'</div></div></div>'
++'<div class="sim-heigaku"><label>兵学メイン（奇）</label>'+heiField('sim-hei','兵学メイン（奇）')+'<div class="sim-hei-note"></div>'
++'<div class="sim-heirow"><div><label>兵学1（正）</label>'+heiField('sim-hi1','兵学1（正）')+'</div>'
++'<div><label>兵学2（正）</label>'+heiField('sim-hi2','兵学2（正）')+'</div><div><label>兵学3（正）</label>'+heiField('sim-hi3','兵学3（正）')+'</div></div></div>'
 +'<div class="sim-meta"></div></div>';}).join('');
 var TPL_LATEST_ADDED=TEMPLATES.reduce(function(max,t){return t.added&&t.added>max?t.added:max;},'');
 function tplLabel(t){return t.label+(t.added&&t.added===TPL_LATEST_ADDED?' NEW':'');}
@@ -297,6 +315,7 @@ function setEnemyFree(data){
     var heiEl=el.querySelector('.sim-enemy-hei');if(heiEl)heiEl.value=s.hei||'';
     [1,2,3].forEach(function(n){var e=el.querySelector('.sim-enemy-hi'+n);
       if(e)e.value=(s.hi&&s.hi[n-1])||'';});
+    [].slice.call(el.querySelectorAll('.sim-hei-field')).forEach(function(f){heiSyncField(f,true);});
 
   });
 }
@@ -337,12 +356,20 @@ function applyEnemyShare(data){
   function enemyHeiOpts(kind,label){
     var html='<option value="">'+label+'</option>';
     Object.keys(HEI_SYSTEMS).forEach(function(sys){
-      html+='<optgroup label="'+sys+'">'+HEI_SYSTEMS[sys][kind].map(function(n){
+      html+='<optgroup label="'+sys+'・'+(kind==='ki'?'奇':'正')+'">'+HEI_SYSTEMS[sys][kind].map(function(n){
         var v=kind==='sei'?n+'II':n;
         return '<option value="'+v+'">'+n+(kind==='sei'?' II':'')+'</option>';
       }).join('')+'</optgroup>';
     });
     return html;
+  }
+  function enemyHeiField(cls,label,kind){
+    return '<span class="sim-enemy-wrap sim-enemy-hei-wrap"><span class="sim-hei-field sim-enemy-hei-field" data-hei="'+cls+'">'
+      +'<span class="sim-busho-search sim-hei-search">'
+      +'<input class="sim-hei-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="'+label.replace(/^相手..の/,'')+'・読み" aria-label="'+label+'を検索">'
+      +'<button type="button" class="sim-hei-clear" aria-label="'+label+'をクリア" hidden>×</button></span>'
+      +'<select class="'+cls+'" hidden aria-hidden="true" tabindex="-1">'+enemyHeiOpts(kind,label)+'</select>'
+      +'<span class="busho-suggest sim-hei-suggest" role="listbox" aria-label="'+label+'検索候補" hidden></span></span></span>';
   }
   enemyFreeEl=document.createElement('div');
   enemyFreeEl.id='sim-enemy-free';enemyFreeEl.hidden=true;
@@ -358,9 +385,9 @@ function applyEnemyShare(data){
         +'<span class="sim-enemy-wrap sim-enemy-tac1-wrap"><input class="sim-enemy-tac1" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="戦法1・読み" aria-label="相手'+role+'の戦法1"><span class="busho-suggest sim-enemy-suggest sim-enemy-tac-suggest" role="listbox" aria-label="相手'+role+'の戦法1検索候補" hidden></span></span>'
         +'<span class="sim-enemy-wrap sim-enemy-tac2-wrap"><input class="sim-enemy-tac2" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="戦法2・読み" aria-label="相手'+role+'の戦法2"><span class="busho-suggest sim-enemy-suggest sim-enemy-tac-suggest" role="listbox" aria-label="相手'+role+'の戦法2検索候補" hidden></span></span>'
         +'<span class="sim-enemy-sub">'
-        +'<select class="sim-enemy-hei" aria-label="相手'+role+'の兵学メイン（奇）">'+enemyHeiOpts('ki','兵学メイン（奇）')+'</select>'
+        +enemyHeiField('sim-enemy-hei','相手'+role+'の兵学メイン（奇）','ki')
         +[1,2,3].map(function(n){
-           return '<select class="sim-enemy-hi'+n+'" aria-label="相手'+role+'の兵学'+n+'（正）">'+enemyHeiOpts('sei','兵学'+n+'（正）')+'</select>';
+           return enemyHeiField('sim-enemy-hi'+n,'相手'+role+'の兵学'+n+'（正）','sei');
          }).join('')
         +'</span></div>';
     }).join('')
@@ -406,78 +433,190 @@ function heiGroupOpts(groups,sel){
    return '<option value="'+val+'"'+(val===sel?' selected':'')+'>'+lab+'</option>';}).join('')+'</optgroup>';}).join('');
 }
 
-function heiPickerRender(field,groups,sel){
- if(!field)return;
- var btn=field.querySelector('.sim-hei-btn'),panel=field.querySelector('.sim-hei-panel');
- var dis=simSeason()!=='S2+';
- btn.disabled=dis;
- btn.querySelector('.sim-hei-btn-name').textContent=heiLabelOf(sel);
- btn.querySelector('.sim-hei-btn-eff').textContent=heiEffOf(sel);
- btn.classList.toggle('is-empty',!sel);
- var html='<button type="button" class="sim-hei-item'+(!sel?' is-sel':'')+'" data-val="" role="option" aria-selected="'+(!sel)+'"><span class="sim-hei-item-name">未選択</span></button>';
+/* 兵学検索: 戦法検索と同じ方式（検索欄へ入力→候補から選択で確定）。
+   値は従来どおり隠しselectに保持し、計算・保存・共有の経路は変えない。 */
+function heiEntriesOf(field){
+ var groups=field._heiGroups||[];
+ var out=[];
  groups.forEach(function(g){
-  html+='<div class="sim-hei-group">'+g[0]+'</div>';
   g[1].forEach(function(v){
    var val=typeof v==='string'?v:v.value;
-   html+='<button type="button" class="sim-hei-item'+(val===sel?' is-sel':'')+'" data-val="'+val+'" role="option" aria-selected="'+(val===sel)+'"><span class="sim-hei-item-name">'+heiLabelOf(val)+'</span><span class="sim-hei-item-eff">'+heiEffOf(val)+'</span><span class="sim-hei-item-mark" aria-hidden="true">'+(val===sel?'●':'○')+'</span></button>';
+   if(!val)return;
+   var base=heiBaseName(val),label=heiLabelOf(val),eff=heiEffOf(val);
+   var reads=(HEI_READINGS[base]||'').split(' ').filter(Boolean);
+   out.push({value:val,label:label,group:g[0],eff:eff,reads:reads,
+    keys:[simNorm(label),simNorm(base),simNorm(val)].concat(reads.map(simNorm)),
+    subKeys:[simNorm(g[0]),simNorm(eff)]});
   });
  });
- panel.innerHTML=html;
+ return out;
 }
-function heiPanelsClose(except){
- [].slice.call(grid.querySelectorAll('.sim-hei-panel')).forEach(function(p){
-  if(p!==except){p.hidden=true;var b=p.parentNode.querySelector('.sim-hei-btn');if(b)b.setAttribute('aria-expanded','false');}
+function heiSyncField(field,force){
+ if(!field)return;
+ var input=field.querySelector('.sim-hei-input'),sel=field.querySelector('select'),
+     clear=field.querySelector('.sim-hei-clear'),eff=field.querySelector('.sim-hei-eff');
+ if(!input||!sel)return;
+ var dis=field.classList.contains('sim-enemy-hei-field')?false:(simSeason()!=='S2+');
+ input.disabled=dis;
+ if(eff)eff.textContent=heiEffOf(sel.value);
+ if(force||document.activeElement!==input){
+  input.value=sel.value?heiLabelOf(sel.value):'';
+  field._heiLast=input.value;
+ }
+ if(clear)clear.hidden=!input.value||dis;
+}
+function heiPickerRender(field,groups,sel){
+ if(!field)return;
+ field._heiGroups=groups;
+ heiSyncField(field,false);
+}
+function heiCloseSuggest(field){
+ if(!field)return;
+ var box=field.querySelector('.sim-hei-suggest'),input=field.querySelector('.sim-hei-input');
+ if(box){box.hidden=true;box.innerHTML='';}
+ if(input)input.setAttribute('aria-expanded','false');
+ field._heiCurrent=[];field._heiActive=-1;
+}
+function heiCloseAll(except){
+ [].slice.call(document.querySelectorAll('.sim-hei-field')).forEach(function(f){
+  if(f!==except)heiCloseSuggest(f);
  });
+}
+function heiSelect(field,val){
+ var sel=field.querySelector('select'),input=field.querySelector('.sim-hei-input');
+ heiCloseSuggest(field);
+ if(sel.value!==val){
+  sel.value=val;
+  sel.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ heiSyncField(field,true);
+ if(input)input.blur();
+}
+function heiRenderSuggest(field){
+ var input=field.querySelector('.sim-hei-input'),box=field.querySelector('.sim-hei-suggest'),
+     sel=field.querySelector('select'),clear=field.querySelector('.sim-hei-clear');
+ if(!input||!box||input.disabled)return;
+ if(clear)clear.hidden=!input.value;
+ var q=simNorm(input.value).trim();
+ /* 確定済みの名前そのままでは全候補を出す（選び直し用） */
+ if(sel.value&&input.value===heiLabelOf(sel.value))q='';
+ var entries=heiEntriesOf(field),scored=[];
+ entries.forEach(function(e,idx){
+  if(!q){scored.push({e:e,score:5,idx:idx});return;}
+  var best=99;
+  e.keys.forEach(function(k){
+   var sc=(k===q)?0:(k.indexOf(q)===0)?1:(k.indexOf(q)!==-1)?2:99;
+   if(sc<best)best=sc;
+  });
+  if(best===99)e.subKeys.forEach(function(k){if(k.indexOf(q)!==-1)best=3;});
+  if(best<99)scored.push({e:e,score:best,idx:idx});
+ });
+ if(q)scored.sort(function(a,b){return a.score-b.score||a.e.label.length-b.e.label.length||a.idx-b.idx;});
+ field._heiCurrent=scored.map(function(x){return x.e.value;});
+ field._heiActive=-1;
+ var html='';
+ scored.forEach(function(x,i){
+  html+='<button type="button" class="busho-suggest-item" role="option" aria-selected="false" data-idx="'+i+'">'
+   +'<span class="busho-suggest-chip t-senpo">兵学</span>'
+   +'<span class="busho-suggest-main">'+simHighlight(x.e.label,q)
+   +(x.e.eff?'<span class="busho-suggest-owner">'+simEsc(x.e.eff)+'</span>':'')+'</span>'
+   +'<span class="busho-suggest-sub">'+simEsc(x.e.group)+(x.e.value===sel.value?' 選択中':'')+'</span></button>';
+ });
+ if(!scored.length)html='<div class="busho-suggest-none">該当する兵学がありません</div>';
+ box.innerHTML=html;box.hidden=false;input.setAttribute('aria-expanded','true');
+ Array.prototype.forEach.call(box.querySelectorAll('.busho-suggest-item'),function(btn){
+  btn.addEventListener('mousedown',function(ev){ev.preventDefault();});
+  btn.addEventListener('click',function(ev){
+   ev.stopPropagation();
+   var val=field._heiCurrent[parseInt(btn.getAttribute('data-idx'),10)];
+   if(val!==undefined)heiSelect(field,val);
+  });
+ });
+}
+function heiSetActive(field,idx){
+ var box=field.querySelector('.sim-hei-suggest');
+ var items=box?box.querySelectorAll('.busho-suggest-item'):[];
+ if(!items.length)return;
+ field._heiActive=(idx+items.length)%items.length;
+ Array.prototype.forEach.call(items,function(b,j){
+  b.classList.toggle('active',j===field._heiActive);
+  b.setAttribute('aria-selected',j===field._heiActive?'true':'false');
+ });
+ if(items[field._heiActive].scrollIntoView)items[field._heiActive].scrollIntoView({block:'nearest'});
+}
+function heiBindSearch(field){
+ if(!field||field._heiBound)return;
+ field._heiBound=true;
+ var input=field.querySelector('.sim-hei-input'),sel=field.querySelector('select'),
+     clear=field.querySelector('.sim-hei-clear'),box=field.querySelector('.sim-hei-suggest');
+ if(!input||!sel)return;
+ /* 相手側は隠しselectのoptgroupから候補を作る */
+ if(!field._heiGroups){
+  field._heiGroups=[].slice.call(sel.querySelectorAll('optgroup')).map(function(g){
+   return [g.label,[].slice.call(g.querySelectorAll('option')).map(function(o){return o.value;})];
+  });
+ }
+ heiSyncField(field,true);
+ input.addEventListener('input',function(){heiCloseAll(field);heiRenderSuggest(field);});
+ input.addEventListener('focus',function(){
+  heiCloseAll(field);
+  if(input.value&&input.value===field._heiLast)input.select();
+  heiRenderSuggest(field);
+ });
+ input.addEventListener('blur',function(){
+  var typed=input.value.trim();
+  var hit=heiEntriesOf(field).filter(function(e){return e.label===typed||e.value===typed;})[0];
+  if(hit&&hit.value!==sel.value){heiSelect(field,hit.value);return;}
+  heiCloseSuggest(field);
+  heiSyncField(field,true);
+ });
+ input.addEventListener('keydown',function(ev){
+  if(ev.isComposing||ev.keyCode===229)return;
+  if(ev.key==='ArrowDown'){ev.preventDefault();if(box.hidden)heiRenderSuggest(field);heiSetActive(field,(field._heiActive||-1)+1);}
+  else if(ev.key==='ArrowUp'){ev.preventDefault();heiSetActive(field,(field._heiActive||0)-1);}
+  else if(ev.key==='Enter'){
+   ev.preventDefault();
+   var items=box.querySelectorAll('.busho-suggest-item');
+   if(!box.hidden&&field._heiActive>=0&&items[field._heiActive])items[field._heiActive].click();
+   else{
+    var typed=input.value.trim();
+    var hit=heiEntriesOf(field).filter(function(e){return e.label===typed||e.value===typed;})[0];
+    if(hit)heiSelect(field,hit.value);
+    else if(field._heiCurrent&&field._heiCurrent.length===1)heiSelect(field,field._heiCurrent[0]);
+   }
+  }
+  else if(ev.key==='Escape'){heiCloseSuggest(field);}
+ });
+ if(clear){
+  clear.addEventListener('mousedown',function(ev){ev.preventDefault();});
+  clear.addEventListener('click',function(){
+   heiSelect(field,'');
+   input.focus();
+  });
+ }
 }
 (function(){
  var style=document.createElement('style');
  style.textContent=
- '#simulator .sim-hei-field{position:relative;min-width:0}'
- +'#simulator .sim-hei-btn{width:100%;box-sizing:border-box;display:block;text-align:left;position:relative;padding:5px 22px 5px 8px;min-height:38px;border-radius:4px;border:1px solid rgba(217,164,65,.55);background:rgba(10,28,58,.85);color:#f5ead2;cursor:pointer;font:inherit}'
- +'#simulator .sim-hei-btn:disabled{opacity:.45;cursor:default}'
- +'#simulator .sim-hei-btn-name{display:block;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
- +'#simulator .sim-hei-btn.is-empty .sim-hei-btn-name{color:#9db3d4}'
- +'#simulator .sim-hei-btn-eff{display:block;font-size:9.5px;line-height:1.3;color:#b9c8e2}'
- +'#simulator .sim-hei-btn-eff:empty{display:none}'
- +'#simulator .sim-hei-btn-arrow{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:11px;color:#f3d38a}'
- +'#simulator .sim-hei-panel{position:absolute;top:calc(100% + 4px);left:0;width:min(340px,88vw);max-height:62vh;overflow-y:auto;z-index:80;background:rgba(8,20,42,.98);border:1px solid rgba(217,164,65,.7);border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.55);padding:6px;box-sizing:border-box}'
- +'#simulator .sim-hei-field[data-hei="sim-hi2"] .sim-hei-panel{left:50%;transform:translateX(-50%)}'
- +'#simulator .sim-hei-field[data-hei="sim-hi3"] .sim-hei-panel{left:auto;right:0}'
- +'#simulator .sim-hei-group{font-size:12px;font-weight:700;color:#f3d38a;padding:8px 8px 3px;letter-spacing:.06em}'
- +'#simulator .sim-hei-item{display:block;width:100%;box-sizing:border-box;text-align:left;position:relative;padding:7px 34px 7px 10px;margin:2px 0;border:1px solid transparent;border-radius:6px;background:transparent;color:#f5ead2;cursor:pointer;font:inherit}'
- +'#simulator .sim-hei-item:hover{background:rgba(38,74,140,.55)}'
- +'#simulator .sim-hei-item.is-sel{background:rgba(58,92,160,.65);border-color:rgba(217,164,65,.65)}'
- +'#simulator .sim-hei-item-name{display:block;font-size:15px;line-height:1.3}'
- +'#simulator .sim-hei-item-eff{display:block;font-size:11.5px;line-height:1.4;color:#b9c8e2;margin-top:1px}'
- +'#simulator .sim-hei-item-mark{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;color:#8fb4ea}'
- +'#simulator .sim-hei-item.is-sel .sim-hei-item-mark{color:#f3d38a}';
+ '#simulator .sim-hei-field{position:relative;min-width:0;display:block}'
+ +'#simulator .sim-hei-search{position:relative}'
+ +'#simulator .sim-hei-input{width:100%;box-sizing:border-box;min-height:38px;padding:5px 26px 5px 8px;border-radius:4px;border:1px solid rgba(217,164,65,.55);background:rgba(10,28,58,.85);color:#f5ead2;font:inherit;font-size:13.5px}'
+ +'#simulator .sim-hei-input::placeholder{color:#9db3d4}'
+ +'#simulator .sim-hei-input:disabled{opacity:.45}'
+ +'#simulator .sim-hei-clear{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#c8d6ea;font-size:16px;line-height:1;padding:4px 6px;cursor:pointer}'
+ +'#simulator .sim-hei-eff{display:block;font-size:9.5px;line-height:1.3;color:#b9c8e2;margin-top:2px}'
+ +'#simulator .sim-hei-eff:empty{display:none}'
+ +'#simulator .sim-hei-suggest{position:absolute;top:calc(100% + 4px);left:0;width:min(340px,88vw);max-height:min(62vh,420px);overflow-y:auto;z-index:80}'
+ +'#simulator .sim-hei-field[data-hei="sim-hi2"] .sim-hei-suggest{left:50%;transform:translateX(-50%)}'
+ +'#simulator .sim-hei-field[data-hei="sim-hi3"] .sim-hei-suggest{left:auto;right:0}'
+ +'#simulator .sim-enemy-hei-wrap{flex:1 1 8em;min-width:0}'
+ +'#simulator .sim-enemy-hei-field .sim-hei-input{min-height:0;padding:8px 26px 8px 8px;font-size:16px}';
  document.head.appendChild(style);
- grid.addEventListener('click',function(ev){
-  var item=ev.target.closest?ev.target.closest('.sim-hei-item'):null;
-  if(item){
-   var field=item.closest('.sim-hei-field');
-   var selEl=field.querySelector('select');
-   heiPanelsClose(null);
-   if(selEl.value!==item.getAttribute('data-val')){
-    selEl.value=item.getAttribute('data-val');
-    selEl.dispatchEvent(new Event('change',{bubbles:true}));
-   }
-   return;
-  }
-  var btn=ev.target.closest?ev.target.closest('.sim-hei-btn'):null;
-  if(btn&&!btn.disabled){
-   var panel=btn.parentNode.querySelector('.sim-hei-panel');
-   var open=panel.hidden;
-   heiPanelsClose(open?panel:null);
-   panel.hidden=!open;
-   btn.setAttribute('aria-expanded',open?'true':'false');
-   if(open){var cur=panel.querySelector('.sim-hei-item.is-sel');if(cur)panel.scrollTop=Math.max(0,cur.offsetTop-70);}
-  }
- });
+ [].slice.call(document.querySelectorAll('.sim-hei-field')).forEach(heiBindSearch);
  document.addEventListener('click',function(ev){
-  if(!ev.target.closest||!ev.target.closest('.sim-hei-field'))heiPanelsClose(null);
+  if(!ev.target.closest||!ev.target.closest('.sim-hei-field'))heiCloseAll(null);
  });
- document.addEventListener('keydown',function(ev){if(ev.key==='Escape')heiPanelsClose(null);});
+ document.addEventListener('keydown',function(ev){if(ev.key==='Escape')heiCloseAll(null);});
 })();
 function syncHeigakuOptions(){
  slotEls().forEach(function(el){
@@ -997,8 +1136,7 @@ function applySeason(){
    if(s1)f.value='';
    f.disabled=s1;
    var field=f.closest('.sim-hei-field');
-   if(field){var b=field.querySelector('.sim-hei-btn');b.disabled=s1;
-    if(s1){b.querySelector('.sim-hei-btn-name').textContent='未選択';b.querySelector('.sim-hei-btn-eff').textContent='';field.querySelector('.sim-hei-panel').hidden=true;}}
+   if(field){if(s1)heiCloseSuggest(field);heiSyncField(field,true);}
   });
  });
  var note=document.getElementById('sim-heigaku-note');
@@ -1064,6 +1202,7 @@ var aptEl=el.querySelector('.sim-apt');if(aptEl)aptEl.value=s.apt||'';
 applySeason();
 /* 明示読み込みは表示欄まで強制同期してから描画する（フォーカス中でも武将・戦法が空欄に残らない） */
 simSyncBushoInputs(true);simSyncTacInputs(true);
+[].slice.call(document.querySelectorAll('.sim-hei-field')).forEach(function(f){heiSyncField(f,true);});
 render();
 }
 

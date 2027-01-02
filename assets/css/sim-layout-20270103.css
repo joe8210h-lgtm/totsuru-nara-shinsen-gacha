@@ -458,3 +458,4 @@ html.sim-layout-20270103 body.pro-ui #simulator .sim-koyu .sim-tac-name{color:#8
   .sim-center-col #simulator .sim-own-field{display:flex;flex-direction:column;align-items:stretch;gap:2px}
   .sim-center-col #simulator .sim-own-field select{width:100%}
 }
+.sim-step-card-head .sim-layout-done{margin-left:auto;color:#b3001b;font-weight:800;white-space:nowrap;font-size:clamp(10px,2.4vw,16px)}

@@ -194,10 +194,10 @@ html[data-view="simulator"] .sim-update-story{margin:8px 8px 10px;padding:14px 1
 <section class="sim-update-story" aria-labelledby="sim-update-story-title">
 <h2 id="sim-update-story-title">〜戦闘シミュのあれこれ〜</h2>
 <article class="sus-card sus-latest-card">
-<time class="sus-badge" datetime="2027-01-01">📅 1月1日</time>
-<p>今日も編成まとめの全部隊を互いにぶつけ合う総当たり検証を実施しています。</p>
-<p>ログの文型・順序・対象など、ひとつでも実ゲームと食い違えば原因を追って直し、地味な作業ですが、ここをサボるとシミュ全体が信用できなくなるため継続しています。</p>
-<p>確かめ切れていない部分は確定したものとは明確に分けて扱い、複数の仮説を立てて検証を繰り返す作業です。</p>
+<time class="sus-badge" datetime="2027-01-02">📅 1月2日</time>
+<p>全戦法を説明文と一文ずつ照らし合わせ直しました。判定の順序や対象の決まり方、効果が続く長さまで見直して、計算へ入っていなかった分も拾い直しています。</p>
+<p>特性の働く順番も実ゲームに寄せて、大将技も平均値ではなく戦いの中で判定する形へ変えました。数値が前と変わる編成もありますが、実戦の戦報と比べながら水準も合わせ直しています。</p>
+<p>まだ確かめ切れていない部分は、確定したものとは分けて扱い続けます。</p>
 </article>
 <div class="sus-card sus-progress">
 <span class="sus-badge">✓ 進行中</span>
@@ -322,6 +322,7 @@ html body.pro-ui #simulator>.sim-toolbar>.sim-saved-load .mz-btn{flex:0 0 auto!i
 })();
 </script>
 
+<p class="sim-heigaku-note" id="sim-boushin-note">謀神：変換係数と計算レイヤーは検証中のため、実ゲームと数値が異なる場合があります。</p>
 <div id="sim-result" role="status"></div>
 <div id="sim-result-share" class="sim-result-share" hidden><button type="button" class="mz-btn sub" id="sim-share-result">この結果を共有する</button><button type="button" class="mz-btn sub" id="sim-share-result-copy">結果と共有URLをコピー</button></div><style id="sim-result-share-css-20261222">.sim-result-share{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.sim-result-share[hidden]{display:none!important}.sim-result-share .mz-btn{flex:1 1 160px;min-height:40px;font-size:14px;font-weight:700}</style>
 <p id="sim-support-line" hidden style="margin:14px 0 4px;padding:12px 14px;border:1px solid rgba(232,197,132,.35);border-radius:10px;background:rgba(58,46,20,.35);font-size:14px;line-height:1.7">判定が役に立ったら、よければ<a href="#support" style="color:#e8c584;font-weight:700">サイト主のガチャ爆死応援</a>もどうぞ。もちろん任意です。</p>
@@ -679,7 +680,7 @@ window.__shinsenSenpoData=function(){if(!window.__shinsenSenpoPromise){window.__
 <script id="sim-lazy-loader-20261218">
 /* シミュレーター一式は表示時（#simulator・共有URL）に並行読み込み（実行順は保証）。トップ初期表示を軽くする */
 (function(){
-var files=['assets/js/busho-data.js?v=202612222330','assets/js/simulator-core.js?v=0efee3df','assets/js/sim-perwarlord.js?v=7c54dd98','assets/js/sim-battlelog.js?v=f8562046','assets/js/sim-next.js?v=202612291200','assets/js/sim-enhance.js?v=2','assets/js/growth.js?v=8','assets/js/upgrade.js?v=202612201910'];
+var files=['assets/js/busho-data.js?v=202612222330','assets/js/simulator-core.js?v=3b73b855','assets/js/sim-perwarlord.js?v=7c54dd98','assets/js/sim-battlelog.js?v=f8562046','assets/js/sim-next.js?v=202612291200','assets/js/sim-enhance.js?v=2','assets/js/growth.js?v=8','assets/js/upgrade.js?v=202612201910'];
 var started=false;
 function load(){
  if(started)return;started=true;
